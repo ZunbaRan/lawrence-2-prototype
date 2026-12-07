@@ -2045,6 +2045,252 @@
   }
   .schedule-card.done { opacity: 0.76; }
 
+  /* ==================== PROJECT DETAIL VIEW (Reference Workspace) ==================== */
+  .project-detail-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .project-main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 36px 20px;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .project-back-link {
+    align-self: flex-start;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 0;
+    margin-bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .project-back-link:hover { color: var(--ink); }
+  .project-head-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .project-folder-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline);
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .project-title-lg {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .project-sub-meta {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+  .project-recent-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+  .project-recent-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .project-recent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 10px;
+    border: none;
+    border-bottom: 1px solid var(--hairline-soft);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.13s;
+  }
+  .project-recent-row:hover { background: var(--surface-soft); }
+  .project-recent-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .project-recent-date {
+    font-size: 12px;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+  }
+  .project-composer-wrap {
+    margin-top: auto;
+    padding-top: 20px;
+  }
+  .project-side-col {
+    width: 324px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--hairline-soft);
+    padding: 18px 16px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg);
+  }
+  @media (max-width: 920px) {
+    .project-detail-layout { flex-direction: column; overflow-y: auto; }
+    .project-main-col { overflow: visible; }
+    .project-side-col { width: 100%; border-left: none; border-top: 1px solid var(--hairline-soft); overflow: visible; }
+  }
+  .proj-side-card {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .proj-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .proj-side-link {
+    border: none;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .proj-side-link:hover { color: var(--tech-blue); }
+  .proj-conn-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline-soft);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .proj-res-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .proj-res-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .proj-res-row:hover { background: var(--surface-soft); }
+  .proj-res-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .proj-res-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .proj-res-badge.doc { background: #DBEAFE; color: #1D4ED8; }
+  .proj-res-badge.sheet { background: #DCFCE7; color: #15803D; }
+  .proj-res-badge.web { background: #EEF2FF; color: #4338CA; }
+  .proj-res-name {
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proj-side-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .proj-side-btn {
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.13s, color 0.13s;
+  }
+  .proj-side-btn:hover { background: var(--surface-soft); color: var(--ink); }
+  .share-scope-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .share-scope-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
   /* ==================== SETTINGS (1:1 Muse Official Screenshot Serenity) ==================== */
   .settings-layout {
     display: flex;
@@ -2389,6 +2635,10 @@
         <span class="top-sub" id="headerSub">飞书 · WhatsApp · 邮件已同步</span>
       </div>
       <div class="top-right">
+        <button class="ghost-action" id="shareTopicBtn" style="display:none;" onclick="openShareTopicModal(state.space)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>分享旁聊</span>
+        </button>
         <button class="ghost-action" onclick="openFeedModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2"/></svg>
           <span>资讯监控</span>
@@ -2628,6 +2878,11 @@
         </div>
       </section>
 
+      <!-- ==================== VIEW 5.5: 项目详情工作区 (Project Detail) ==================== -->
+      <section class="view-panel" id="view-project">
+        <div class="project-detail-layout" id="projectDetailContent"></div>
+      </section>
+
       <!-- ==================== VIEW 6: 设置 (Exact Muse Settings Layout + Cursor-style Rules) ==================== -->
       <section class="view-panel" id="view-settings">
         <div class="settings-layout">
@@ -2800,6 +3055,9 @@ const state = {
   autoTab: 'once',
   autoStatusFilter: 'all',
   autoSort: 'recent',
+  activeProjectId: 'xinghai',
+  sharedTopics: {},
+  sharedFiles: {},
   calendarViewYear: 2026,
   calendarViewMonth: 12,
   calendarSelectedDate: null,
@@ -3602,6 +3860,7 @@ function openTopicMenu(e, id) {
   pop.style.left = Math.min(window.innerWidth - 160, rect.right + 6) + 'px';
   pop.style.top = Math.min(window.innerHeight - 130, rect.top - 4) + 'px';
   pop.innerHTML = `
+    <button class="topic-menu-item" onclick="openShareTopicModal('${t.id}')">分享会话</button>
     <button class="topic-menu-item" onclick="openRenameTopicModal('${t.id}')">重命名</button>
     <button class="topic-menu-item" onclick="togglePinTopic('${t.id}')">${t.pinned ? '取消固定' : '固定到顶部'}</button>
     <button class="topic-menu-item danger" onclick="deleteTopic('${t.id}')">删除会话</button>
@@ -3958,6 +4217,7 @@ function renderDrawer() {
           <div class="file-name">${escapeHtml(a.title)}</div>
           <div class="file-meta">${escapeHtml(a.kindLabel)} · ${escapeHtml(a.updated)}</div>
         </div>
+        <button class="text-link" style="font-size:11.5px;flex-shrink:0;" onclick="event.stopPropagation();openShareFileModal('${a.id}')" title="仅分享此文件">分享</button>
       </div>
     `).join('') || `<div style="padding:12px 10px;font-size:12.5px;color:var(--ink-muted);">当前项目暂无交付产物</div>`;
     el.innerHTML = `
@@ -4262,7 +4522,10 @@ function renderArtifacts() {
           <div class="artifact-sub">${escapeHtml(a.sub)}</div>
           <div class="artifact-foot">
             <span class="artifact-proj">${escapeHtml(a.projectName)}</span>
-            <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); switchView('chat','${a.projectId}')">进入项目</button>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
+              <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>
+            </div>
           </div>
         </div>
       </div>
@@ -4636,6 +4899,8 @@ function switchView(view, space) {
 
   const agentBtn = document.getElementById('floatingAgentAvatar');
   if (agentBtn) agentBtn.style.display = (view === 'chat') ? 'flex' : 'none';
+  const shareTopicBtn = document.getElementById('shareTopicBtn');
+  if (shareTopicBtn) shareTopicBtn.style.display = (view === 'chat' && state.space.startsWith('topic-')) ? 'inline-flex' : 'none';
 
   document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
   if (view === 'chat') {
@@ -4646,7 +4911,8 @@ function switchView(view, space) {
     renderChat();
     renderDrawer();
   } else {
-    document.getElementById('nav-' + view)?.classList.add('active');
+    const navTarget = view === 'project' ? 'nav-artifacts' : ('nav-' + view);
+    document.getElementById(navTarget)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'none';
     syncChatSubrail();
     const hdr = {
@@ -4655,6 +4921,7 @@ function switchView(view, space) {
       automations: ['自动任务', '一次性任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
+      project: ['项目工作区', '指令、文件资源、技能与触发任务'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
     document.getElementById('headerTitle').textContent = hdr[0];
@@ -4665,8 +4932,333 @@ function switchView(view, space) {
     if (view === 'automations') renderAutomations();
     if (view === 'calendar') renderCalendar();
     if (view === 'artifacts') renderArtifacts();
+    if (view === 'project') renderProjectDetail();
     if (view === 'settings') renderSettings();
   }
+}
+
+function getProjectDetailObj(pid) {
+  if (pid === 'main') {
+    return {
+      id: 'main',
+      name: '沪民初 1082 号诉讼案（主工作区）',
+      kind: '诉讼案件',
+      members: ['张明轩', '赵合'],
+      folders: ['本地目录 / 沪民初1082号证据卷'],
+      ethicalWall: false,
+      instructions: '你是一个资深的商事诉讼律师，熟悉质证三性审查、举证期限倒排及时间轴梳理。',
+      skills: ['诉讼质证与证据清单三栏体例', '庭前质证提纲生成', '裁判文书检索'],
+      recent: [
+        { title: '12/10 庭前质证演练与 12 份核心证据链核验', date: '昨天 17:50' },
+        { title: '法院传票与举证期限提醒归档', date: '12 月 5 日' }
+      ]
+    };
+  }
+  const p = state.projects.find(x => x.id === pid) || state.projects[0];
+  const defaultSkills = p.id === 'xinghai'
+    ? ['跨境并购 SPA 审查红线', '条款红绿对照生成', '双法域差异核验']
+    : p.id === 'zhisuan'
+      ? ['投融资 Term Sheet 审查', '回购利率与反稀释测算']
+      : ['ESOP 期权池方案测算', '董事会决议起草'];
+  const defaultInstr = p.instructions || (
+    p.id === 'xinghai'
+      ? '你是一个资深的跨境并购律师，严格遵循香港法口径、500 万赔限及欺诈不封顶例外。'
+      : p.summary
+  );
+  return {
+    ...p,
+    instructions: defaultInstr,
+    skills: p.skills || defaultSkills,
+    recent: p.recent || [
+      { title: `${p.name} · 核心条款审阅与修订对照`, date: '今天 14:20' },
+      { title: `${p.folders[0] || '项目目录'} 资料核验与归档`, date: '昨天 18:10' }
+    ]
+  };
+}
+
+function openProjectDetail(projectId) {
+  state.activeProjectId = projectId || 'xinghai';
+  switchView('project');
+}
+
+function renderProjectDetail() {
+  const el = document.getElementById('projectDetailContent');
+  if (!el) return;
+  const proj = getProjectDetailObj(state.activeProjectId);
+  document.getElementById('headerTitle').textContent = proj.name;
+  document.getElementById('headerSub').textContent = `${proj.kind} · ${proj.members.length > 1 ? '共享 ' + proj.members.length + ' 位成员' : '独享'}${proj.ethicalWall ? ' · 冲突隔离' : ''}`;
+
+  const projTopics = state.topics.filter(t => t.projectId === proj.id);
+  const projArtifacts = state.artifacts.filter(a => a.projectId === proj.id);
+  const projAutos = state.automations.filter(a => a.projectId === proj.id);
+  const connectedCount = state.connectors.filter(c => c.connected).length;
+
+  const recentHtml = [
+    ...projTopics.map(t => `
+      <button class="project-recent-row" onclick="switchView('chat','${t.id}')">
+        <span class="project-recent-title">${escapeHtml(t.title)}（旁聊）</span>
+        <span class="project-recent-date">${escapeHtml(t.time)}</span>
+      </button>
+    `),
+    ...proj.recent.map(r => `
+      <button class="project-recent-row" onclick="enterProjectSideChat('${proj.id}')">
+        <span class="project-recent-title">${escapeHtml(r.title)}</span>
+        <span class="project-recent-date">${escapeHtml(r.date)}</span>
+      </button>
+    `)
+  ].join('');
+
+  const resHtml = projArtifacts.map(a => {
+    const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
+    return `
+      <div class="proj-res-row" onclick="openArtifactModal('${a.id}')">
+        <div class="proj-res-left">
+          <span class="proj-res-badge ${a.kind}">${badgeTxt}</span>
+          <span class="proj-res-name">${escapeHtml(a.title)}</span>
+        </div>
+        <button class="text-link" style="font-size:11.5px;flex-shrink:0;" onclick="event.stopPropagation();openShareFileModal('${a.id}')">分享</button>
+      </div>
+    `;
+  }).join('') || `<div class="ac-meta">暂无关联文件，可点击下方上传或新建。</div>`;
+
+  el.innerHTML = `
+    <div class="project-main-col">
+      <button class="project-back-link" onclick="switchView('artifacts')">← 返回成果库</button>
+      <div class="project-head-row">
+        <div class="project-folder-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        </div>
+        <div>
+          <div class="project-title-lg">${escapeHtml(proj.name)}</div>
+          <div class="project-sub-meta">由 ${escapeHtml(proj.members[0] || '张明轩')} 创建 · 已更新 12月7日 · ${proj.members.length > 1 ? '共享成员：' + escapeHtml(proj.members.join('、')) : '仅自己可见'}</div>
+        </div>
+      </div>
+
+      <div class="project-recent-label">最近</div>
+      <div class="project-recent-list">${recentHtml}</div>
+
+      <div class="project-composer-wrap">
+        <div class="composer-proj-wrap" style="max-width:100%;">
+          <span class="proj-host-chip">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>云服务 · ${escapeHtml(proj.folders[0] || '项目目录已同步')}</span>
+          </span>
+        </div>
+        <div class="composer-shell" style="max-width:100%;">
+          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务"></textarea>
+          <div class="composer-bottom-row">
+            <div class="composer-tools-left">
+              <button class="plus-btn" onclick="showToast('支持上传本地案件材料到「${escapeHtml(proj.name)}」')" title="添加文件">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button class="plus-btn" onclick="switchView('settings');switchSettingsTab('connectors')" title="已连接 ${connectedCount} 个数据源" style="font-size:12px;font-weight:600;width:auto;padding:0 8px;border-radius:999px;background:var(--surface-soft);">
+                🔗 ${connectedCount}
+              </button>
+            </div>
+            <div class="composer-tools-right">
+              <button class="mic-btn" onclick="showToast('语音输入已就绪')" title="语音输入">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </button>
+              <button class="send-circle" onclick="startTaskInProject('${proj.id}')" title="启动任务">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="project-side-col">
+      <div class="proj-side-card">
+        <div class="proj-side-head">
+          <button class="proj-side-link" onclick="editProjectInstructions('${proj.id}')">指令 ›</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.58;">${escapeHtml(proj.instructions)}</div>
+        <div class="proj-conn-pill">
+          <span>🔗 连接器（${connectedCount} 个已连接）</span>
+          <button class="text-link" style="font-size:12px;" onclick="switchView('settings');switchSettingsTab('connectors')">+ 添加</button>
+        </div>
+      </div>
+
+      <div class="proj-side-card">
+        <div class="proj-side-head">
+          <button class="proj-side-link" onclick="switchView('artifacts')">文件和资源 ›</button>
+        </div>
+        <div class="proj-res-list">${resHtml}</div>
+        <div class="proj-side-btn-row">
+          <button class="proj-side-btn" onclick="showToast('已打开文件上传选择器（仅上传至当前项目）')">↑ 上传 ⌄</button>
+          <button class="proj-side-btn" onclick="showToast('已开启项目知识库与法规检索')">🔍 搜索网络</button>
+        </div>
+      </div>
+
+      <div class="proj-side-card">
+        <div class="proj-side-head">
+          <button class="proj-side-link" onclick="switchView('settings');switchSettingsTab('rules')">技能 ›</button>
+          <button class="rail-add-btn" onclick="switchView('settings');switchSettingsTab('rules')" title="添加技能">+</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${proj.skills.map(sk => `<div style="font-size:12.5px;color:var(--ink-secondary);display:flex;align-items:center;gap:7px;"><span style="color:var(--ink-faint);">🛠</span><span>${escapeHtml(sk)}</span></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="proj-side-card">
+        <div class="proj-side-head"><span>网站</span></div>
+        <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;">在一个地方跟踪监管公告、版本与更新</div>
+        <div>
+          <button class="proj-side-btn" style="padding:0 12px;width:auto;" onclick="openNewFeedModal()">+ 添加</button>
+        </div>
+      </div>
+
+      <div class="proj-side-card">
+        <div class="proj-side-head"><span>触发任务</span></div>
+        <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;">
+          ${projAutos.length ? `当前有 ${projAutos.length} 个关联自动任务运行中` : '按计划或在事件发生时运行此项目中的任务'}
+        </div>
+        <div>
+          <button class="proj-side-btn" style="padding:0 12px;width:auto;" onclick="openNewAutomationModal('once')">+ 添加</button>
+        </div>
+      </div>
+    </aside>
+  `;
+
+  const ptInp = document.getElementById('projectTaskInput');
+  if (ptInp) {
+    ptInp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        startTaskInProject(proj.id);
+      }
+    });
+  }
+}
+
+function startTaskInProject(projectId) {
+  const inp = document.getElementById('projectTaskInput');
+  const text = (inp?.value || '').trim();
+  if (projectId === 'main') {
+    switchView('chat', 'main');
+    if (text) {
+      document.getElementById('chatInput').value = text;
+      handleSend();
+    }
+    return;
+  }
+  enterProjectSideChat(projectId);
+  if (text) {
+    document.getElementById('chatInput').value = text;
+    handleSend();
+  }
+}
+
+function editProjectInstructions(projectId) {
+  const proj = getProjectDetailObj(projectId);
+  openModal(
+    `编辑项目指令 · ${proj.name}`,
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <label class="ac-meta">项目专属系统指令（将自动应用于本项目的旁聊与审阅）</label>
+       <textarea id="editProjInstrInput" rows="4" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;line-height:1.6;">${escapeHtml(proj.instructions)}</textarea>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="const p=state.projects.find(x=>x.id==='${projectId}');if(p)p.instructions=document.getElementById('editProjInstrInput').value;closeModal();renderProjectDetail();showToast('已更新项目指令')">保存指令</button>`
+  );
+}
+
+function openShareTopicModal(topicId) {
+  closeTopicMenu();
+  const t = state.topics.find(x => x.id === topicId);
+  if (!t) return;
+  const proj = t.projectId ? state.projects.find(x => x.id === t.projectId) : null;
+  const projArtifacts = proj ? state.artifacts.filter(a => a.projectId === proj.id) : [];
+  const isEthical = proj && proj.ethicalWall;
+  const shareRec = state.sharedTopics[topicId];
+
+  openModal(
+    `分享旁聊会话 · ${t.title}`,
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div class="ac-meta">将整个旁聊会话完整分享给协作者，包含以下全部内容：</div>
+       <div class="share-scope-box">
+         <div class="share-scope-item"><span>💬 旁聊全部对话记录</span><span class="rule-tag">包含</span></div>
+         <div class="share-scope-item"><span>📦 会话内所有交付产物（${projArtifacts.length} 项）</span><span class="rule-tag">包含</span></div>
+         <div class="share-scope-item"><span>📁 关联项目：${proj ? escapeHtml(proj.name) : '未关联项目'}</span><span class="rule-tag">${proj ? '包含项目上下文' : '无'}</span></div>
+       </div>
+       ${isEthical ? `<div class="ac-meta" style="color:var(--red-ink);">⚠️ 「${escapeHtml(proj.name)}」受伦理墙隔离保护，仅限本案已授权成员接收。</div>` : ''}
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">分享给</label>
+         <select id="shareTopicTarget" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="王静合伙人（飞书）">王静合伙人（飞书直发）</option>
+           <option value="李明律师（飞书）">李明律师（飞书直发）</option>
+           <option value="赵合律师（飞书）">赵合律师（飞书直发）</option>
+           <option value="生成内部只读链接">生成内部只读分享链接</option>
+         </select>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">访问权限</label>
+         <select id="shareTopicPerm" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="只读查看会话、产物与项目">只读查看会话、产物与关联项目</option>
+           <option value="可基于此旁聊继续协作">可基于此旁聊继续协作</option>
+         </select>
+       </div>
+       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.time)}）</div>` : ''}
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmShareTopic('${t.id}')">确认分享整套会话</button>`
+  );
+}
+
+function confirmShareTopic(topicId) {
+  const t = state.topics.find(x => x.id === topicId);
+  if (!t) return;
+  const target = document.getElementById('shareTopicTarget')?.value || '王静合伙人（飞书）';
+  const perm = document.getElementById('shareTopicPerm')?.value || '只读查看';
+  const proj = t.projectId ? state.projects.find(x => x.id === t.projectId) : null;
+  state.sharedTopics[topicId] = { target, perm, time: nowHHMM() };
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已分享旁聊会话「${t.title}」（含全部产物${proj ? '及关联项目「' + proj.name + '」' : ''}）给 ${target}`
+  });
+  closeModal();
+  showToast(`已分享旁聊「${t.title}」（含全部产物与关联项目）给 ${target}`);
+}
+
+function openShareFileModal(artifactId) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a) return;
+  const shareRec = state.sharedFiles[artifactId];
+  openModal(
+    `仅分享单文件 · ${a.title}`,
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div class="ac-meta">单文件隔离分享：仅向接收方发送这一个文件，不暴露任何会话或项目信息。</div>
+       <div class="share-scope-box">
+         <div class="share-scope-item"><span>📄 ${escapeHtml(a.title)}（${escapeHtml(a.kindLabel)}）</span><span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">仅分享此文件</span></div>
+         <div class="share-scope-item" style="color:var(--ink-muted);"><span>💬 所在旁聊 / 主会话记录</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
+         <div class="share-scope-item" style="color:var(--ink-muted);"><span>📁 关联项目（${escapeHtml(a.projectName)}）及其他文件</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">分享给</label>
+         <select id="shareFileTarget" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="黄律师（飞书）">黄律师（飞书直发）</option>
+           <option value="王静合伙人（飞书）">王静合伙人（飞书直发）</option>
+           <option value="高伟绅并购组（加密链接）">外部协作者 · 加密单文件链接</option>
+         </select>
+       </div>
+       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已单独分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.time)}）</div>` : ''}
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmShareFile('${a.id}')">仅分享此文件</button>`
+  );
+}
+
+function confirmShareFile(artifactId) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a) return;
+  const target = document.getElementById('shareFileTarget')?.value || '黄律师（飞书）';
+  state.sharedFiles[artifactId] = { target, time: nowHHMM() };
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已单独分享文件「${a.title}」给 ${target}（未分享所在会话与关联项目）`
+  });
+  closeModal();
+  showToast(`已仅分享文件「${a.title}」给 ${target}（会话与项目均已隔离）`);
 }
 
 function toggleRail() { document.getElementById('leftRail').classList.toggle('expanded'); }
@@ -5523,6 +6115,7 @@ function openFeedModal() {
 }
 
 function openArtifactModal(kind) {
+  const shareOnlyBtn = `<button class="pill-btn secondary sm" onclick="closeModal();openShareFileModal('${kind}')">仅分享此文件</button>`;
   if (kind === 'doc') {
     openModal(
       '星海并购_SPA_v3_律师批注版',
@@ -5534,6 +6127,7 @@ function openArtifactModal(kind) {
         <div class="ac-meta">已按已启用的「跨境并购 SPA 审查红线」规则补齐欺诈与权属瑕疵不封顶例外。</div>
       `,
       `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+       ${shareOnlyBtn}
        <button class="pill-btn primary sm" onclick="closeModal();exportDocx('星海并购_SPA_v3_律师批注版.docx')">导出 Word (.docx)</button>`
     );
   } else if (kind === 'sheet') {
@@ -5543,7 +6137,8 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#01 境外 SPV 预提所得税口径</div><div class="muse-row-sub">李明律师跟进中</div></div><span class="ac-status">进行中</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#02 卖方核心专利质押解押证明</div><div class="muse-row-sub">VDR 已收扫描件</div></div><span class="ac-status">已闭环</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#03 境外主体完税证明盖章件</div><div class="muse-row-sub">自动任务跟踪补件中</div></div><span class="ac-status" style="color:var(--red-ink);">待补件</span></div>
-       </div>`
+       </div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
     );
   } else if (kind === 'zhisuan-ts') {
     openModal(
@@ -5554,6 +6149,7 @@ function openArtifactModal(kind) {
        </div>
        <div class="ac-meta">已按已启用的「投融资 SHA / Term Sheet 审查规则」核验。</div>`,
       `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+       ${shareOnlyBtn}
        <button class="pill-btn primary sm" onclick="closeModal();exportDocx('智算A轮_TermSheet_修订对照.docx')">导出 Word (.docx)</button>`
     );
   } else if (kind === 'gaoxin-esop') {
@@ -5563,7 +6159,8 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">总期权池规模</div><div class="muse-row-sub">4 年成熟期（首年 25% 悬崖期，其后按季成熟）</div></div><span class="ac-status">12.0%</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">核心研发团队首批授予（18 人）</div><div class="muse-row-sub">含 IP 职务成果归属与离职回购条款</div></div><span class="ac-status">7.5%</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">管理层与后续引入预留池</div><div class="muse-row-sub">由董事会薪酬委员会审批授予</div></div><span class="ac-status">4.5%</span></div>
-       </div>`
+       </div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
     );
   } else if (kind === 'litigation-timeline') {
     openModal(
@@ -5573,7 +6170,8 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">11 月 20 日 · 法院正式立案受理</div><div class="muse-row-sub">已归档起诉状、授权委托书及管辖材料</div></div><span class="ac-status">已完成</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 10 日 09:30 · 庭前质证演练</div><div class="muse-row-sub">12 份核心证据链已关联对应争议焦点</div></div><span class="ac-status">待确认</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 15 日 · 举证期限届满</div><div class="muse-row-sub">倒计时 8 天 · 需提交三栏质证意见终稿</div></div><span class="ac-status" style="color:var(--red-ink);">关键节点</span></div>
-       </div>`
+       </div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
     );
   } else {
     openModal(
@@ -5583,7 +6181,8 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-1 ~ CP-5 · 董事会决议、核心团队竞业与 IP 核验</div></div><span class="ac-status">已完成</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-6 · SPA 第 8.2 条修订定稿</div></div><span class="ac-status">待确认发出</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-7 · 境外主体完税证明盖章件</div></div><span class="ac-status">跟进中</span></div>
-       </div>`
+       </div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
     );
   }
 }
