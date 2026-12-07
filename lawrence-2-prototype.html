@@ -3034,6 +3034,13 @@ function getSpaceMeta(id) {
   if (id === 'side') return { title: '临时草稿', sub: '隔离沙盒 · 默认不沉淀至长期记忆' };
   if (id.startsWith('topic-')) {
     const t = state.topics.find(x => x.id === id);
+    if (t && t.projectId) {
+      const tp = state.projects.find(x => x.id === t.projectId);
+      if (tp) {
+        const vis = tp.members.length > 1 ? `共享 · ${tp.members.length} 位成员` : '独享 · 仅自己可见';
+        return { title: t.title, sub: `${tp.kind} · ${vis}${tp.ethicalWall ? ' · 冲突隔离' : ''} · 旁聊` };
+      }
+    }
     return { title: t ? t.title : '旁聊', sub: '独立旁聊 · 不影响主聊天与历史会话' };
   }
   const p = state.projects.find(x => x.id === id);
@@ -3425,6 +3432,29 @@ function startNewTopic() {
   setTimeout(() => document.getElementById('chatInput')?.focus(), 50);
 }
 
+function enterProjectSideChat(projectId) {
+  const p = state.projects.find(x => x.id === projectId);
+  if (!p) {
+    switchView('chat', 'main');
+    return;
+  }
+  const id = 'topic-' + Date.now();
+  state.chatSubrailOpen = true;
+  state.mountedProjects = [p.id];
+  state.topics.unshift({
+    id,
+    title: p.name,
+    projectId: p.id,
+    time: nowHHMM(),
+    pinned: false,
+    messages: []
+  });
+  switchView('chat', id);
+  renderTopicRail();
+  showToast(`已新建「${p.name}」旁聊，内容与产物已载入`);
+  setTimeout(() => document.getElementById('chatInput')?.focus(), 50);
+}
+
 /* ==================== CHAT RENDER ==================== */
 function renderChat() {
   const m = getSpaceMeta(state.space);
@@ -3535,6 +3565,55 @@ function renderChat() {
 
   if (state.space.startsWith('topic-')) {
     const topic = state.topics.find(x => x.id === state.space);
+    const proj = topic && topic.projectId ? state.projects.find(x => x.id === topic.projectId) : null;
+    if (proj) {
+      const isShared = proj.members.length > 1;
+      const projArtifacts = state.artifacts.filter(a => a.projectId === proj.id);
+      const artifactListHtml = projArtifacts.length
+        ? projArtifacts.map(a => `
+            <div class="file-row" style="padding:8px 10px;background:var(--surface-soft);border-radius:10px;" onclick="openArtifactModal('${a.id}')">
+              <div class="file-info">
+                <div class="file-name">${escapeHtml(a.title)}</div>
+                <div class="file-meta">${escapeHtml(a.kindLabel)} · ${escapeHtml(a.sub)} · ${escapeHtml(a.updated)}</div>
+              </div>
+              <span class="text-link" style="font-size:12px;flex-shrink:0;">查看</span>
+            </div>
+          `).join('')
+        : `<div class="ac-meta">当前项目暂无已有产物，你可以直接在下方对话生成新文书或清单。</div>`;
+      inner.innerHTML = `
+        <div class="chat-time-divider">${topic.time} · ${escapeHtml(proj.name)}（旁聊）</div>
+        <div class="msg ai">
+          <div class="ai-msg-row">
+            ${getMiniAvatarSvg()}
+            <div class="ai-msg-col">
+              <div class="ai-prose">
+                已为你新建「<strong>${escapeHtml(proj.name)}</strong>」旁聊并挂载该项目上下文。当前案件进展：<br/>
+                ${escapeHtml(proj.summary)}
+              </div>
+              <div class="action-card">
+                <div class="ac-head">
+                  <div class="ac-title">案件内容与关联产物（${projArtifacts.length} 项）</div>
+                  <span class="ac-status">${isShared ? `共享 · ${proj.members.join('、')}` : '独享 · 仅自己可见'}</span>
+                </div>
+                <div class="summary-box">
+                  已绑定目录：${proj.folders.map(f => escapeHtml(f)).join('　·　')}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${artifactListHtml}
+                </div>
+                <div class="ac-actions">
+                  ${!isShared ? `<button class="pill-btn primary sm" onclick="inviteColleagueToProject('${proj.id}')">邀请同事转为共享</button>` : ''}
+                  <button class="pill-btn secondary sm" onclick="showToast('已打开文件夹选择器：支持绑定多个本地或云端目录')">绑定更多文件夹</button>
+                  <button class="pill-btn subtle sm" onclick="if(!state.drawerOpen) toggleDrawer()">在右侧栏查看全部产物</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${topic.messages.join('')}
+      `;
+      return;
+    }
     inner.innerHTML = `
       <div class="chat-time-divider">${topic ? topic.time : '刚刚'} · 独立旁聊</div>
       <div class="msg ai">
@@ -3600,35 +3679,31 @@ function renderDrawer() {
   const calIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
 
   if (state.drawerTab === 'artifacts') {
+    const activeTopic = state.space.startsWith('topic-') ? state.topics.find(x => x.id === state.space) : null;
+    const activeProjId = activeTopic?.projectId || state.mountedProjects[0] || null;
+    const filteredArtifacts = activeProjId
+      ? state.artifacts.filter(a => a.projectId === activeProjId)
+      : state.artifacts.slice(0, 3);
+    const artifactRows = filteredArtifacts.map(a => `
+      <div class="file-row" onclick="openArtifactModal('${a.id}')">
+        <div class="file-icon">${a.kind === 'doc' ? docIcon : gridIcon}</div>
+        <div class="file-info">
+          <div class="file-name">${escapeHtml(a.title)}</div>
+          <div class="file-meta">${escapeHtml(a.kindLabel)} · ${escapeHtml(a.updated)}</div>
+        </div>
+      </div>
+    `).join('') || `<div style="padding:12px 10px;font-size:12.5px;color:var(--ink-muted);">当前项目暂无交付产物</div>`;
     el.innerHTML = `
-      <div class="file-row" onclick="openArtifactModal('doc')">
-        <div class="file-icon">${docIcon}</div>
-        <div class="file-info">
-          <div class="file-name">星海并购_SPA_v3_律师批注版</div>
-          <div class="file-meta">文档 · 4 处批注 · 支持导出 Word</div>
+      ${artifactRows}
+      ${!activeProjId ? `
+        <div class="file-row" onclick="showToast('已同步至日程建议：12 月 10 日 09:30 庭前演练')">
+          <div class="file-icon">${calIcon}</div>
+          <div class="file-info">
+            <div class="file-name">12/10 庭前演练建议槽位</div>
+            <div class="file-meta">日历日程 · 等待确认锁定</div>
+          </div>
         </div>
-      </div>
-      <div class="file-row" onclick="openArtifactModal('sheet')">
-        <div class="file-icon">${gridIcon}</div>
-        <div class="file-info">
-          <div class="file-name">尽调问题与整改清单（14 项）</div>
-          <div class="file-meta">表格 · 已闭环 9 项</div>
-        </div>
-      </div>
-      <div class="file-row" onclick="openArtifactModal('board')">
-        <div class="file-icon">${gridIcon}</div>
-        <div class="file-info">
-          <div class="file-name">星海交割先决条件看板</div>
-          <div class="file-meta">网页 · 已完成 5 / 7 项</div>
-        </div>
-      </div>
-      <div class="file-row" onclick="showToast('已同步至日程建议：12 月 10 日 09:30 庭前演练')">
-        <div class="file-icon">${calIcon}</div>
-        <div class="file-info">
-          <div class="file-name">12/10 庭前演练建议槽位</div>
-          <div class="file-meta">日历日程 · 等待确认锁定</div>
-        </div>
-      </div>
+      ` : ''}
       <div style="padding:8px 10px 0;">
         <button class="text-link" style="font-size:12.5px;padding:0;" onclick="switchView('artifacts')">查看全部跨项目成果库 →</button>
       </div>
@@ -4266,8 +4341,20 @@ function onChatBubbleClick() {
 }
 
 function switchView(view, space) {
+  if (view === 'chat' && space && space !== 'main' && space !== 'side' && !space.startsWith('topic-')) {
+    if (state.projects.some(x => x.id === space)) {
+      enterProjectSideChat(space);
+      return;
+    }
+  }
   state.view = view;
-  if (space) state.space = space;
+  if (space) {
+    state.space = space;
+    if (view === 'chat' && space.startsWith('topic-')) {
+      const t = state.topics.find(x => x.id === space);
+      if (t && t.projectId) state.mountedProjects = [t.projectId];
+    }
+  }
 
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
