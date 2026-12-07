@@ -1164,21 +1164,125 @@
   .progress-bar { height: 5px; background: var(--hairline); border-radius: 999px; overflow: hidden; }
   .progress-bar > span { display: block; height: 100%; background: var(--tech-blue); border-radius: 999px; }
 
-  /* Ledger Row */
-  .ledger-row {
+  /* Artifacts Gallery (Muse-inspired clean WiseLaw deliverable cards) */
+  .artifacts-grid {
     display: grid;
-    grid-template-columns: 76px 1fr auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
-    padding: 16px 18px;
-    background: var(--surface-soft);
+  }
+  @media (max-width: 960px) { .artifacts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .artifact-card {
+    background: var(--bg);
     border: 1px solid var(--hairline);
     border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
   }
-  .due-col { text-align: left; }
-  .due-tag { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.2; }
-  .due-tag.urgent { color: var(--red-ink); }
-  .due-date { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .artifact-card:hover {
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(23, 32, 51, 0.08);
+  }
+  .artifact-cover {
+    height: 132px;
+    flex-shrink: 0;
+    padding: 14px 16px;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .artifact-cover.doc { background: linear-gradient(180deg, #F8FAFF 0%, #F1F5FF 100%); }
+  .artifact-cover.sheet { background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%); }
+  .artifact-cover.board { background: linear-gradient(180deg, #F7F8FE 0%, #EEF2FF 100%); }
+  .artifact-cover-kicker {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--brand-purple);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .artifact-cover-preview {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .artifact-mini-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .artifact-mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid var(--hairline-soft);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: var(--ink);
+  }
+  .artifact-mini-row span:last-child { color: var(--ink-muted); font-size: 10.5px; }
+  .artifact-meta {
+    padding: 13px 15px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .artifact-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .artifact-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+  .artifact-foot {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .artifact-proj {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--brand-purple);
+    background: var(--brand-purple-tint);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rule-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand-purple);
+    background: var(--brand-purple-tint);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
 
   /* ==================== SETTINGS (1:1 Muse Official Screenshot Serenity) ==================== */
   .settings-layout {
@@ -1429,7 +1533,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
         <span class="rail-label">待处理</span>
         <span class="rail-dot" id="inboxDot"></span>
-        <span class="rail-count" id="inboxCount">4</span>
+        <span class="rail-count" id="inboxCount">3</span>
       </button>
 
       <button class="rail-btn" id="nav-ideas" data-tip="Ideas 建议" onclick="switchView('ideas')">
@@ -1443,9 +1547,9 @@
         <span class="rail-label">Goals</span>
       </button>
 
-      <button class="rail-btn" id="nav-wiki" data-tip="知识与台账" onclick="switchView('wiki')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span class="rail-label">知识与台账</span>
+      <button class="rail-btn" id="nav-artifacts" data-tip="成果库 (Artifacts)" onclick="switchView('artifacts')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+        <span class="rail-label">成果库</span>
       </button>
     </div>
 
@@ -1559,12 +1663,11 @@
             <div class="page-head">
               <div>
                 <h1 class="page-h1">待处理</h1>
-                <p class="page-desc">需要你亲自确认的对外邮件、法定期限与协作授权。</p>
+                <p class="page-desc">需要你亲自确认的对外邮件、协作授权与待归档记录。</p>
               </div>
               <div class="seg-tabs" id="inboxFilters">
                 <button class="seg-tab active" onclick="filterInbox('all', this)">全部</button>
                 <button class="seg-tab" onclick="filterInbox('mandate', this)">对外邮件</button>
-                <button class="seg-tab" onclick="filterInbox('obligation', this)">法定期限</button>
                 <button class="seg-tab" onclick="filterInbox('a2a', this)">协作授权</button>
                 <button class="seg-tab" onclick="filterInbox('unfiled', this)">待归档</button>
               </div>
@@ -1597,7 +1700,7 @@
             <div class="page-head">
               <div>
                 <h1 class="page-h1">Goals &amp; Tracking</h1>
-                <p class="page-desc">长期办案目标与后台持续盯梢；开庭日与法定时效请见「知识与台账」。</p>
+                <p class="page-desc">长期办案目标与后台只读盯梢，顺利零打扰、有实质进展再提醒。</p>
               </div>
               <button class="pill-btn primary sm" onclick="openNewGoalModal()">新建目标</button>
             </div>
@@ -1616,31 +1719,33 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 5: 知识与台账 ==================== -->
-      <section class="view-panel" id="view-wiki">
+      <!-- ==================== VIEW 5: 成果库 (Artifacts Gallery) ==================== -->
+      <section class="view-panel" id="view-artifacts">
         <div class="page-scroll">
           <div class="page-inner wide">
             <div class="page-head">
               <div>
-                <h1 class="page-h1">知识与台账</h1>
-                <p class="page-desc">已确认生效的法定与合同期限、自动整理的个人案件库，以及全所审查标准。</p>
+                <h1 class="page-h1">成果库</h1>
+                <p class="page-desc">跨 Project 生成的正式交付成果，与各对话右上角「文件与交付」实时同步。</p>
               </div>
-              <div class="seg-tabs">
-                <button class="seg-tab active" id="wtab-ledger" onclick="switchWikiTab('ledger')">义务台账</button>
-                <button class="seg-tab" id="wtab-personal" onclick="switchWikiTab('personal')">个人知识库</button>
-                <button class="seg-tab" id="wtab-firm" onclick="switchWikiTab('firm')">全所标准</button>
+              <div class="seg-tabs" id="artifactsFilters">
+                <button class="seg-tab active" id="atab-all" onclick="switchArtifactFilter('all')">全部</button>
+                <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">批注文档</button>
+                <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">结构化表格</button>
+                <button class="seg-tab" id="atab-board" onclick="switchArtifactFilter('board')">进度看板</button>
               </div>
             </div>
-            <div id="wikiTabContent"></div>
+            <div class="artifacts-grid" id="artifactsGrid"></div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== VIEW 6: 设置 (Exact Muse Settings Layout) ==================== -->
+      <!-- ==================== VIEW 6: 设置 (Exact Muse Settings Layout + Cursor-style Rules) ==================== -->
       <section class="view-panel" id="view-settings">
         <div class="settings-layout">
           <nav class="settings-nav">
             <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规与晨报</button>
+            <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则（Rules）</button>
             <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">个人数据连接</button>
             <button class="s-nav-btn" id="snav-channels" onclick="switchSettingsTab('channels')">消息渠道</button>
             <button class="s-nav-btn" id="snav-a2a" onclick="switchSettingsTab('a2a')">协作白名单</button>
@@ -1726,7 +1831,7 @@
 
       <div class="comp-body" id="compMsgs">
         <div class="comp-msg-user">按我们刚才定的香港法 + 500 万赔限，帮我直接改一下第 8.2 条。</div>
-        <div class="comp-msg-ai">已识别当前 Word 选中段落，按全所跨境并购标准补齐了欺诈与权属瑕疵不封顶例外：</div>
+        <div class="comp-msg-ai">已识别当前 Word 选中段落，按已启用的跨境并购全局规则补齐了欺诈与权属瑕疵不封顶例外：</div>
         <div class="summary-box serif" style="font-size:12.5px;padding:11px 13px;">
           累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>导致的损失不受上限限制。
         </div>
@@ -1737,7 +1842,7 @@
       </div>
 
       <div class="comp-quick-row">
-        <button class="comp-chip" onclick="sendCompanionQuick('检查第 8.3 条索赔期限是否符合全所标准')">核对第 8.3 条期限</button>
+        <button class="comp-chip" onclick="sendCompanionQuick('检查第 8.3 条索赔期限是否符合已启用的审查规则')">核对第 8.3 条期限</button>
         <button class="comp-chip" onclick="sendCompanionQuick('把赔限调整为人民币 800 万元再出一版')">改 800 万试算</button>
       </div>
 
@@ -1800,7 +1905,7 @@ const state = {
   space: 'main',
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
   drawerTab: 'artifacts',
-  wikiTab: 'ledger',
+  artifactFilter: 'all',
   settingsTab: 'general',
   inboxFilter: 'all',
   mountedProjects: [],
@@ -1861,16 +1966,7 @@ const state = {
       title: '确认发送邮件给高伟绅律所？',
       sub: '星海跨境并购案 · 含 SPA 第 8.2 条赔偿上限修订意见',
       quote: '第 8.2 条（卖方赔偿责任上限）：卖方在本协议项下的累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（人民币 1,500 万元）</span><span class="diff-ins">人民币 500 万元（含税务与知识产权专项披露例外，受香港法管辖）</span>。',
-      note: '已核对全所跨境并购标准：包含欺诈不封顶例外。',
-      status: 'pending'
-    },
-    {
-      id: 'inb-2',
-      type: 'obligation',
-      title: '确认将「上海金融法院举证截点」记入义务台账？',
-      sub: '2026 年 12 月 15 日 17:00 · 来自《法院传票_2026沪民初1082号.pdf》第 2 页',
-      quote: '“本院决定本案举证期限至二〇二六年十二月十五日十七时止，逾期提交证据材料将依法承担相应法律后果。”',
-      note: '确认后将在 T-7、T-2 与当天独立提醒，不受对话记录影响。',
+      note: '已按「跨境并购 SPA 审查红线」规则核验：包含欺诈不封顶例外。',
       status: 'pending'
     },
     {
@@ -1888,7 +1984,7 @@ const state = {
       title: '这段语音备忘录应归入哪个 Project？',
       sub: '语音转写（02:14）· 提及“陈总关于 8% 单利回购的意见”',
       quote: '“……陈总刚刚电话里说，如果明年 Q3 没拿到算力牌照，回购利率希望按 8% 单利而不是复利算……”',
-      note: '归档后会自动更新对应 Project 摘要，保持知识库整洁。',
+      note: '归档后会自动更新对应 Project 上下文摘要。',
       status: 'pending'
     }
   ],
@@ -1967,32 +2063,140 @@ const state = {
     }
   ],
 
-  ledger: [
+  artifacts: [
     {
-      id: 'obl-1',
-      days: '2 天后',
-      date: '12 月 8 日',
-      urgent: true,
-      title: '智算 A 轮融资 · 排他期届满续签通知截点',
-      clause: 'Term Sheet 第 11.2 条：“排他期自签字日起 45 日届满，如需延期须提前 48 小时书面通知。”'
+      id: 'doc',
+      kind: 'doc',
+      kindLabel: '批注文档 · .docx',
+      title: '星海并购_SPA_v3_律师批注版',
+      sub: '4 处核心风险批注 · 香港法与 500 万赔限修订',
+      projectId: 'xinghai',
+      projectName: '星海跨境并购案',
+      updated: '今天 14:20',
+      previewText: '第 8.2 条：卖方累计赔偿责任上限修订为人民币 500 万元，补齐欺诈、重大税务隐瞒与权属瑕疵不封顶例外……'
     },
     {
-      id: 'obl-2',
-      days: '7 天后',
-      date: '12 月 13 日',
-      urgent: false,
-      title: '星海并购案 · 首期定金退还窗口截止日',
-      clause: 'SPA 框架协议第 4.1(b) 条：“若先决条件未于 12 月 13 日前满足，买方有权要求全额无息退还定金。”'
+      id: 'sheet',
+      kind: 'sheet',
+      kindLabel: '结构化表格',
+      title: '尽调问题与整改清单（14 项）',
+      sub: '已闭环 9 / 14 项 · 追踪税务与专利解押进度',
+      projectId: 'xinghai',
+      projectName: '星海跨境并购案',
+      updated: '今天 11:05',
+      rows: [
+        ['#01 SPV 预提所得税', '跟进中'],
+        ['#02 核心专利质押解押', '已闭环'],
+        ['#03 境外完税证明盖章件', '待补件']
+      ]
     },
     {
-      id: 'obl-3',
-      days: '22 天后',
-      date: '12 月 28 日',
-      urgent: false,
-      title: '星海并购案 · 最终交割日（Long Stop Date）',
-      clause: 'SPA 第 6.1 条：“双方同意交割日不晚于 2026 年 12 月 28 日香港时间 18:00。”'
+      id: 'board',
+      kind: 'board',
+      kindLabel: '进度看板',
+      title: '星海交割先决条件看板',
+      sub: '已完成 5 / 7 项 · 目标交割日 12 月 28 日',
+      projectId: 'xinghai',
+      projectName: '星海跨境并购案',
+      updated: '今天 09:40',
+      progress: 72,
+      rows: [
+        ['CP-1 ~ CP-5 决议与 IP 核验', '已完成'],
+        ['CP-6 SPA 第 8.2 条修订定稿', '待发出']
+      ]
+    },
+    {
+      id: 'zhisuan-ts',
+      kind: 'doc',
+      kindLabel: '批注文档 · .docx',
+      title: '智算 A 轮 Term Sheet 修订对照',
+      sub: '已对齐 8% 单利回购与 45 日排他期延期条款',
+      projectId: 'zhisuan',
+      projectName: '智算 A 轮融资',
+      updated: '昨天 18:15',
+      previewText: '第 7.3 条（回购权）：如公司未于约定日期前取得算力牌照，投资方有权按年化 8% 单利主张回购……'
+    },
+    {
+      id: 'gaoxin-esop',
+      kind: 'sheet',
+      kindLabel: '结构化表格',
+      title: '高新生物 ESOP 期权池方案测算',
+      sub: '12% 期权池 · 4 年成熟期与离职回购口径',
+      projectId: 'gaoxin',
+      projectName: '高新生物股权激励',
+      updated: '12 月 5 日',
+      rows: [
+        ['核心研发团队（18 人）', '7.5%'],
+        ['管理层预留激励池', '4.5%']
+      ]
     }
   ],
+
+  rules: {
+    global: [
+      {
+        id: 'gr-1',
+        name: '跨境并购 SPA 审查红线 v3.2',
+        desc: '赔偿上限底线、欺诈与权属瑕疵不封顶例外、先决条件与香港法仲裁口径',
+        enabled: true,
+        locked: true
+      },
+      {
+        id: 'gr-2',
+        name: '对外交付保密与适用法声明',
+        desc: '导出 Word 交付文档时自动附带律所标准保密页脚与审阅前提声明',
+        enabled: true,
+        locked: true
+      },
+      {
+        id: 'gr-3',
+        name: '投融资 SHA / Term Sheet 审查规则',
+        desc: '自动核查回购利率口径、反稀释保护机制、领售权门槛与创始人连带责任隔离',
+        enabled: true,
+        locked: false
+      },
+      {
+        id: 'gr-4',
+        name: '诉讼质证与证据清单三栏体例',
+        desc: '输出诉讼证据目录与质证意见时，统一采用「证据名称 / 证明目的 / 三性质证」结构',
+        enabled: false,
+        locked: false
+      },
+      {
+        id: 'gr-5',
+        name: '律所专业技能按需路由（142 项 WiseSkill）',
+        desc: '按案件类型与当前条款静默按需加载专业能力包，不占用常驻上下文',
+        enabled: true,
+        locked: false
+      }
+    ],
+    personal: [
+      {
+        id: 'pr-1',
+        name: '结论先行并附准确条款号',
+        desc: '所有审阅与回复先给 2–3 条核心结论，再附对应的合同条款编号与原文摘录',
+        enabled: true
+      },
+      {
+        id: 'pr-2',
+        name: '跨境交易默认双法域口径对照',
+        desc: '涉及境外主体或并购交易时，自动对照香港法与内地法常见实务差异',
+        enabled: true
+      },
+      {
+        id: 'pr-3',
+        name: '对外邮件先展示红绿修订对照',
+        desc: '拟发往对方律所的邮件草稿，必须附带原文删除与新增标记供我确认',
+        enabled: true
+      },
+      {
+        id: 'pr-4',
+        name: '临时草稿沙盒采用要点简报风',
+        desc: '在临时草稿推演谈判底线时，用短要点替代正式法律意见书段落',
+        enabled: false
+      }
+    ]
+  },
 
   a2aWhitelist: [
     { id: 'wl-1', colleague: '王静合伙人', scope: '星海跨境并购案 · 案件概览与尽调进度', granted: '11 月 28 日' },
@@ -2014,7 +2218,7 @@ const state = {
 
 function getSpaceMeta(id) {
   if (id === 'main') return { title: '张明轩 · 主工作区', sub: '飞书 · WhatsApp · 邮件已同步' };
-  if (id === 'side') return { title: '临时草稿', sub: '隔离沙盒 · 默认不写入知识库' };
+  if (id === 'side') return { title: '临时草稿', sub: '隔离沙盒 · 默认不沉淀至长期记忆' };
   const p = state.projects.find(x => x.id === id);
   if (!p) return { title: '张明轩 · 主工作区', sub: '' };
   const vis = p.members.length > 1 ? `共享 · ${p.members.length} 位成员` : '独享 · 仅自己可见';
@@ -2111,7 +2315,7 @@ function renderChat() {
     inner.innerHTML = `
       <div class="msg user">
         <div class="msg-time">09:10 · 飞书</div>
-        <div class="user-bubble">帮我对照全所标准审一下刚传上来的 80 页《星海并购 SPA v3》，重点看赔偿上限和先决条件，我先去开个会。</div>
+        <div class="user-bubble">帮我按已启用的跨境并购规则审一下刚传上来的 80 页《星海并购 SPA v3》，重点看赔偿上限和先决条件，我先去开个会。</div>
       </div>
 
       <div class="msg ai">
@@ -2127,7 +2331,7 @@ function renderChat() {
           <span class="text-link">查看批注</span>
         </div>
         <div class="ai-prose">
-          重点汇总两条：第 8.2 条卖方赔限写为交易总价 30%（1,500 万），高于商业意向且缺少欺诈不封顶例外；第 4.1(b) 条包含 <strong>12 月 13 日定金退还截止日</strong>，已同步提取为待确认期限。
+          重点汇总两条：第 8.2 条卖方赔限写为交易总价 30%（1,500 万），高于商业意向且缺少欺诈不封顶例外；第 4.1(b) 条约定 <strong>12 月 13 日定金退还窗口</strong>，需要的话我可以顺手加进后台盯梢。
         </div>
       </div>
 
@@ -2182,7 +2386,7 @@ function renderChat() {
           <div class="summary-box serif">
             第 8.2 条（卖方赔偿责任上限）：卖方在本协议项下的累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（人民币 1,500 万元）</span><span class="diff-ins">人民币 500 万元（含税务与知识产权专项披露例外，受香港法管辖）</span>。
           </div>
-          <div class="ac-meta">收件人：高伟绅并购组 · 已自动通过全所审查标准核验</div>
+          <div class="ac-meta">收件人：高伟绅并购组 · 已通过已启用的跨境并购审查规则核验</div>
           <div class="ac-actions">
             ${mandateDone
               ? `<span class="ac-meta" style="color:var(--green-ink);">✓ ${mandate.statusLabel}</span>`
@@ -2200,7 +2404,7 @@ function renderChat() {
     inner.innerHTML = `
       <div class="msg ai">
         <div class="msg-time">临时草稿沙盒</div>
-        <div class="ai-prose">这里是独立隔离的草稿桌。你可以放心推演谈判底线或试写条款，这里的对话默认不会写入个人知识库，也不会对外共享。</div>
+        <div class="ai-prose">这里是独立隔离的草稿桌。你可以放心推演谈判底线或试写条款，这里的对话默认不会沉淀到长期记忆，也不会对外共享。</div>
       </div>
     `;
     return;
@@ -2255,7 +2459,7 @@ function renderDrawer() {
       <div class="file-row" onclick="openArtifactModal('sheet')">
         <div class="file-icon">${gridIcon}</div>
         <div class="file-info">
-          <div class="file-name">尽调问题与整改台账（14 项）</div>
+          <div class="file-name">尽调问题与整改清单（14 项）</div>
           <div class="file-meta">结构化表格 · 已闭环 9 项</div>
         </div>
       </div>
@@ -2273,12 +2477,8 @@ function renderDrawer() {
           <div class="file-meta">日历日程 · 等待确认锁定</div>
         </div>
       </div>
-      <div class="file-row" onclick="switchView('wiki')">
-        <div class="file-icon">${calIcon}</div>
-        <div class="file-info">
-          <div class="file-name">星海案关联义务台账（2 条）</div>
-          <div class="file-meta">12/13 定金退还 · 12/28 最终交割日</div>
-        </div>
+      <div style="padding:8px 10px 0;">
+        <button class="text-link" style="font-size:12.5px;padding:0;" onclick="switchView('artifacts')">查看全部跨项目成果库 →</button>
       </div>
     `;
   } else if (state.drawerTab === 'inputs') {
@@ -2290,7 +2490,7 @@ function renderDrawer() {
           <div class="file-meta">80 页 · 今日 09:08 来自飞书</div>
         </div>
       </div>
-      <div class="file-row" onclick="showToast('已从第 2 页抽取举证截点 12/15 17:00')">
+      <div class="file-row" onclick="showToast('已打开原始附件：法院传票_2026沪民初1082号.pdf')">
         <div class="file-icon">${docIcon}</div>
         <div class="file-info">
           <div class="file-name">法院传票_2026沪民初1082号.pdf</div>
@@ -2314,18 +2514,18 @@ function renderDrawer() {
           <div class="file-meta">卖方累计赔偿责任上限与例外约定</div>
         </div>
       </div>
-      <div class="file-row">
+      <div class="file-row" onclick="switchView('settings'); switchSettingsTab('rules')">
         <div class="file-icon">${docIcon}</div>
         <div class="file-info">
-          <div class="file-name">全所跨境并购审查标准 §4.3</div>
-          <div class="file-meta">要求欺诈与权属瑕疵独立于赔限封顶</div>
+          <div class="file-name">全局规则 · 跨境并购 SPA 审查红线 v3.2</div>
+          <div class="file-meta">要求欺诈与权属瑕疵独立于赔限封顶 · 点击管理规则</div>
         </div>
       </div>
-      <div class="file-row" onclick="switchView('wiki')">
+      <div class="file-row" onclick="switchView('chat','xinghai')">
         <div class="file-icon">${docIcon}</div>
         <div class="file-info">
-          <div class="file-name">星海跨境并购案 · 案件综述</div>
-          <div class="file-meta">个人知识库 · 含核心实体与谈判记录</div>
+          <div class="file-name">星海跨境并购案 · 项目上下文</div>
+          <div class="file-meta">关联目录与过往谈判口径</div>
         </div>
       </div>
     `;
@@ -2363,11 +2563,6 @@ function renderInbox() {
         <button class="pill-btn primary sm" onclick="resolveInbox('${item.id}','已批准发送并留存记录')">批准发送</button>
         <button class="pill-btn secondary sm" onclick="exportDocx('星海并购_SPA_第8.2条修订对照.docx')">仅导出 Word</button>
         <button class="pill-btn subtle sm" onclick="resolveInbox('${item.id}','已退回修改')">退回修改</button>
-      `;
-    } else if (item.type === 'obligation') {
-      btns = `
-        <button class="pill-btn primary sm" onclick="confirmObligation('${item.id}')">确认记入台账</button>
-        <button class="pill-btn subtle sm" onclick="resolveInbox('${item.id}','已忽略该草稿')">忽略</button>
       `;
     } else if (item.type === 'a2a') {
       btns = `
@@ -2457,104 +2652,67 @@ function renderGoalsAndTracking() {
         <div class="ac-actions">
           ${waiting
             ? `<button class="pill-btn primary sm" onclick="toggleMailConnector(true)">允许只读连接</button>`
-            : `<button class="pill-btn secondary sm" onclick="promoteHardDeadline('${t.id}')">提取新期限至台账</button>
-               <button class="pill-btn subtle sm" onclick="showToast('已完成静默复查，暂无新变化')">立即复查</button>`}
+            : `<button class="pill-btn secondary sm" onclick="showToast('已完成静默复查，暂无新变化')">立即复查</button>
+               <button class="pill-btn subtle sm" onclick="followUpTracking('${t.id}')">在对话中跟进</button>`}
         </div>
       </div>
     `;
   }).join('');
 }
 
-function renderWiki() {
-  ['ledger', 'personal', 'firm'].forEach(t => {
-    document.getElementById('wtab-' + t).classList.toggle('active', state.wikiTab === t);
+function renderArtifacts() {
+  ['all', 'doc', 'sheet', 'board'].forEach(k => {
+    document.getElementById('atab-' + k)?.classList.toggle('active', state.artifactFilter === k);
   });
-  const el = document.getElementById('wikiTabContent');
-
-  if (state.wikiTab === 'ledger') {
-    el.innerHTML = `
-      <div class="stack">
-        ${state.ledger.map(item => `
-          <div class="ledger-row">
-            <div class="due-col">
-              <div class="due-tag ${item.urgent ? 'urgent' : ''}">${item.days}</div>
-              <div class="due-date">${item.date}</div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
-              <div class="ac-title">${item.title}</div>
-              <div style="font-family:var(--font-serif);font-size:13px;color:var(--ink-secondary);line-height:1.7;">${item.clause}</div>
-              <div class="ac-meta">已由你确认生效 · 独立提醒运行中</div>
-            </div>
-            <button class="text-link" onclick="showToast('已核对原文条款出处')">原文</button>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  } else if (state.wikiTab === 'personal') {
-    el.innerHTML = `
-      <div class="two-col">
-        <div class="soft-card">
-          <div class="ac-title">个人执业习惯（常驻）</div>
-          <div class="ac-meta">自动遵循 · 重大偏好变更前会先询问</div>
-          <div style="font-size:13px;color:var(--ink-secondary);line-height:1.7;">结论先行并附条款号；跨境并购默认对照香港法与内地法口径；对外邮件必须先经确认。</div>
-        </div>
-        <div class="soft-card">
-          <div class="ac-title">所有正式 Project（${state.projects.length} 个）</div>
-          <div class="ac-meta">不拉同事即独享，邀请同事即刻共享 · 可绑定多个本地/云端文件夹</div>
-          <div style="font-size:13px;color:var(--ink-secondary);line-height:1.7;">${state.projects.map(p => escapeHtml(p.name)).join(' · ')}</div>
-          <div class="ac-actions">
-            <button class="pill-btn secondary sm" onclick="openNewProjectModal()">新建 Project</button>
-          </div>
-        </div>
-        <div class="soft-card">
-          <div class="ac-title">日常隐式自动记忆（后台维护）</div>
-          <div class="ac-meta">兜底一切未立项沟通 · 聊重时主动提醒一键建为 Project</div>
-          <div style="font-size:13px;color:var(--ink-secondary);line-height:1.7;">昨晚 02:30 已完成自动整理。例如近期讨论 3 次的「盛华医疗出海合规」，确认后可一键升格为正式 Project 且历史记录零丢失。</div>
-          <div class="ac-actions">
-            <button class="pill-btn secondary sm" onclick="promoteEventToProject('盛华医疗出海合规')">一键升格为 Project</button>
-          </div>
-        </div>
-        <div class="soft-card">
-          <div class="ac-title">原始底稿与历史归档</div>
-          <div class="ac-meta">原件 100% 留存 · 结案超 60 天温和归档</div>
-          <div style="font-size:13px;color:var(--ink-secondary);line-height:1.7;">已保存 184 份合同、邮件与传票原件，随时可回溯原文。</div>
-        </div>
-      </div>
-    `;
-  } else {
-    el.innerHTML = `
-      <div class="stack">
-        <div class="muse-group">
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">跨境并购 SPA 审查标准 v3.2</div>
-              <div class="muse-row-sub">赔偿上限底线、欺诈不封顶例外、先决条件与香港法仲裁口径</div>
-            </div>
-            <span class="ac-status">自动生效</span>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">投融资 SHA / Term Sheet 红线清单</div>
-              <div class="muse-row-sub">回购利率、反稀释限制、领售权门槛与创始人连带责任隔离</div>
-            </div>
-            <span class="ac-status">自动生效</span>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">律所专业技能包（WiseSkill）</div>
-              <div class="muse-row-sub">已启用 142 项法律专项能力，按案件场景静默按需加载</div>
-            </div>
-            <span class="ac-status">由管理员维护</span>
-          </div>
-        </div>
-      </div>
-    `;
+  const list = state.artifacts.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
+  const el = document.getElementById('artifactsGrid');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前分类下暂无交付成果。</div>`;
+    return;
   }
+  el.innerHTML = list.map(a => {
+    let coverInner = '';
+    if (a.kind === 'doc') {
+      coverInner = `<div class="artifact-cover-preview">${escapeHtml(a.previewText)}</div>`;
+    } else if (a.kind === 'board') {
+      coverInner = `
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div class="progress-bar" style="height:5px;"><span style="width:${a.progress || 70}%"></span></div>
+          <div class="artifact-mini-rows">
+            ${(a.rows || []).map(r => `<div class="artifact-mini-row"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      coverInner = `
+        <div class="artifact-mini-rows">
+          ${(a.rows || []).map(r => `<div class="artifact-mini-row"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
+        </div>`;
+    }
+    return `
+      <div class="artifact-card" onclick="openArtifactModal('${a.id}')">
+        <div class="artifact-cover ${a.kind}">
+          <div class="artifact-cover-kicker">
+            <span>${escapeHtml(a.kindLabel)}</span>
+            <span style="color:var(--ink-faint);font-weight:500;">${escapeHtml(a.updated)}</span>
+          </div>
+          ${coverInner}
+        </div>
+        <div class="artifact-meta">
+          <div class="artifact-title">${escapeHtml(a.title)}</div>
+          <div class="artifact-sub">${escapeHtml(a.sub)}</div>
+          <div class="artifact-foot">
+            <span class="artifact-proj">${escapeHtml(a.projectName)}</span>
+            <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); switchView('chat','${a.projectId}')">进入项目</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-/* ==================== SETTINGS (Exact Muse Settings Calmness) ==================== */
+/* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
 function renderSettings() {
-  const tabs = ['general', 'connectors', 'channels', 'a2a', 'mandate', 'audit', 'admin'];
+  const tabs = ['general', 'rules', 'connectors', 'channels', 'a2a', 'mandate', 'audit', 'admin'];
   tabs.forEach(t => {
     document.getElementById('snav-' + t).classList.toggle('active', state.settingsTab === t);
   });
@@ -2570,17 +2728,74 @@ function renderSettings() {
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">每日 08:30 晨间简报</div>
-              <div class="muse-row-sub">汇总临近硬期限、待确认审批、关键盯梢异动与精选建议</div>
+              <div class="muse-row-sub">汇总重点办案目标进展、待确认审批、关键盯梢动态与精选建议</div>
             </div>
             <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新晨间简报设置')"></button>
           </div>
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">夜间免打扰（21:30 – 次日 08:00）</div>
-              <div class="muse-row-sub">除当日紧急法定期限外，其余建议静默入箱</div>
+              <div class="muse-row-sub">非紧急盯梢动态与主动建议静默入箱，次日晨报统一呈现</div>
             </div>
             <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新免打扰时段')"></button>
           </div>
+        </div>
+      </div>
+    `;
+  } else if (state.settingsTab === 'rules') {
+    const gOn = state.rules.global.filter(r => r.enabled).length;
+    const pOn = state.rules.personal.filter(r => r.enabled).length;
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h1 class="settings-h1">规则（Rules）</h1>
+          <div class="settings-note" style="margin-top:4px;">像 Cursor Rules 一样按需启用全局与个人规则，控制 Lawrence 的审阅红线、引用体例与表达习惯。</div>
+        </div>
+        <button class="pill-btn primary sm" onclick="openNewRuleModal()">+ 新建个人规则</button>
+      </div>
+
+      <div>
+        <div class="settings-sec-label" style="display:flex;justify-content:space-between;">
+          <span>全局规则 · 律所统一维护</span>
+          <span style="color:var(--ink-muted);font-weight:500;">已启用 ${gOn} / ${state.rules.global.length} 条</span>
+        </div>
+        <div class="muse-group">
+          ${state.rules.global.map(r => `
+            <div class="muse-row">
+              <div class="muse-row-main">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="muse-row-title">${escapeHtml(r.name)}</span>
+                  ${r.locked ? `<span class="rule-tag">律所强制</span>` : ''}
+                </div>
+                <div class="muse-row-sub">${escapeHtml(r.desc)}</div>
+              </div>
+              ${r.locked
+                ? `<button class="toggle on" style="opacity:0.65;cursor:not-allowed;" title="律所强制合规红线，由管理员统一维护" onclick="showToast('该条为律所强制全局规则，不可关闭')"></button>`
+                : `<button class="toggle ${r.enabled ? 'on' : ''}" onclick="toggleRule('global','${r.id}')"></button>`}
+            </div>
+          `).join('')}
+        </div>
+        <p class="settings-note">全局规则由律所管理员统一发布，强制红线自动常驻生效；其余业务线规则可按你当前办理的案件类型自由开关。</p>
+      </div>
+
+      <div>
+        <div class="settings-sec-label" style="display:flex;justify-content:space-between;">
+          <span>个人规则 · 仅对你本人对话生效</span>
+          <span style="color:var(--ink-muted);font-weight:500;">已启用 ${pOn} / ${state.rules.personal.length} 条</span>
+        </div>
+        <div class="muse-group">
+          ${state.rules.personal.map(r => `
+            <div class="muse-row">
+              <div class="muse-row-main">
+                <div class="muse-row-title">${escapeHtml(r.name)}</div>
+                <div class="muse-row-sub">${escapeHtml(r.desc)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <button class="pill-btn subtle sm" onclick="deletePersonalRule('${r.id}')">删除</button>
+                <button class="toggle ${r.enabled ? 'on' : ''}" onclick="toggleRule('personal','${r.id}')"></button>
+              </div>
+            </div>
+          `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未添加个人规则，点击右上角「+ 新建个人规则」定制你的专属执业偏好。</div></div>`}
         </div>
       </div>
     `;
@@ -2649,7 +2864,7 @@ function renderSettings() {
         <div class="settings-sec-label">必须由你亲自确认的高危操作</div>
         <div class="muse-group">
           <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">对外发送邮件或客户群消息</div></div><span class="ac-status">强制确认</span></div>
-          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">对外承诺日期或法定期限</div></div><span class="ac-status">强制确认</span></div>
+          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">对外承诺关键交付或商务条款</div></div><span class="ac-status">强制确认</span></div>
           <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">将修改正式落入定稿正文或删除案件数据</div></div><span class="ac-status">强制确认</span></div>
         </div>
       </div>
@@ -2659,7 +2874,7 @@ function renderSettings() {
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">按客户一键彻底遗忘</div>
-              <div class="muse-row-sub">全链路清除原稿、索引、义务台账、草稿沙盒与云端副本，保留个人写作习惯并出具回执</div>
+              <div class="muse-row-sub">全链路清除原稿、成果、项目索引、草稿沙盒与云端副本，保留个人规则并出具回执</div>
             </div>
             <button class="pill-btn danger sm" onclick="openForgetModal()">演示清除</button>
           </div>
@@ -2758,7 +2973,7 @@ function switchView(view, space) {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['Ideas', '零打扰主动建议'],
       goals: ['Goals & Tracking', '目标与后台盯梢'],
-      wiki: ['知识与台账', '个人知识库与义务台账'],
+      artifacts: ['成果库', '跨 Project 正式交付成果总览'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
     document.getElementById('headerTitle').textContent = hdr[0];
@@ -2767,7 +2982,7 @@ function switchView(view, space) {
     if (view === 'inbox') renderInbox();
     if (view === 'ideas') renderIdeas();
     if (view === 'goals') renderGoalsAndTracking();
-    if (view === 'wiki') renderWiki();
+    if (view === 'artifacts') renderArtifacts();
     if (view === 'settings') renderSettings();
   }
 }
@@ -2781,8 +2996,57 @@ function toggleDrawer() {
 }
 
 function switchDrawerTab(tab) { state.drawerTab = tab; renderDrawer(); }
-function switchWikiTab(tab) { state.wikiTab = tab; renderWiki(); }
+function switchArtifactFilter(kind) { state.artifactFilter = kind; renderArtifacts(); }
 function switchSettingsTab(tab) { state.settingsTab = tab; renderSettings(); }
+
+function toggleRule(scope, id) {
+  const list = state.rules[scope];
+  const r = list.find(x => x.id === id);
+  if (!r || r.locked) return;
+  r.enabled = !r.enabled;
+  renderSettings();
+  showToast(`${r.enabled ? '已启用' : '已停用'}规则「${r.name}」`);
+}
+
+function deletePersonalRule(id) {
+  const r = state.rules.personal.find(x => x.id === id);
+  state.rules.personal = state.rules.personal.filter(x => x.id !== id);
+  renderSettings();
+  if (r) showToast(`已删除个人规则「${r.name}」`);
+}
+
+function openNewRuleModal() {
+  openModal(
+    '新建个人规则（Personal Rule）',
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">规则名称</label>
+         <input id="newRuleName" type="text" placeholder="例如：跨境并购优先检查税务披露例外" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">规则指令（启用后将在你的对话与审阅中自动生效）</label>
+         <textarea id="newRuleDesc" rows="3" placeholder="告诉 Lawrence 在处理相关业务时应遵循的审查口径、输出结构或用语习惯…" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;resize:vertical;line-height:1.6;"></textarea>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewRule()">保存并启用</button>`
+  );
+}
+
+function confirmNewRule() {
+  const name = (document.getElementById('newRuleName').value || '').trim();
+  const desc = (document.getElementById('newRuleDesc').value || '').trim();
+  if (!name) { showToast('请填写规则名称'); return; }
+  state.rules.personal.unshift({
+    id: 'pr-' + Date.now(),
+    name,
+    desc: desc || '自定义个人执业规则，将在你的对话与审阅中自动遵循。',
+    enabled: true
+  });
+  closeModal();
+  renderSettings();
+  showToast(`已新增并启用个人规则「${name}」`);
+}
 
 function toggleRolePopover(e) {
   e.stopPropagation();
@@ -2862,18 +3126,6 @@ function resolveInbox(id, label) {
   showToast(label);
 }
 
-function confirmObligation(id) {
-  resolveInbox(id, '已确认记入独立义务台账');
-  state.ledger.unshift({
-    id: 'obl-new-' + Date.now(),
-    days: '9 天后',
-    date: '12 月 15 日',
-    urgent: false,
-    title: '上海金融法院举证截点（2026沪民初1082号）',
-    clause: '法院传票第 2 页：“本院决定本案举证期限至二〇二六年十二月十五日十七时止。”'
-  });
-}
-
 function approveA2A(id, addWhitelist) {
   if (addWhitelist) {
     state.a2aWhitelist.unshift({ id: 'wl-' + Date.now(), colleague: '李明律师', scope: '星海跨境并购案 · 税务尽调摘要', granted: '今日' });
@@ -2929,19 +3181,13 @@ function toggleMilestone(goalId, idx) {
   renderGoalsAndTracking();
 }
 
-function promoteHardDeadline(trkId) {
+function followUpTracking(trkId) {
   const t = state.trackings.find(x => x.id === trkId);
-  state.inboxItems.unshift({
-    id: 'inb-hard-' + Date.now(),
-    type: 'obligation',
-    title: '确认将「卖方补件截止日（12 月 11 日）」记入义务台账？',
-    sub: `来自后台盯梢：${t.title}`,
-    quote: '“请卖方务于 2026 年 12 月 11 日 18:00 前补齐境外主体完税证明，否则将顺延交割安排。”',
-    note: '确认后将开启独立期限提醒。',
-    status: 'pending'
-  });
-  updateBadges();
-  showToast('已附原文送入「待处理」等待你确认记入台账');
+  switchView('chat', 'main');
+  const inp = document.getElementById('chatInput');
+  inp.value = `帮我汇总一下「${t.title}」的最新进展，并起草下一步跟进要点`;
+  inp.focus();
+  showToast('已填入跟进指令，回车即可发送');
 }
 
 function triageUnclaimed(id, result) {
@@ -3054,9 +3300,9 @@ function openBriefModal() {
   openModal(
     '今日晨间简报 · 12 月 7 日',
     `
-      <div class="summary-box serif">“早安，张律师。今天有 2 项临近法定期限与 ${pending} 项待你确认的事项；后台盯梢昨晚静默巡检 14 次，无异常打扰。”</div>
+      <div class="summary-box serif">“早安，张律师。今天有 2 项重点办案目标进展与 ${pending} 项待你确认的事项；后台盯梢昨晚静默巡检 14 次，无异常打扰。”</div>
       <div class="muse-group">
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">2 天后（12/08）· 智算 A 轮排他期续签通知</div><div class="muse-row-sub">义务台账 · 已确认生效</div></div><span class="ac-status" style="color:var(--red-ink);">紧急</span></div>
+        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">智算 A 轮融资 · 排他期将于 2 天后（12/08）届满</div><div class="muse-row-sub">后台盯梢提醒 · 已草拟延期确认函建议</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">星海卖方财务已补交 2 / 3 份盖章件</div><div class="muse-row-sub">VDR 资料室盯梢更新</div></div><span class="ac-status">进展</span></div>
         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">精选建议：起草星海 SPA 第 8.2 条补充条款</div><div class="muse-row-sub">对方邮件已原则接受 500 万赔限</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
       </div>
@@ -3075,18 +3321,38 @@ function openArtifactModal(kind) {
           <strong>第 8.2 条 卖方赔偿责任上限</strong><br/>
           卖方在本协议项下因违反陈述与保证所承担的累计赔偿责任总额，不得超过<span class="diff-del">交易总对价的百分之三十（30%，即人民币 1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>所导致的损失，不受上述上限限制。本条款适用<span class="diff-ins">香港特别行政区法律</span>管辖。
         </div>
-        <div class="ac-meta">已按全所跨境并购标准补齐欺诈与权属瑕疵不封顶例外。</div>
+        <div class="ac-meta">已按已启用的「跨境并购 SPA 审查红线」规则补齐欺诈与权属瑕疵不封顶例外。</div>
       `,
       `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
        <button class="pill-btn primary sm" onclick="closeModal();exportDocx('星海并购_SPA_v3_律师批注版.docx')">导出 Word (.docx)</button>`
     );
   } else if (kind === 'sheet') {
     openModal(
-      '尽调问题与整改台账',
+      '尽调问题与整改清单',
       `<div class="muse-group">
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#01 境外 SPV 预提所得税口径</div><div class="muse-row-sub">李明律师跟进中</div></div><span class="ac-status">进行中</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#02 卖方核心专利质押解押证明</div><div class="muse-row-sub">VDR 已收扫描件</div></div><span class="ac-status">已闭环</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#03 境外主体完税证明盖章件</div><div class="muse-row-sub">后台持续盯梢补件</div></div><span class="ac-status" style="color:var(--red-ink);">待补件</span></div>
+       </div>`
+    );
+  } else if (kind === 'zhisuan-ts') {
+    openModal(
+      '智算 A 轮 Term Sheet 修订对照',
+      `<div class="summary-box serif">
+         <strong>第 7.3 条 回购权触发与利率</strong><br/>
+         如公司未于约定日期前取得相关算力业务许可，投资方有权要求按投资本金加计<span class="diff-del">年化百分之十（10%）复利</span><span class="diff-ins">年化百分之八（8%）单利</span>回购全部或部分优先股；创始人个人不承担超出其所持股权价值之外的连带责任。
+       </div>
+       <div class="ac-meta">已按已启用的「投融资 SHA / Term Sheet 审查规则」核验。</div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+       <button class="pill-btn primary sm" onclick="closeModal();exportDocx('智算A轮_TermSheet_修订对照.docx')">导出 Word (.docx)</button>`
+    );
+  } else if (kind === 'gaoxin-esop') {
+    openModal(
+      '高新生物 ESOP 期权池方案测算',
+      `<div class="muse-group">
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">总期权池规模</div><div class="muse-row-sub">4 年成熟期（首年 25% 悬崖期，其后按季成熟）</div></div><span class="ac-status">12.0%</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">核心研发团队首批授予（18 人）</div><div class="muse-row-sub">含 IP 职务成果归属与离职回购条款</div></div><span class="ac-status">7.5%</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">管理层与后续引入预留池</div><div class="muse-row-sub">由董事会薪酬委员会审批授予</div></div><span class="ac-status">4.5%</span></div>
        </div>`
     );
   } else {
@@ -3213,8 +3479,8 @@ function openForgetModal() {
   openModal(
     '合规彻底清除回执（演示）',
     `<div class="muse-group">
-       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">清除范围：恒泰贸易旧案</div><div class="muse-row-sub">原稿、索引、义务台账、草稿沙盒与云端副本</div></div><span class="ac-status">已彻底清除</span></div>
-       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">个人写作习惯</div><div class="muse-row-sub">仅定向剔除关联记录，保留你的执业偏好</div></div><span class="ac-status">已保留</span></div>
+       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">清除范围：恒泰贸易旧案</div><div class="muse-row-sub">原稿、成果、项目索引、草稿沙盒与云端副本</div></div><span class="ac-status">已彻底清除</span></div>
+       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">个人规则（Personal Rules）</div><div class="muse-row-sub">仅定向剔除关联记录，保留你已启用的个人规则</div></div><span class="ac-status">已保留</span></div>
      </div>
      <div class="ac-meta">回执编号：WL-ERASE-20261206-0892</div>`,
     `<button class="pill-btn primary sm" onclick="closeModal();showToast('已留存合规清除回执')">确认并关闭</button>`
@@ -3330,7 +3596,7 @@ function handleCompanionSend() {
   const a = document.createElement('div');
   a.className = 'comp-msg-ai';
   if (text.includes('8.3') || text.includes('期限')) {
-    a.innerHTML = '对照全所跨境并购标准：第 8.3 条一般商业保证 <strong>18 个月</strong> 符合口径，但建议将税务保证明确写为「<strong>直至相关税务追征期届满后 6 个月</strong>」，避免与香港税局核税周期错配。';
+    a.innerHTML = '对照已启用的「跨境并购 SPA 审查红线」规则：第 8.3 条一般商业保证 <strong>18 个月</strong> 符合口径，但建议将税务保证明确写为「<strong>直至相关税务追征期届满后 6 个月</strong>」，避免与香港税局核税周期错配。';
   } else if (text.includes('800')) {
     a.textContent = '已备好 800 万版本草稿，欺诈与权属瑕疵例外保持不变：';
     list.appendChild(a);
