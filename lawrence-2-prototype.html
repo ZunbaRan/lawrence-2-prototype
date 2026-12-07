@@ -14,6 +14,7 @@
     --tech-blue: #1D4ED8;          /* 科技蓝 · 功能强调色 (RGB 29, 78, 216) */
     --tech-blue-hover: #1E40AF;
     --tech-blue-tint: #EFF6FF;     /* 淡蓝提示底 */
+    --chat-link: var(--tech-blue);
 
     --user-bubble: #EFF6FF;        /* 科技蓝极轻淡底 · 用户气泡 */
     --user-bubble-border: rgba(29, 78, 216, 0.12);
@@ -60,6 +61,7 @@
   html, body {
     width: 100%; height: 100%;
     font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
     background: #CBD5E1;
     color: var(--ink);
     overflow: hidden;
@@ -534,13 +536,26 @@
     align-items: center;
     padding: 12px 10px 12px;
     transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-    overflow: visible;
+    overflow: hidden;
     z-index: 30;
   }
   .left-rail.expanded {
     width: 204px;
     align-items: stretch;
     overflow: hidden;
+  }
+  .rail-scroll {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .left-rail.expanded .rail-scroll {
+    align-items: stretch;
   }
 
   .brand-row {
@@ -584,11 +599,199 @@
   .left-rail.expanded .rail-group { align-items: stretch; }
 
   .rail-divider {
-    width: 22px; height: 1px;
-    background: var(--hairline);
-    margin: 7px auto;
+    width: 24px; height: 1px;
+    background: #DCE2EC;
+    margin: 10px auto;
+    flex-shrink: 0;
   }
   .left-rail.expanded .rail-divider { width: 100%; }
+  .rail-section-head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    user-select: none;
+    border-radius: 7px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .left-rail.expanded .rail-section-head { display: flex; }
+  .left-rail.expanded #nav-chat { display: none; }
+  .rail-section-head:hover { background: var(--surface-soft); color: var(--ink); }
+  .rail-add-btn {
+    width: 20px; height: 20px;
+    border: none; border-radius: 6px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 15px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .rail-add-btn:hover { background: var(--surface-hover); color: var(--ink); }
+  .rail-section-chev { font-size: 11px; transition: transform 0.16s ease; }
+  .rail-section-head.collapsed .rail-section-chev { transform: rotate(-90deg); }
+  /* ==================== SECOND COLUMN: CHAT SUBRAIL ==================== */
+  .chat-subrail {
+    width: 0;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-right: none;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 0 12px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease;
+    z-index: 25;
+  }
+  .chat-subrail.open {
+    width: 224px;
+    padding: 14px 12px 12px;
+    border-right: 1px solid var(--hairline-soft);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .subrail-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .subrail-search {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .subrail-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .subrail-search input::placeholder { color: var(--ink-faint); }
+  .subrail-item {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s, color 0.14s;
+    flex-shrink: 0;
+  }
+  .subrail-item:hover { background: var(--surface-soft); color: var(--ink); }
+  .subrail-item.active { background: var(--surface-active); color: var(--ink); font-weight: 600; }
+  .subrail-item-txt {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subrail-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 10px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .subrail-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rail-topic-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .rail-topic-row .subrail-item { padding-right: 28px; }
+  .topic-more-btn {
+    display: none;
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .rail-topic-row:hover .topic-more-btn,
+  .rail-topic-row.menu-open .topic-more-btn {
+    display: inline-flex;
+  }
+  .topic-more-btn:hover { background: var(--surface-hover); color: var(--ink); }
+  .topic-pin-mark {
+    font-size: 10px;
+    color: var(--tech-blue);
+    margin-right: 2px;
+    flex-shrink: 0;
+  }
+  .topic-menu-popover {
+    position: fixed;
+    width: 148px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 5px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 110;
+  }
+  .topic-menu-popover.open { display: flex; }
+  .topic-menu-item {
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topic-menu-item:hover { background: var(--surface-soft); }
+  .topic-menu-item.danger { color: var(--red-ink); }
 
   .rail-btn {
     position: relative;
@@ -681,6 +884,7 @@
 
   /* ==================== MAIN STAGE ==================== */
   .main-stage {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -691,7 +895,8 @@
 
   /* Serene Minimal Window Titlebar (48px, crisp native desktop feel) */
   .top-bar {
-    height: 48px;
+    position: relative;
+    height: 58px;
     flex-shrink: 0;
     padding: 0 20px;
     display: flex;
@@ -699,7 +904,14 @@
     justify-content: space-between;
     gap: 12px;
     background: var(--bg);
-    border-bottom: 1px solid var(--hairline-soft);
+    z-index: 20;
+  }
+  .top-bar::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -16px; height: 16px;
+    background: linear-gradient(to bottom, var(--bg) 20%, rgba(255, 255, 255, 0));
+    pointer-events: none;
   }
   .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .top-title {
@@ -770,14 +982,95 @@
 
   /* ==================== CHAT CANVAS (Generous Pure White Breathing Room) ==================== */
   .chat-column {
+    position: relative;
     flex: 1; min-width: 0;
     display: flex; flex-direction: column;
     background: var(--bg);
   }
+  /* Centered Animated Agent Avatar cleanly inside Top Bar (zero text overlap) */
+  .floating-agent-avatar {
+    position: absolute;
+    top: 29px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #EFF6FF 100%);
+    border: 1.5px solid #DBEAFE;
+    box-shadow: 0 6px 20px rgba(29, 78, 216, 0.14), 0 1px 4px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 25;
+    animation: avatarRingPulse 3.8s ease-in-out infinite;
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease;
+  }
+  .floating-agent-avatar:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 10px 28px rgba(29, 78, 216, 0.22), 0 0 0 2px #DBEAFE;
+  }
+  .floating-agent-avatar.bouncing {
+    animation: agentBounce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .floating-agent-avatar[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  }
+  .agent-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 14%;
+    transform-origin: center 55%;
+    animation: avatarLiveMotion 4.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  .agent-mini-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 14%;
+    transform-origin: center 55%;
+    animation: avatarMiniLive 4.8s ease-in-out infinite;
+  }
+  @keyframes avatarLiveMotion {
+    0%, 100% { transform: translateY(0px) rotate(-1.8deg) scale(1.04); }
+    25% { transform: translateY(-2px) rotate(1.2deg) scale(1.07); }
+    50% { transform: translateY(0.5px) rotate(2.2deg) scale(1.05); }
+    75% { transform: translateY(-1.5px) rotate(-1deg) scale(1.08); }
+  }
+  @keyframes avatarMiniLive {
+    0%, 100% { transform: translateY(0px) rotate(-1.2deg) scale(1.03); }
+    50% { transform: translateY(-1px) rotate(1.5deg) scale(1.06); }
+  }
+  @keyframes avatarRingPulse {
+    0%, 100% { box-shadow: 0 6px 20px rgba(29, 78, 216, 0.14), 0 1px 4px rgba(15, 23, 42, 0.06); }
+    50% { box-shadow: 0 8px 24px rgba(29, 78, 216, 0.24), 0 0 0 3px rgba(219, 234, 254, 0.55); }
+  }
+  @keyframes agentBounce {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    40% { transform: translate(-50%, -58%) scale(1.12); }
+    70% { transform: translate(-50%, -47%) scale(0.96); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
   .chat-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 20px 32px 28px;
+    padding: 16px 32px 20px;
   }
   .chat-inner {
     width: 100%;
@@ -806,40 +1099,222 @@
     border-radius: 18px 18px 6px 18px;
     max-width: 72%;
     font-size: 14px;
-    line-height: 1.62;
+    line-height: 1.65;
     user-select: text;
   }
 
-  /* Personal Agent chat bubble (Meta Muse style: soft gray left-aligned bubble) */
+  /* Assistant Hero & Centered Time Divider (Reference Style) */
+  .chat-hero {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px 4px 5px;
+    border-radius: var(--radius-pill);
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+  }
+  .hero-avatar {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hero-online-dot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tech-blue);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  .hero-badge {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .hero-badge strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .chat-time-divider {
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+    margin: 2px 0;
+  }
+
+  /* Personal Agent Row with Left Mini-Avatar */
+  .ai-msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    width: 100%;
+  }
+  .ai-mini-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+  }
+  .ai-msg-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* Personal Agent chat bubble (soft gray left-aligned bubble) */
   .ai-prose {
     background: var(--ai-bubble);
     color: var(--ink);
-    padding: 11px 16px;
+    padding: 12px 16px;
     border-radius: 18px 18px 18px 6px;
-    max-width: 76%;
+    max-width: 84%;
     font-size: 14px;
     line-height: 1.65;
     user-select: text;
   }
   .ai-prose strong { font-weight: 600; }
+  .chat-inline-link {
+    border: none;
+    background: transparent;
+    color: var(--chat-link);
+    font-size: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .chat-inline-link:hover { opacity: 0.8; }
 
-  /* Serene Muse-style Inline Action Card (ZERO 4px stripes, ZERO colored pills) */
+  .quick-reply-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-left: 38px;
+  }
+  .quick-reply-pill {
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    color: var(--ink-secondary);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .quick-reply-pill:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-color: var(--surface-hover);
+  }
+
+  .saved-pill {
+    background: var(--ai-bubble);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 84%;
+  }
+  .saved-check {
+    color: var(--tech-blue);
+    font-weight: 600;
+  }
+
+  /* External Demo Quick-Triggers (Outside Client Window) */
+  .demo-try-bar {
+    position: fixed;
+    top: 32px; left: 16px;
+    display: flex; align-items: center; gap: 3px;
+    z-index: 65;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 2.5px 4px 2.5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .macos-desktop.fullscreen-mode .demo-try-bar { display: none; }
+  .demo-try-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-right: 2px;
+    user-select: none;
+  }
+  .demo-try-pill {
+    border: none; background: transparent;
+    padding: 3.5px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 500; color: var(--ink-secondary);
+    cursor: pointer; transition: background 0.14s, color 0.14s;
+  }
+  .demo-try-pill:hover { background: rgba(29, 78, 216, 0.08); color: var(--tech-blue); }
+  .mic-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.14s, color 0.14s;
+  }
+  .mic-btn:hover { background: var(--surface-soft); color: var(--ink); }
+
+  /* Serene Muse-style Inline Action Card (Unified with Chat Bubbles) */
   .action-card {
     width: 100%;
+    max-width: 92%;
     background: var(--bg);
-    border-radius: var(--radius-card);
-    padding: 16px 18px;
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    padding: 15px 17px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
   }
   .ac-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .ac-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .ac-icon {
-    width: 28px; height: 28px;
+    width: 26px; height: 26px;
     border-radius: 8px;
     background: var(--surface-soft);
     color: var(--ink-secondary);
@@ -847,40 +1322,37 @@
     flex-shrink: 0;
   }
   .ac-icon.purple { background: var(--brand-purple-tint); color: var(--brand-purple); }
-  .ac-icon.red { background: var(--red-tint); color: var(--red-ink); }
-  .ac-icon svg { width: 15px; height: 15px; stroke-width: 1.85; }
-  .ac-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .ac-icon.red { background: var(--surface-soft); color: var(--ink-secondary); }
+  .ac-icon svg { width: 14px; height: 14px; stroke-width: 1.85; }
+  .ac-title { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.45; }
   .ac-status { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
 
-  /* Crisp Legal Summary & Serif Clause Block (WiseLaw #F8FAFC + 1px hairline) */
+  /* Borderless Soft Summary Box (Unified Sans-Serif Typography) */
   .summary-box {
     background: var(--surface-soft);
-    border: 1px solid var(--hairline-soft);
-    border-radius: var(--radius-inner);
-    padding: 12px 15px;
+    border-radius: 12px;
+    padding: 12px 14px;
     font-size: 13.5px;
     line-height: 1.7;
     color: var(--ink-secondary);
   }
   .summary-box.serif {
-    background: #F8FAFF;
-    border: 1px solid #E0E7FF;
-    font-family: var(--font-serif);
-    color: var(--ink);
+    font-family: var(--font-sans);
+    color: var(--ink-secondary);
     font-size: 13.5px;
-    line-height: 1.8;
+    line-height: 1.7;
   }
   .diff-del {
-    background: var(--red-tint);
-    color: var(--red-ink);
+    color: var(--ink-muted);
     text-decoration: line-through;
-    padding: 0 3px; border-radius: 3px;
+    padding: 0 3px;
   }
   .diff-ins {
-    background: var(--green-tint);
-    color: var(--green-ink);
+    background: var(--brand-purple-tint);
+    color: var(--tech-blue);
     font-weight: 500;
-    padding: 0 3px; border-radius: 3px;
+    padding: 1px 5px;
+    border-radius: 5px;
   }
   .ac-meta { font-size: 12px; color: var(--ink-muted); }
   .ac-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -905,7 +1377,7 @@
   /* Floating Muse Pill Composer with soft top feather fade */
   .composer-area {
     position: relative;
-    padding: 12px 32px 22px;
+    padding: 8px 32px 14px;
     background: var(--bg);
   }
   .composer-area::before {
@@ -917,16 +1389,18 @@
   }
   .composer-shell {
     position: relative;
+    z-index: 2;
     max-width: 680px;
     margin: 0 auto;
-    height: 48px;
-    border-radius: var(--radius-pill);
+    min-height: 92px;
+    border-radius: 18px;
     background: var(--bg);
     border: 1px solid var(--hairline);
     box-shadow: var(--shadow-float);
-    padding: 0 8px 0 8px;
+    padding: 12px 14px 10px;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 8px;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
@@ -949,14 +1423,36 @@
   .plus-btn:hover { background: var(--surface-soft); color: var(--ink); }
 
   .composer-field {
-    flex: 1;
+    width: 100%;
     border: none; outline: none;
     background: transparent;
-    font-size: 14px;
+    font-size: 14.5px;
+    line-height: 1.75;
     color: var(--ink);
-    height: 100%;
+    resize: none;
+    min-height: 46px;
+    max-height: 140px;
+    overflow-y: auto;
   }
   .composer-field::placeholder { color: var(--ink-faint); }
+  .composer-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .composer-tools-left, .composer-tools-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .composer-model-tag {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding: 0 6px;
+    user-select: none;
+  }
 
   .send-circle {
     width: 32px; height: 32px;
@@ -974,7 +1470,7 @@
   /* Clean Popover from `+` button (replaces ugly QA chip bar) */
   .plus-popover {
     position: absolute;
-    bottom: 58px; left: 0;
+    bottom: calc(100% + 10px); left: 0;
     width: 280px;
     background: var(--bg);
     border: 1px solid var(--hairline);
@@ -989,7 +1485,7 @@
   .plus-popover.open { display: flex; }
   .at-popover {
     position: absolute;
-    bottom: 58px; left: 40px;
+    bottom: calc(100% + 10px); left: 40px;
     width: 280px;
     background: var(--bg);
     border: 1px solid var(--hairline);
@@ -1002,6 +1498,121 @@
     z-index: 40;
   }
   .at-popover.open { display: flex; }
+
+  /* Composer Project Selector Bar & Popover (Unified Two-Tier Card) */
+  .composer-proj-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto -12px;
+    padding: 8px 16px 18px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-bottom: none;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .proj-host-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding: 2px 4px;
+    user-select: none;
+  }
+  .proj-trigger-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .proj-trigger-pill:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+  .proj-trigger-pill.selected {
+    background: var(--brand-purple-tint);
+    color: var(--tech-blue);
+    font-weight: 600;
+  }
+  .proj-clear-x {
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .proj-clear-x:hover { opacity: 1; }
+  .project-picker-popover {
+    position: absolute;
+    bottom: calc(100% - 6px);
+    left: 10px;
+    width: 276px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 50;
+  }
+  .project-picker-popover.open { display: flex; }
+  .proj-search-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px 8px;
+    border-bottom: 1px solid var(--hairline-soft);
+    margin-bottom: 4px;
+  }
+  .proj-search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .proj-search-box input::placeholder { color: var(--ink-faint); }
+  .proj-pick-item {
+    border: none;
+    background: transparent;
+    padding: 7px 10px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s;
+  }
+  .proj-pick-item:hover { background: var(--surface-soft); }
+  .proj-pick-item.active { background: var(--surface-soft); font-weight: 600; }
+  .proj-pick-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .proj-pick-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj-pick-sep { height: 1px; background: var(--hairline-soft); margin: 4px 6px; }
   .mounted-bar {
     max-width: 680px;
     margin: 0 auto 8px;
@@ -1496,7 +2107,7 @@
     <div class="menu-sep"></div>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); switchView('settings')"><span>偏好设置…</span><span class="menu-kbd">⌘,</span></button>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); openNewProjectModal()"><span>新建 Project…</span><span class="menu-kbd">⌘N</span></button>
-    <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); switchView('chat','side')"><span>打开临时草稿沙盒</span><span class="menu-kbd">⌘⇧N</span></button>
+    <button class="menu-item" onclick="closeTopMenus(); openAgentAvatarPicker()"><span>更换小衡头像…</span></button>
     <div class="menu-sep"></div>
     <button class="menu-item" onclick="closeTopMenus(); setRole(state.role === 'admin' ? 'member' : 'admin')"><span>切换律师 / 管理员视角</span></button>
   </div>
@@ -1516,6 +2127,17 @@
   <div class="menubar-dropdown" id="menu-window" onclick="event.stopPropagation()">
     <button class="menu-item" onclick="closeTopMenus(); minimizeToDock()"><span>最小化到程序坞</span><span class="menu-kbd">⌘M</span></button>
     <button class="menu-item" onclick="closeTopMenus(); restoreFromDock()"><span>将 Lawrence 置于最前</span></button>
+  </div>
+
+  <!-- External Demo Quick-Triggers (Outside Client Window) -->
+  <div class="demo-try-bar">
+    <span class="demo-try-label">演示剧本：</span>
+    <button class="demo-try-pill" onclick="demoQuick('帮我总结一下《星海并购 SPA》第 8.2 条的风险点')">纯问答</button>
+    <button class="demo-try-pill" onclick="demoQuick('整理一下这周跟盛华医疗聊的出海合规要点')">生成文件并存档</button>
+    <button class="demo-try-pill" onclick="demoQuick('问一下李明律师税务尽调最新口径')">模糊待澄清</button>
+    <button class="demo-try-pill" onclick="demoQuick('把星海案目标设为 12/28 前完成交割，下周一上午十点跟客户开会')">建日程备忘</button>
+    <span style="width:1px;height:12px;background:rgba(23,32,51,0.14);margin:0 2px;"></span>
+    <button class="demo-try-pill" onclick="openAgentAvatarPicker()">更换头像</button>
   </div>
 
   <!-- Subtle Top-Right Client Mode Switcher -->
@@ -1539,51 +2161,37 @@
       <span class="brand-name">Lawrence</span>
     </div>
 
-    <div class="rail-group">
-      <button class="rail-btn active" id="nav-chat" data-tip="对话" onclick="switchView('chat','main')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>
-        <span class="rail-label">对话</span>
-      </button>
+    <div class="rail-scroll">
+      <div class="rail-group">
+        <button class="rail-btn active" id="nav-main-chat" data-tip="聊天 · 展开/收起会话栏" onclick="onChatBubbleClick()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>
+          <span class="rail-label">聊天</span>
+        </button>
 
-      <button class="rail-btn" id="nav-inbox" data-tip="待处理" onclick="switchView('inbox')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-        <span class="rail-label">待处理</span>
-        <span class="rail-dot" id="inboxDot"></span>
-        <span class="rail-count" id="inboxCount">3</span>
-      </button>
+        <button class="rail-btn" id="nav-inbox" data-tip="待处理" onclick="switchView('inbox')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          <span class="rail-label">待处理</span>
+          <span class="rail-dot" id="inboxDot"></span>
+          <span class="rail-count" id="inboxCount">3</span>
+        </button>
 
-      <button class="rail-btn" id="nav-ideas" data-tip="Ideas 建议" onclick="switchView('ideas')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
-        <span class="rail-label">Ideas</span>
-        <span class="rail-count" id="ideasCount">3</span>
-      </button>
+        <button class="rail-btn" id="nav-ideas" data-tip="Ideas 建议" onclick="switchView('ideas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+          <span class="rail-label">Ideas</span>
+          <span class="rail-count" id="ideasCount">3</span>
+        </button>
 
-      <button class="rail-btn" id="nav-automations" data-tip="自动任务" onclick="switchView('automations')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-        <span class="rail-label">自动任务</span>
-      </button>
+        <button class="rail-btn" id="nav-automations" data-tip="自动任务" onclick="switchView('automations')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span class="rail-label">自动任务</span>
+        </button>
 
-      <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-        <span class="rail-label">成果库</span>
-      </button>
+        <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+          <span class="rail-label">成果库</span>
+        </button>
+      </div>
     </div>
-
-    <div class="rail-divider"></div>
-
-    <div class="rail-group" id="projectRailGroup"></div>
-    <div class="rail-group" style="margin-top:4px;">
-      <button class="rail-btn" id="nav-space-side" data-tip="临时草稿沙盒" onclick="switchView('chat','side')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;" stroke-dasharray="3 3"><circle cx="12" cy="12" r="8"/></svg>
-        <span class="rail-label">临时草稿</span>
-      </button>
-      <button class="rail-btn" id="newProjBtn" data-tip="新建 Project（独享 / 共享）" onclick="openNewProjectModal()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:16px;height:16px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span class="rail-label">新建 Project</span>
-      </button>
-    </div>
-
-    <div class="rail-spacer"></div>
 
     <div class="rail-group">
       <button class="rail-btn" id="nav-settings" data-tip="设置" onclick="switchView('settings')">
@@ -1601,6 +2209,28 @@
         <span class="rail-label">收起边栏</span>
       </button>
     </div>
+  </aside>
+
+  <!-- ==================== SECOND COLUMN: CHAT SUBRAIL (主聊天 + 旁聊历史) ==================== -->
+  <aside class="chat-subrail" id="chatSubrail">
+    <div class="subrail-top">
+      <div class="subrail-search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="搜索" oninput="filterSubrailTopics(this.value)" />
+      </div>
+      <button class="rail-add-btn" title="收起会话栏" onclick="onChatBubbleClick()" style="width:26px;height:26px;font-size:14px;">···</button>
+    </div>
+
+    <button class="subrail-item active" id="subnav-main" onclick="switchView('chat','main')">
+      <span class="subrail-item-txt">主聊天</span>
+    </button>
+
+    <div class="subrail-sec-head">
+      <span>旁聊</span>
+      <button class="rail-add-btn" title="新建旁聊" onclick="startNewTopic()">+</button>
+    </div>
+
+    <div class="subrail-list" id="topicRailGroup"></div>
   </aside>
 
   <!-- Subtle Role Switch Popover (out of main chrome!) -->
@@ -1629,6 +2259,19 @@
       </div>
     </header>
 
+    <div class="topic-menu-popover" id="topicMenuPopover" onclick="event.stopPropagation()"></div>
+
+    <input type="file" id="agentAvatarFileInput" accept="image/*" style="display:none;" onchange="onAgentAvatarFilePicked(this)" />
+    <button class="floating-agent-avatar" id="floatingAgentAvatar" data-tip="点击选择你的头像图片" onclick="onAgentAvatarClick()" oncontextmenu="event.preventDefault();openAgentAvatarPicker();">
+      <span class="hero-online-dot" style="top:1px;right:1px;width:9px;height:9px;z-index:3;"></span>
+      <span style="width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);">
+        <img id="floatingAgentImg" class="agent-avatar-img" src="./avatar.png" alt="助理头像" style="display:none;" onload="handleAgentAvatarLoad(this)" onerror="handleAgentAvatarError(this)" />
+        <span id="floatingAgentFallback" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:var(--tech-blue);" title="点击上传头像图片">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </span>
+      </span>
+    </button>
+
     <div class="view-body">
       <!-- ==================== VIEW 1: CHAT WORKSPACE ==================== -->
       <section class="view-panel active" id="view-chat">
@@ -1638,12 +2281,26 @@
           </div>
 
           <div class="composer-area">
-            <div class="mounted-bar" id="mountedBar"></div>
+            <div class="composer-proj-wrap" id="composerProjWrap"></div>
             <div class="composer-shell">
-              <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="添加文件或快捷指令">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button class="plus-btn" id="atBtn" onclick="toggleAtPopover(event)" title="主动挂载 Project 上下文" style="font-size:14px;font-weight:600;">@</button>
+              <textarea id="chatInput" class="composer-field" rows="2" placeholder="交代建案/定时任务/日程备忘，或直接向小衡提问、让它生成文书…"></textarea>
+              <div class="composer-bottom-row">
+                <div class="composer-tools-left">
+                  <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="添加文件或快捷指令">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <button class="plus-btn" id="atBtn" onclick="toggleAtPopover(event)" title="主动挂载 Project 上下文" style="font-size:14px;font-weight:600;">@</button>
+                </div>
+                <div class="composer-tools-right">
+                  <span class="composer-model-tag">Lawrence 2.0</span>
+                  <button class="mic-btn" onclick="showToast('语音输入已就绪（原型演示）')" title="语音输入">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  </button>
+                  <button class="send-circle" onclick="handleSend()" title="发送">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  </button>
+                </div>
+              </div>
               <div class="plus-popover" id="plusPopover">
                 <div class="pop-label">快捷办案指令</div>
                 <button class="pop-item" onclick="sendQuick('帮我追踪高伟绅律所今天是否回复了 SPA 邮件')">追踪高伟绅 SPA 邮件回复</button>
@@ -1653,10 +2310,6 @@
                 <button class="pop-item" onclick="sendQuick('把刚改好的 SPA 第 8.2 条邮件发给高伟绅')">拟发第 8.2 条修改意见给对方</button>
               </div>
               <div class="at-popover" id="atPopover"></div>
-              <input id="chatInput" class="composer-field" type="text" placeholder="给 Lawrence 发指令，或点 @ 挂载 Project…" />
-              <button class="send-circle" onclick="handleSend()" title="发送">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-              </button>
             </div>
           </div>
         </div>
@@ -1931,6 +2584,8 @@ const state = {
   role: 'member',
   view: 'chat',
   space: 'main',
+  chatSubrailOpen: false,
+  topicSearchQuery: '',
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
   drawerTab: 'artifacts',
   artifactFilter: 'all',
@@ -1940,6 +2595,21 @@ const state = {
   settingsTab: 'general',
   inboxFilter: 'all',
   mountedProjects: [],
+  topics: [
+    {
+      id: 'topic-sample-1',
+      title: '星海 SPA 赔限测算',
+      time: '15:20',
+      pinned: false,
+      messages: [
+        '<div class="chat-time-divider">15:20</div><div class="msg user"><div class="user-bubble">帮我测算一下如果赔限压到 500 万，对卖方税务披露例外有什么影响？</div></div><div class="msg ai"><div class="ai-msg-row"><div class="ai-mini-avatar" style="overflow:hidden;border-color:#DBEAFE;"><svg width="28" height="28" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="32" fill="#F1F5F9"/><path d="M10 64C12 51 20 46 32 46C44 46 52 51 54 64H10Z" fill="#0F172A"/><path d="M24 46.5L32 61L40 46.5H24Z" fill="#FFFFFF"/><path d="M30.5 49H33.5L34.5 61H29.5L30.5 49Z" fill="#1D4ED8"/><rect x="27.5" y="39" width="9" height="10" rx="4" fill="#F6D5BE"/><path d="M16 28C15 15 22.5 8 32 8C41.5 8 49 15 48 28C48 34 45.5 39 43 42L21 42C18.5 39 16 34 16 28Z" fill="#0F172A"/><path d="M20 26C20 17.5 25 13 32 13C39 13 44 17.5 44 26C44 35 38.5 42 32 42C25.5 42 20 35 20 26Z" fill="#FDE4D2"/><path d="M22.5 27.2C24.5 25.8 27.5 25.8 29 27.3" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/><path d="M35 27.3C36.5 25.8 39.5 25.8 41.5 27.2" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="26" cy="28.8" rx="1.9" ry="2.2" fill="#1E3A8A"/><ellipse cx="38" cy="28.8" rx="1.9" ry="2.2" fill="#1E3A8A"/><circle cx="25.3" cy="28" r="0.8" fill="#FFFFFF"/><circle cx="37.3" cy="28" r="0.8" fill="#FFFFFF"/><path d="M29.2 36.2C30.8 37.2 33.2 37.2 34.8 36.2" stroke="#9A5B47" stroke-width="1.3" stroke-linecap="round"/><path d="M17 26C16.5 14 23 7.5 32.5 7.5C42 7.5 48 14 47 26C45.5 20.5 43 17.5 40.5 16.5C41.2 20.5 39.5 24 37.2 25.5C37 21 35 18 32.5 16.5C32.2 21.5 29.8 24.8 26.8 26C27.2 21.8 25.8 18.8 24 17.2C22.8 20.5 20.8 23.5 17 26Z" fill="#0F172A"/></svg></div><div class="ai-msg-col"><div class="ai-prose">建议将税务专项保证与权属瑕疵单列于 500 万总赔限之外，避免交割后税局追溯金额挤压一般商业违约赔付额度。</div></div></div></div>'
+      ]
+    }
+  ],
+  topicsCollapsed: false,
+  projectsCollapsed: false,
+  openTopicMenuId: null,
+  mainExtraMessages: [],
   projects: [
     {
       id: 'xinghai',
@@ -2360,8 +3030,12 @@ const state = {
 };
 
 function getSpaceMeta(id) {
-  if (id === 'main') return { title: '张明轩 · 主工作区', sub: '飞书 · WhatsApp · 邮件已同步' };
+  if (id === 'main') return { title: '主聊天 · 数字助理', sub: '常驻主线 · 飞书 · WhatsApp · 邮件已同步' };
   if (id === 'side') return { title: '临时草稿', sub: '隔离沙盒 · 默认不沉淀至长期记忆' };
+  if (id.startsWith('topic-')) {
+    const t = state.topics.find(x => x.id === id);
+    return { title: t ? t.title : '旁聊', sub: '独立旁聊 · 不影响主聊天与历史会话' };
+  }
   const p = state.projects.find(x => x.id === id);
   if (!p) return { title: '张明轩 · 主工作区', sub: '' };
   const vis = p.members.length > 1 ? `共享 · ${p.members.length} 位成员` : '独享 · 仅自己可见';
@@ -2370,6 +3044,7 @@ function getSpaceMeta(id) {
 
 function renderProjectRail() {
   const el = document.getElementById('projectRailGroup');
+  if (!el) return;
   el.innerHTML = state.projects.map(p => {
     const active = state.view === 'chat' && state.space === p.id ? ' active' : '';
     const icon = p.ethicalWall
@@ -2380,14 +3055,94 @@ function renderProjectRail() {
   }).join('');
 }
 
-function renderMountedBar() {
-  const bar = document.getElementById('mountedBar');
-  if (!bar) return;
-  bar.innerHTML = state.mountedProjects.map(pid => {
+let projectPickerQuery = '';
+
+function toggleProjectPicker(e) {
+  e.stopPropagation();
+  const pop = document.getElementById('projectPickerPopover');
+  if (!pop) return;
+  const isOpen = pop.classList.contains('open');
+  document.getElementById('plusPopover')?.classList.remove('open');
+  document.getElementById('atPopover')?.classList.remove('open');
+  document.getElementById('rolePopover')?.classList.remove('open');
+  if (!isOpen) {
+    projectPickerQuery = '';
+    renderProjectPickerList();
+    pop.classList.add('open');
+    setTimeout(() => document.getElementById('projSearchInput')?.focus(), 40);
+  } else {
+    pop.classList.remove('open');
+  }
+}
+
+function closeProjectPicker() {
+  document.getElementById('projectPickerPopover')?.classList.remove('open');
+}
+
+function filterProjectPicker(val) {
+  projectPickerQuery = (val || '').trim().toLowerCase();
+  renderProjectPickerList();
+}
+
+function selectComposerProject(pid) {
+  if (!pid) {
+    state.mountedProjects = [];
+    showToast('已切换为不在项目中工作');
+  } else {
     const p = state.projects.find(x => x.id === pid);
-    if (!p) return '';
-    return `<span class="mount-chip">@${escapeHtml(p.name)} <button onclick="toggleMountProject('${p.id}')" title="移除">×</button></span>`;
-  }).join('');
+    if (!p) return;
+    if (state.mountedProjects.includes(pid)) {
+      state.mountedProjects = state.mountedProjects.filter(x => x !== pid);
+    } else {
+      state.mountedProjects = [pid];
+      showToast(`已关联项目「${p.name}」`);
+    }
+  }
+  closeProjectPicker();
+  renderMountedBar();
+  renderAtPopover();
+}
+
+function renderProjectPickerList() {
+  const listEl = document.getElementById('projectPickerList');
+  if (!listEl) return;
+  const items = state.projects.filter(p => !projectPickerQuery || p.name.toLowerCase().includes(projectPickerQuery));
+  const folderSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
+  listEl.innerHTML = items.map(p => {
+    const active = state.mountedProjects.includes(p.id);
+    return `<button class="proj-pick-item${active ? ' active' : ''}" onclick="selectComposerProject('${p.id}')">
+      <span class="proj-pick-left">${folderSvg}<span>${escapeHtml(p.name)}</span></span>
+      ${active ? '<span style="color:var(--tech-blue);font-size:12px;">✓</span>' : ''}
+    </button>`;
+  }).join('') || `<div style="padding:8px 10px;font-size:12px;color:var(--ink-faint);">未找到匹配项目</div>`;
+}
+
+function renderMountedBar() {
+  const wrap = document.getElementById('composerProjWrap');
+  if (!wrap) return;
+  const activeProj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : null;
+  const folderSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
+  wrap.innerHTML = `
+    <button class="proj-trigger-pill${activeProj ? ' selected' : ''}" onclick="toggleProjectPicker(event)" title="为当前对话关联 Project">
+      ${folderSvg}
+      <span>${activeProj ? escapeHtml(activeProj.name) : '添加项目'}</span>
+      ${activeProj ? `<span class="proj-clear-x" onclick="event.stopPropagation();selectComposerProject(null)" title="移除项目">×</span>` : '<span style="font-size:10px;opacity:0.65;">▾</span>'}
+    </button>
+    <div class="project-picker-popover" id="projectPickerPopover" onclick="event.stopPropagation()">
+      <div class="proj-search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="projSearchInput" type="text" placeholder="搜索项目…" oninput="filterProjectPicker(this.value)" />
+      </div>
+      <div id="projectPickerList" style="display:flex;flex-direction:column;gap:2px;max-height:190px;overflow-y:auto;"></div>
+      <div class="proj-pick-sep"></div>
+      <button class="proj-pick-item" onclick="closeProjectPicker();openNewProjectModal()">
+        <span class="proj-pick-left"><span style="font-size:14px;line-height:1;">+</span><span>新建项目</span></span>
+      </button>
+      <button class="proj-pick-item" onclick="selectComposerProject(null)">
+        <span class="proj-pick-left"><span style="font-size:13px;line-height:1;">×</span><span>不在项目中工作</span></span>
+      </button>
+    </div>
+  `;
 }
 
 function renderAtPopover() {
@@ -2440,14 +3195,255 @@ function inviteColleagueToProject(pid) {
   renderChat();
 }
 
+/* ==================== TOPIC HELPERS & AVATAR ==================== */
+const AVATAR_CANDIDATES = ['./avatar.png', './avatar.jpg', './1561DE45-FFF6-4CD4-AA2B-55BEC933B31B.png'];
+window._agentAvatarLoaded = false;
+
+function getAgentAvatarSrc() {
+  try {
+    const saved = localStorage.getItem('lawrence_agent_avatar');
+    if (saved) return saved;
+  } catch (e) {}
+  return AVATAR_CANDIDATES[0];
+}
+
+function handleAgentAvatarLoad(img) {
+  window._agentAvatarLoaded = true;
+  img.style.display = 'block';
+  const fb = document.getElementById('floatingAgentFallback');
+  if (fb) fb.style.display = 'none';
+  const btn = document.getElementById('floatingAgentAvatar');
+  if (btn) btn.setAttribute('data-tip', '小衡 · 右键可更换头像');
+}
+
+function handleAgentAvatarError(img) {
+  const idx = Number(img.dataset.probeIdx || '0');
+  const nextIdx = idx + 1;
+  if (!img.src.startsWith('data:') && nextIdx < AVATAR_CANDIDATES.length) {
+    img.dataset.probeIdx = String(nextIdx);
+    img.src = AVATAR_CANDIDATES[nextIdx];
+    return;
+  }
+  window._agentAvatarLoaded = false;
+  img.style.display = 'none';
+  const fb = document.getElementById('floatingAgentFallback');
+  if (fb) fb.style.display = 'flex';
+  const btn = document.getElementById('floatingAgentAvatar');
+  if (btn) btn.setAttribute('data-tip', '点击选择你的头像图片');
+}
+
+function handleMiniAvatarError(img) {
+  const idx = Number(img.dataset.probeIdx || '0');
+  const nextIdx = idx + 1;
+  if (!img.src.startsWith('data:') && nextIdx < AVATAR_CANDIDATES.length) {
+    img.dataset.probeIdx = String(nextIdx);
+    img.src = AVATAR_CANDIDATES[nextIdx];
+    return;
+  }
+  img.style.display = 'none';
+  if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+}
+
+function openAgentAvatarPicker() {
+  document.getElementById('agentAvatarFileInput')?.click();
+}
+
+function onAgentAvatarFilePicked(inp) {
+  const file = inp?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target?.result;
+    if (!dataUrl) return;
+    try { localStorage.setItem('lawrence_agent_avatar', dataUrl); } catch (e) {}
+    applyAgentAvatarToDom();
+    renderChat();
+    showToast('已更新会动的助理头像');
+  };
+  reader.readAsDataURL(file);
+  inp.value = '';
+}
+
+function applyAgentAvatarToDom() {
+  const src = getAgentAvatarSrc();
+  const img = document.getElementById('floatingAgentImg');
+  if (img) {
+    img.dataset.probeIdx = '0';
+    img.src = src;
+  }
+}
+
+function getMiniAvatarSvg() {
+  const src = getAgentAvatarSrc();
+  return `<div class="ai-mini-avatar" style="overflow:hidden;border-color:#CBD5E1;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);"><img class="agent-mini-img" data-probe-idx="0" src="${src}" alt="助理头像" style="display:block;" onload="this.style.display='block';if(this.nextElementSibling)this.nextElementSibling.style.display='none';" onerror="handleMiniAvatarError(this)" /><span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;color:var(--tech-blue);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span></div>`;
+}
+
+function getChatHeroHtml(badgeSub) {
+  return `
+    <div class="chat-hero">
+      <div class="hero-avatar">
+        <span class="hero-online-dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="8.5" cy="10" r="1.9" fill="#172033"/>
+          <circle cx="15.5" cy="10" r="1.9" fill="#172033"/>
+          <rect x="8" y="14.5" width="8" height="3.5" rx="1.75" fill="#172033"/>
+        </svg>
+      </div>
+      <div class="hero-badge"><strong>小衡</strong> · ${badgeSub || '待命中'}</div>
+    </div>
+  `;
+}
+
+function toggleTopicsSection() {
+  state.topicsCollapsed = !state.topicsCollapsed;
+  renderTopicRail();
+}
+
+function toggleProjectsSection() {
+  state.projectsCollapsed = !state.projectsCollapsed;
+  const projEl = document.getElementById('projectRailGroup');
+  const headEl = document.getElementById('projectSectionHead');
+  if (projEl) projEl.style.display = state.projectsCollapsed ? 'none' : 'flex';
+  if (headEl) headEl.classList.toggle('collapsed', state.projectsCollapsed);
+}
+
+function closeTopicMenu() {
+  state.openTopicMenuId = null;
+  document.getElementById('topicMenuPopover')?.classList.remove('open');
+  document.querySelectorAll('.rail-topic-row.menu-open').forEach(r => r.classList.remove('menu-open'));
+}
+
+function openTopicMenu(e, id) {
+  e.stopPropagation();
+  const pop = document.getElementById('topicMenuPopover');
+  const t = state.topics.find(x => x.id === id);
+  if (!pop || !t) return;
+  if (state.openTopicMenuId === id && pop.classList.contains('open')) {
+    closeTopicMenu();
+    return;
+  }
+  closeTopicMenu();
+  state.openTopicMenuId = id;
+  e.currentTarget.closest('.rail-topic-row')?.classList.add('menu-open');
+  const rect = e.currentTarget.getBoundingClientRect();
+  pop.style.left = Math.min(window.innerWidth - 160, rect.right + 6) + 'px';
+  pop.style.top = Math.min(window.innerHeight - 130, rect.top - 4) + 'px';
+  pop.innerHTML = `
+    <button class="topic-menu-item" onclick="openRenameTopicModal('${t.id}')">重命名</button>
+    <button class="topic-menu-item" onclick="togglePinTopic('${t.id}')">${t.pinned ? '取消固定' : '固定到顶部'}</button>
+    <button class="topic-menu-item danger" onclick="deleteTopic('${t.id}')">删除会话</button>
+  `;
+  pop.classList.add('open');
+}
+
+function openRenameTopicModal(id) {
+  closeTopicMenu();
+  const t = state.topics.find(x => x.id === id);
+  if (!t) return;
+  openModal(
+    '重命名会话',
+    `<div style="display:flex;flex-direction:column;gap:8px;">
+       <label class="ac-meta">会话名称</label>
+       <input id="renameTopicInput" type="text" value="${escapeHtml(t.title)}" style="padding:11px 14px;border:none;background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmRenameTopic('${t.id}')">保存</button>`
+  );
+  setTimeout(() => document.getElementById('renameTopicInput')?.select(), 40);
+}
+
+function confirmRenameTopic(id) {
+  const val = (document.getElementById('renameTopicInput')?.value || '').trim();
+  if (!val) return;
+  const t = state.topics.find(x => x.id === id);
+  if (t) t.title = val;
+  closeModal();
+  renderTopicRail();
+  if (state.view === 'chat' && state.space === id) {
+    document.getElementById('headerTitle').textContent = val;
+  }
+  showToast('已重命名会话');
+}
+
+function togglePinTopic(id) {
+  closeTopicMenu();
+  const t = state.topics.find(x => x.id === id);
+  if (!t) return;
+  t.pinned = !t.pinned;
+  renderTopicRail();
+  showToast(t.pinned ? '已固定到会话顶部' : '已取消固定');
+}
+
+function deleteTopic(id) {
+  closeTopicMenu();
+  state.topics = state.topics.filter(x => x.id !== id);
+  if (state.view === 'chat' && state.space === id) {
+    switchView('chat', 'main');
+  } else {
+    renderTopicRail();
+  }
+  showToast('已删除会话');
+}
+
+function filterSubrailTopics(val) {
+  state.topicSearchQuery = (val || '').trim().toLowerCase();
+  renderTopicRail();
+}
+
+function renderTopicRail() {
+  const el = document.getElementById('topicRailGroup');
+  if (!el) return;
+  const q = state.topicSearchQuery || '';
+  const filtered = state.topics.filter(t => !q || t.title.toLowerCase().includes(q));
+  const sorted = [...filtered].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+  el.innerHTML = sorted.map(t => {
+    const active = state.view === 'chat' && state.space === t.id ? ' active' : '';
+    const pinPrefix = t.pinned ? '<span class="topic-pin-mark">📌</span>' : '';
+    return `<div class="rail-topic-row">
+      <button class="subrail-item${active}" id="nav-space-${t.id}" onclick="switchView('chat','${t.id}')">
+        ${pinPrefix}<span class="subrail-item-txt">${escapeHtml(t.title)}</span>
+      </button>
+      <button class="topic-more-btn" title="更多操作" onclick="openTopicMenu(event, '${t.id}')">···</button>
+    </div>`;
+  }).join('') || `<div style="padding:10px 10px;font-size:12px;color:var(--ink-faint);">暂无匹配的旁聊会话</div>`;
+}
+
+function startNewTopic() {
+  const idx = state.topics.length + 1;
+  const id = 'topic-' + Date.now();
+  state.chatSubrailOpen = true;
+  state.topics.push({
+    id,
+    title: `旁聊 ${idx}`,
+    time: nowHHMM(),
+    pinned: false,
+    messages: []
+  });
+  switchView('chat', id);
+  renderTopicRail();
+  showToast('已开启独立旁聊，历史记录将保留在「旁聊」中');
+  setTimeout(() => document.getElementById('chatInput')?.focus(), 50);
+}
+
 /* ==================== CHAT RENDER ==================== */
 function renderChat() {
   const m = getSpaceMeta(state.space);
   document.getElementById('headerTitle').textContent = m.title;
   document.getElementById('headerSub').textContent = m.sub;
+  renderTopicRail();
   renderProjectRail();
   renderMountedBar();
   renderAtPopover();
+
+  const agentBtn = document.getElementById('floatingAgentAvatar');
+  if (agentBtn) {
+    const proj = state.projects.find(x => x.id === state.space);
+    const heroSub = state.space === 'main' ? '待命中'
+      : state.space.startsWith('topic-') ? '新话题'
+      : state.space === 'side' ? '临时草稿'
+      : (proj ? proj.name : '待命中');
+    agentBtn.setAttribute('data-tip', window._agentAvatarLoaded ? `小衡 · ${heroSub}` : '点击选择你的头像图片');
+  }
 
   const inner = document.getElementById('chatInner');
   if (state.space === 'main') {
@@ -2456,89 +3452,102 @@ function renderChat() {
     const mandateDone = mandate.status !== 'pending';
 
     inner.innerHTML = `
-      <div class="msg user">
-        <div class="msg-time">09:10 · 飞书</div>
-        <div class="user-bubble">帮我按已启用的跨境并购规则审一下刚传上来的 80 页《星海并购 SPA v3》，重点看赔偿上限和先决条件，我先去开个会。</div>
-      </div>
+      <div class="chat-time-divider">今天 08:45 · 每日工作晨报</div>
 
       <div class="msg ai">
-        <div class="msg-time">09:14</div>
-        <div class="task-chip" onclick="openArtifactModal('doc')">
-          <div class="task-chip-left">
-            <span class="task-dot"></span>
-            <div>
-              <div class="task-text">已完成 80 页《星海并购 SPA v3》全文审查</div>
-              <div class="task-sub">耗时 4 分 18 秒 · 发现 4 处风险 · 已生成批注版协作文档</div>
+        <div class="ai-msg-row">
+          ${getMiniAvatarSvg()}
+          <div class="ai-msg-col">
+            <div class="ai-prose">
+              早上好，今天（12 月 7 日）有两项安排需要留意：<br/>
+              1. <strong>星海跨境并购案</strong> · 80 页《SPA v3》已完成全文审查，第 8.2 条赔限（1,500 万）高于意向且缺欺诈不封顶例外；点击查看 <button class="chat-inline-link" onclick="openArtifactModal('doc')">批注版协作文档</button>。<br/>
+              2. <strong>12 月 13 日</strong> 为首期定金退还窗口截止日，点击查看 <button class="chat-inline-link" onclick="switchView('artifacts')">义务台账详情</button>。<br/>
+              另外，定时盯梢任务「<button class="chat-inline-link" onclick="switchView('automations')">高伟绅律所 SPA 邮件回复</button>」正在运行中。
             </div>
           </div>
-          <span class="text-link">查看批注</span>
         </div>
-        <div class="ai-prose">
-          重点汇总两条：第 8.2 条卖方赔限写为交易总价 30%（1,500 万），高于商业意向且缺少欺诈不封顶例外；第 4.1(b) 条约定 <strong>12 月 13 日定金退还窗口</strong>，需要的话我可以顺手建一条一次性自动任务帮你跟进。
+        <div class="quick-reply-row">
+          <button class="quick-reply-pill" onclick="toggleMailConnector(true)">${mail.connected ? '已开启邮箱只读盯梢' : '允许只读连接业务邮箱'}</button>
+          <button class="quick-reply-pill" onclick="switchView('chat','xinghai')">进入「星海跨境并购案」继续聊</button>
         </div>
       </div>
 
+      <div class="chat-time-divider">14:20 · WhatsApp 同步</div>
+
       <div class="msg user">
-        <div class="msg-time">14:20 · WhatsApp</div>
         <div class="user-bubble">见完客户了，把刚才那份第 8.2 条改成香港法口径、赔限压到 500 万。顺便帮我盯一下对方律所今天有没有回邮件。</div>
       </div>
 
       <div class="msg ai">
-        <div class="msg-time">14:20 · 已同步回信至 WhatsApp</div>
-        <div class="ai-prose">
-          已按<strong>香港法、500 万赔限及欺诈不封顶例外</strong>更新第 8.2 条草稿，并放在 <button class="text-link" style="padding:0;font-size:14px;" onclick="if(!state.drawerOpen)toggleDrawer();openArtifactModal('doc')">交付文档</button> 里。
-        </div>
-
-        <div class="action-card">
-          <div class="ac-head">
-            <div class="ac-title-wrap">
-              <div class="ac-icon purple">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
-              </div>
-              <div class="ac-title">${mail.connected ? '已连接你的业务邮箱并开启自动跟进' : '允许 Lawrence 只读访问你的业务邮箱？'}</div>
+        <div class="ai-msg-row">
+          ${getMiniAvatarSvg()}
+          <div class="ai-msg-col">
+            <div class="ai-prose">
+              已按<strong>香港法、500 万赔限及欺诈不封顶例外</strong>更新第 8.2 条草稿，并同步归档了以下内容，你可以核对后发送：
             </div>
-            <span class="ac-status">${mail.connected ? '仅只读 · 运行中' : '仅只读'}</span>
-          </div>
-          <div class="summary-box">
-            ${mail.connected
-              ? 'Lawrence 正在后台自动跟进高伟绅律所关于 SPA 第 8.2 条的邮件回复，收到后会自动推送提醒并结束该任务。随时可在设置中一键断开。'
-              : '连接你的 Exchange / Outlook 收件箱后，Lawrence 可在后台自动跟进对手律所的回复进展。首次连接默认仅只读，绝不会代发任何邮件。'}
-          </div>
-          <div class="ac-actions">
-            ${mail.connected
-              ? `<button class="pill-btn secondary sm" onclick="switchView('automations')">查看自动任务</button>
-                 <button class="pill-btn subtle sm" onclick="toggleMailConnector(false)">断开连接</button>`
-              : `<button class="pill-btn primary sm" onclick="toggleMailConnector(true)">允许只读连接</button>
-                 <button class="pill-btn secondary sm" onclick="showToast('已跳过连接，你也可以随时手动转发邮件过来')">暂不连接</button>`}
+            <div class="saved-pill">
+              <span class="saved-check">✓</span>
+              <span>已保存：</span>
+              <button class="chat-inline-link" onclick="openArtifactModal('doc')">SPA 第 8.2 条批注稿</button>
+              <span>·</span>
+              <button class="chat-inline-link" onclick="switchView('automations')">自动跟进高伟绅回复</button>
+              <span>·</span>
+              <button class="chat-inline-link" onclick="switchView('inbox')">待确认对外邮件</button>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="msg ai">
-        <div class="msg-time">16:40</div>
-        <div class="action-card">
-          <div class="ac-head">
-            <div class="ac-title-wrap">
-              <div class="ac-icon ${mandateDone ? 'purple' : 'red'}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <div class="ai-msg-row">
+          ${getMiniAvatarSvg()}
+          <div class="ai-msg-col">
+            <div class="action-card">
+              <div class="ac-head">
+                <div class="ac-title-wrap">
+                  <div class="ac-icon ${mandateDone ? 'purple' : ''}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </div>
+                  <div class="ac-title">${mandateDone ? '已处理发往高伟绅律所的修订邮件' : '确认向高伟绅律所发送 SPA 第 8.2 条修改意见？'}</div>
+                </div>
+                <span class="ac-status">${mandateDone ? '已归档' : '需你确认'}</span>
               </div>
-              <div class="ac-title">${mandateDone ? '已处理发往高伟绅律所的修订邮件' : '确认向高伟绅律所发送 SPA 第 8.2 条修改意见？'}</div>
+              <div class="summary-box">
+                第 8.2 条（卖方赔偿责任上限）：卖方在本协议项下的累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（人民币 1,500 万元）</span><span class="diff-ins">人民币 500 万元（含税务与知识产权专项披露例外，受香港法管辖）</span>。
+              </div>
+              <div class="ac-meta">收件人：高伟绅并购组 · 已自动通过全所审查标准核验</div>
+              <div class="ac-actions">
+                ${mandateDone
+                  ? `<span class="ac-meta" style="color:var(--green-ink);">✓ ${mandate.statusLabel}</span>`
+                  : `<button class="pill-btn primary sm" onclick="resolveInbox('inb-1','已批准发送并留存记录')">批准发送</button>
+                     <button class="pill-btn secondary sm" onclick="exportDocx('星海并购_SPA_第8.2条修订对照.docx')">导出 Word (.docx)</button>
+                     <button class="chat-inline-link" style="font-size:12.5px;margin-left:4px;" onclick="switchView('inbox')">在待处理中查看</button>`}
+              </div>
             </div>
-            <span class="ac-status">${mandateDone ? '已归档' : '需你确认'}</span>
-          </div>
-          <div class="summary-box serif">
-            第 8.2 条（卖方赔偿责任上限）：卖方在本协议项下的累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（人民币 1,500 万元）</span><span class="diff-ins">人民币 500 万元（含税务与知识产权专项披露例外，受香港法管辖）</span>。
-          </div>
-          <div class="ac-meta">收件人：高伟绅并购组 · 已通过已启用的跨境并购审查规则核验</div>
-          <div class="ac-actions">
-            ${mandateDone
-              ? `<span class="ac-meta" style="color:var(--green-ink);">✓ ${mandate.statusLabel}</span>`
-              : `<button class="pill-btn primary sm" onclick="resolveInbox('inb-1','已批准发送并留存记录')">批准发送</button>
-                 <button class="pill-btn secondary sm" onclick="exportDocx('星海并购_SPA_第8.2条修订对照.docx')">导出 Word (.docx)</button>
-                 <button class="pill-btn subtle sm" onclick="switchView('inbox')">在待处理中查看</button>`}
+
           </div>
         </div>
       </div>
+      ${state.mainExtraMessages.join('')}
+    `;
+    return;
+  }
+
+  if (state.space.startsWith('topic-')) {
+    const topic = state.topics.find(x => x.id === state.space);
+    inner.innerHTML = `
+      <div class="chat-time-divider">${topic ? topic.time : '刚刚'} · 独立旁聊</div>
+      <div class="msg ai">
+        <div class="ai-msg-row">
+          ${getMiniAvatarSvg()}
+          <div class="ai-msg-col">
+            <div class="ai-prose">
+              已为你开启独立旁聊「<strong>${escapeHtml(topic ? topic.title : '新旁聊')}</strong>」。这里的讨论不会影响「主聊天」和之前的会话记录，所有旁聊历史都会保留在左侧「旁聊」列表中。
+            </div>
+          </div>
+        </div>
+      </div>
+      ${topic ? topic.messages.join('') : ''}
     `;
     return;
   }
@@ -3218,6 +4227,44 @@ function renderSettings() {
 }
 
 /* ==================== NAVIGATION & ACTIONS ==================== */
+function onAgentAvatarClick() {
+  if (!window._agentAvatarLoaded) {
+    openAgentAvatarPicker();
+    return;
+  }
+  const btn = document.getElementById('floatingAgentAvatar');
+  if (btn) {
+    btn.classList.remove('bouncing');
+    void btn.offsetWidth;
+    btn.classList.add('bouncing');
+  }
+  if (state.space !== 'main') {
+    switchView('chat', 'main');
+    showToast('小衡 · 已切回主对话');
+  } else {
+    showToast('小衡 · 待命中，随时为你处理任务');
+  }
+}
+
+function syncChatSubrail() {
+  const sub = document.getElementById('chatSubrail');
+  if (!sub) return;
+  const shouldOpen = state.view === 'chat' && state.chatSubrailOpen;
+  sub.classList.toggle('open', shouldOpen);
+  const mainBtn = document.getElementById('subnav-main');
+  if (mainBtn) mainBtn.classList.toggle('active', state.view === 'chat' && state.space === 'main');
+}
+
+function onChatBubbleClick() {
+  if (state.view !== 'chat') {
+    state.chatSubrailOpen = true;
+    switchView('chat', state.space || 'main');
+  } else {
+    state.chatSubrailOpen = !state.chatSubrailOpen;
+    syncChatSubrail();
+  }
+}
+
 function switchView(view, space) {
   state.view = view;
   if (space) state.space = space;
@@ -3225,16 +4272,21 @@ function switchView(view, space) {
   document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('view-' + view).classList.add('active');
 
+  const agentBtn = document.getElementById('floatingAgentAvatar');
+  if (agentBtn) agentBtn.style.display = (view === 'chat') ? 'flex' : 'none';
+
   document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
   if (view === 'chat') {
-    const id = state.space === 'main' ? 'nav-chat' : 'nav-space-' + state.space;
+    const id = state.space === 'side' ? 'nav-space-side' : 'nav-main-chat';
     document.getElementById(id)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'inline-flex';
+    syncChatSubrail();
     renderChat();
     renderDrawer();
   } else {
     document.getElementById('nav-' + view)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'none';
+    syncChatSubrail();
     const hdr = {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['Ideas', '零打扰主动建议'],
@@ -3340,6 +4392,9 @@ document.addEventListener('click', () => {
   document.getElementById('rolePopover').classList.remove('open');
   document.getElementById('plusPopover').classList.remove('open');
   document.getElementById('atPopover').classList.remove('open');
+  document.getElementById('projectPickerPopover')?.classList.remove('open');
+  document.getElementById('localCorpusPopover')?.classList.remove('open');
+  closeTopicMenu();
   closeTopMenus();
 });
 
@@ -3625,26 +4680,41 @@ function sendQuick(text) {
   handleSend();
 }
 
+function demoQuick(text) {
+  if (clientMode === 'companion' || clientMode === 'minimized') setClientMode('window');
+  if (state.view !== 'chat') switchView('chat', state.space);
+  sendQuick(text);
+}
+
+function wrapAiRow(contentHtml, quickRowHtml) {
+  return `
+    <div class="msg ai">
+      <div class="ai-msg-row">
+        ${getMiniAvatarSvg()}
+        <div class="ai-msg-col">${contentHtml}</div>
+      </div>
+      ${quickRowHtml || ''}
+    </div>
+  `;
+}
+
 function handleSend() {
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if (!text) return;
   input.value = '';
+  input.style.height = 'auto';
 
   const mountedNames = state.mountedProjects.map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
-  const mountPrefix = mountedNames.length ? `<div style="font-size:12px;color:var(--brand-purple);margin-bottom:4px;">${mountedNames.map(n => '@' + escapeHtml(n)).join(' ')}</div>` : '';
-  const inner = document.getElementById('chatInner');
-  const u = document.createElement('div');
-  u.className = 'msg user';
-  u.innerHTML = `<div class="msg-time">${nowHHMM()}</div><div class="user-bubble">${mountPrefix}${escapeHtml(text)}</div>`;
-  inner.appendChild(u);
+  const mountPrefix = mountedNames.length ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:4px;">${mountedNames.map(n => '@' + escapeHtml(n)).join(' ')}</div>` : '';
+  const timeDividerHtml = `<div class="chat-time-divider">刚刚</div>`;
+  const userHtml = `<div class="msg user"><div class="user-bubble">${mountPrefix}${escapeHtml(text)}</div></div>`;
 
-  const a = document.createElement('div');
-  a.className = 'msg ai';
+  let aiBody = '';
+  let quickRow = '';
 
   if (text.includes('发给')) {
-    a.innerHTML = `
-      <div class="msg-time">${nowHHMM()}</div>
+    aiBody = `
       <div class="action-card">
         <div class="ac-head"><div class="ac-title">确认向高伟绅律所发送这封修订邮件？</div><span class="ac-status">需你确认</span></div>
         <div class="summary-box">对外发送邮件与合同修订意见前需由你最后核对正文，已为你备好完整草稿。</div>
@@ -3655,22 +4725,29 @@ function handleSend() {
       </div>
     `;
   } else if (text.includes('每周') || text.includes('定时') || text.includes('汇总')) {
-    a.innerHTML = `
-      <div class="msg-time">${nowHHMM()}</div>
+    aiBody = `
       <div class="action-card">
         <div class="ac-head"><div class="ac-title">确认创建这条周期任务？</div><span class="ac-status">周期任务</span></div>
         <div class="summary-box">每周五 17:00 自动汇总所有在办 Project 的本周关键进展、待决风险与最新交付物，并存入成果库。</div>
         <div class="ac-actions"><button class="pill-btn primary sm" onclick="openNewAutomationModal('recurring','每周五在办项目进展汇总','每周五 17:00 · 生成汇总表存入成果库')">确认创建</button></div>
       </div>
     `;
-  } else if (text.includes('李明')) {
-    a.innerHTML = `
-      <div class="msg-time">${nowHHMM()}</div>
-      <div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>
+  } else if (text.includes('目标') || text.includes('开会')) {
+    aiBody = `
+      <div class="ai-prose">我整理了 2 条记录（含 1 个自动跟进任务与 1 个日程备忘），你可以核对后一起保存：</div>
+      <div class="saved-pill">
+        <span class="saved-check">✓</span>
+        <span>已保存：</span>
+        <button class="chat-inline-link" onclick="switchView('automations')">12/28 星海交割跟进</button>
+        <span>·</span>
+        <button class="chat-inline-link" onclick="showToast('已同步日程：下周一 10:00 与客户开会')">下周一客户会议</button>
+      </div>
     `;
+    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="openNewAutomationModal()">调整自动任务</button></div>`;
+  } else if (text.includes('李明')) {
+    aiBody = `<div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>`;
   } else if (text.includes('盛华') || text.includes('出海合规')) {
-    a.innerHTML = `
-      <div class="msg-time">${nowHHMM()}</div>
+    aiBody = `
       <div class="ai-prose">我已从你本周的零散聊天与转发邮件里整理出 3 条关于盛华医疗欧盟 GDPR 与数据出境的核心要点。</div>
       <div class="action-card">
         <div class="ac-head">
@@ -3686,24 +4763,48 @@ function handleSend() {
     `;
   } else if (text.includes('追踪') || text.includes('邮件')) {
     const mail = state.connectors.find(c => c.id === 'mail');
-    a.innerHTML = mail.connected
-      ? `<div class="msg-time">${nowHHMM()}</div><div class="ai-prose">你的业务邮箱已在自动跟进中。5 分钟前检测到高伟绅律所有新回复动态，我已经把起草补充条款的建议放进了 Ideas。</div>`
-      : `<div class="msg-time">${nowHHMM()}</div>
-         <div class="action-card">
+    aiBody = mail.connected
+      ? `<div class="ai-prose">你的业务邮箱已在自动跟进中。5 分钟前检测到高伟绅律所有新回复动态，我已经把起草补充条款的建议放进了 <button class="chat-inline-link" onclick="switchView('ideas')">Ideas</button>。</div>`
+      : `<div class="action-card">
            <div class="ac-head"><div class="ac-title">允许 Lawrence 只读访问你的业务邮箱？</div><span class="ac-status">仅只读</span></div>
            <div class="summary-box">连接后即可在后台持续关注高伟绅律所的邮件回复，绝不会代发任何消息。</div>
            <div class="ac-actions"><button class="pill-btn primary sm" onclick="toggleMailConnector(true)">允许只读连接</button></div>
          </div>`;
   } else {
-    a.innerHTML = `<div class="msg-time">${nowHHMM()}</div><div class="ai-prose">收到，正在翻阅相关案件笔记与合同原文，稍后为你整理精确到条款号的回复。</div>`;
+    aiBody = `<div class="ai-prose">收到，正在翻阅相关案件笔记与合同原文，稍后为你整理精确到条款号的回复。点击查看 <button class="chat-inline-link" onclick="openArtifactModal('doc')">SPA 第 8.2 条风险批注</button>。</div>`;
   }
-  inner.appendChild(a);
+
+  const aiHtml = wrapAiRow(aiBody, quickRow);
+  const chunk = timeDividerHtml + userHtml + aiHtml;
+
+  if (state.space === 'main') {
+    state.mainExtraMessages.push(chunk);
+  } else if (state.space.startsWith('topic-')) {
+    const topic = state.topics.find(x => x.id === state.space);
+    if (topic) {
+      if (topic.messages.length === 0) {
+        topic.title = text.length > 10 ? text.slice(0, 10) + '…' : text;
+        renderTopicRail();
+        const m = getSpaceMeta(state.space);
+        document.getElementById('headerTitle').textContent = m.title;
+      }
+      topic.messages.push(chunk);
+    }
+  }
+
+  const inner = document.getElementById('chatInner');
+  inner.insertAdjacentHTML('beforeend', chunk);
   const sc = document.getElementById('chatScroll');
   sc.scrollTop = sc.scrollHeight;
 }
 
-document.getElementById('chatInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); handleSend(); }
+const chatInputEl = document.getElementById('chatInput');
+chatInputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSend(); }
+});
+chatInputEl.addEventListener('input', () => {
+  chatInputEl.style.height = 'auto';
+  chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 140) + 'px';
 });
 
 /* ==================== MODALS ==================== */
@@ -3808,57 +4909,131 @@ function openArtifactModal(kind) {
   }
 }
 
+let newProjModalSource = '此电脑';
+let newProjModalFolders = [];
+
+function toggleNewProjSource() {
+  newProjModalSource = newProjModalSource === '此电脑' ? '共享云盘' : '此电脑';
+  const el = document.getElementById('newProjSourceTxt');
+  if (el) el.textContent = newProjModalSource;
+}
+
+function addNewProjModalFolder() {
+  if (newProjModalSource === '此电脑') {
+    const inp = document.getElementById('nativeFolderInput');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+      return;
+    }
+  }
+  const nameVal = (document.getElementById('newProjName')?.value || '').trim();
+  const base = nameVal || `项目资料_${newProjModalFolders.length + 1}`;
+  const path = '共享云盘 / ' + base;
+  if (!newProjModalFolders.includes(path)) newProjModalFolders.push(path);
+  renderNewProjFolderList();
+}
+
+function onNativeFolderPicked(inp) {
+  const files = inp?.files;
+  if (!files || !files.length) return;
+  const rel = files[0].webkitRelativePath || files[0].name;
+  const folderName = rel.includes('/') ? rel.split('/')[0] : rel;
+  const label = `${folderName}（${files.length} 个文件）`;
+  if (!newProjModalFolders.includes(label)) {
+    newProjModalFolders.push(label);
+    renderNewProjFolderList();
+  }
+  const nameInput = document.getElementById('newProjName');
+  if (nameInput && !nameInput.value.trim()) {
+    nameInput.value = folderName;
+  }
+  showToast(`已从本电脑添加文件夹「${folderName}」`);
+}
+
+function removeNewProjModalFolder(idx) {
+  newProjModalFolders.splice(idx, 1);
+  renderNewProjFolderList();
+}
+
+function renderNewProjFolderList() {
+  const el = document.getElementById('newProjFolderList');
+  if (!el) return;
+  if (!newProjModalFolders.length) { el.innerHTML = ''; return; }
+  el.innerHTML = newProjModalFolders.map((f, idx) => `
+    <span class="mount-chip" style="font-size:12px;">
+      <span>📁 ${escapeHtml(f)}</span>
+      <button type="button" onclick="removeNewProjModalFolder(${idx})" title="移除">×</button>
+    </span>
+  `).join('');
+}
+
 function openNewProjectModal(defaultName) {
+  newProjModalSource = '此电脑';
+  newProjModalFolders = [];
+  const folderSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
+  const folderPlusSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`;
   openModal(
-    '新建 Project',
+    '创建项目',
     `<div style="display:flex;flex-direction:column;gap:14px;">
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">Project 名称</label>
-         <input id="newProjName" type="text" value="${escapeHtml(defaultName || '盛华医疗出海合规')}" style="padding:11px 14px;border:none;background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       <input type="file" id="nativeFolderInput" webkitdirectory directory multiple style="display:none;" onchange="onNativeFolderPicked(this)" />
+       <div style="display:flex;align-items:center;border:1.5px solid var(--tech-blue);border-radius:12px;overflow:hidden;background:var(--bg);height:42px;">
+         <span style="width:44px;height:100%;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--hairline);color:var(--ink-secondary);flex-shrink:0;">
+           ${folderSvg}
+         </span>
+         <input id="newProjName" type="text" placeholder="项目名称" value="${escapeHtml(defaultName || '')}" style="flex:1;height:100%;border:none;outline:none;padding:0 14px;font-size:14px;color:var(--ink);background:transparent;" />
        </div>
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">业务类型（法律行业模板，跨行业可配置）</label>
-         <select id="newProjKind" style="padding:10px 12px;border:none;background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="非诉项目">非诉项目</option>
-           <option value="诉讼案件">诉讼案件</option>
-           <option value="法律咨询" selected>法律咨询</option>
-         </select>
+       <div style="display:flex;flex-direction:column;gap:8px;">
+         <label style="font-size:13px;font-weight:500;color:var(--ink);">源文件夹</label>
+         <div style="border:1px solid var(--hairline);border-radius:14px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--bg);">
+           <div style="font-size:13.5px;color:var(--ink-secondary);display:flex;align-items:center;gap:4px;">
+             <span>在</span>
+             <button type="button" onclick="toggleNewProjSource()" style="border:none;background:transparent;font-weight:600;color:var(--ink);cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:3px;padding:2px 4px;border-radius:6px;">
+               <span id="newProjSourceTxt">此电脑</span>
+               <span style="font-size:11px;opacity:0.7;">⌄</span>
+             </button>
+             <span>上添加文件夹</span>
+           </div>
+           <button type="button" class="pill-btn secondary sm" onclick="addNewProjModalFolder()" style="border:1px solid var(--hairline);background:var(--surface-soft);padding:0 14px;gap:6px;">
+             ${folderPlusSvg}
+             <span>添加</span>
+           </button>
+           <div id="newProjFolderList" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;"></div>
+         </div>
        </div>
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">绑定本地或云端文件夹（支持多选）</label>
-         <input id="newProjFolder" type="text" value="本地目录 / 盛华医疗_出海合规" style="padding:11px 14px;border:none;background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
-       </div>
-       <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-secondary);cursor:pointer;">
-         <input id="newProjShare" type="checkbox" style="accent-color:var(--tech-blue);" />
-         <span>立即邀请李明律师协作（不勾选则默认仅自己可见·独享，随时可加人共享）</span>
-       </label>
      </div>`,
-    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
-     <button class="pill-btn primary sm" onclick="confirmNewProject()">创建 Project</button>`
+    `<button class="pill-btn subtle sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewProject()">创建项目</button>`
   );
+  setTimeout(() => document.getElementById('newProjName')?.focus(), 40);
 }
 
 function confirmNewProject() {
-  const name = (document.getElementById('newProjName').value || '').trim();
-  if (!name) return;
-  const kind = document.getElementById('newProjKind').value;
-  const folder = (document.getElementById('newProjFolder').value || '默认项目目录').trim();
-  const share = document.getElementById('newProjShare').checked;
+  const input = document.getElementById('newProjName');
+  const name = (input?.value || '').trim();
+  if (!name) {
+    showToast('请输入项目名称');
+    input?.focus();
+    return;
+  }
+  const folders = newProjModalFolders.length ? [...newProjModalFolders] : [`~/Documents/${name}`];
   const id = 'proj-' + Date.now();
   state.projects.push({
     id,
     short: name[0],
     name,
-    kind,
-    members: share ? ['张明轩', '李明'] : ['张明轩'],
-    folders: [folder],
+    kind: '法律项目',
+    members: ['张明轩'],
+    folders,
     ethicalWall: false,
-    summary: `刚刚创建的${share ? '团队共享' : '个人独享'} Project（${kind}）。已绑定目录「${folder}」，你可以直接在这里开展工作或在主工作区随时 @ 挂载。`
+    summary: `刚刚创建的个人 Project。已关联源文件夹「${folders.join('、')}」，你可以直接在这里开展工作或关联到当前对话。`
   });
+  state.mountedProjects = [id];
   closeModal();
   renderProjectRail();
-  switchView('chat', id);
-  showToast(`已创建 ${share ? '共享' : '独享'} Project「${name}」`);
+  renderMountedBar();
+  renderAtPopover();
+  showToast(`已创建并关联项目「${name}」`);
 }
 
 function promoteEventToProject(name) {
@@ -4117,6 +5292,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
+applyAgentAvatarToDom();
 renderChat();
 renderDrawer();
 updateBadges();
