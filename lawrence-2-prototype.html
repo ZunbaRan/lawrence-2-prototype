@@ -1501,7 +1501,7 @@
     <button class="menu-item" onclick="closeTopMenus(); setRole(state.role === 'admin' ? 'member' : 'admin')"><span>切换律师 / 管理员视角</span></button>
   </div>
   <div class="menubar-dropdown" id="menu-file" onclick="event.stopPropagation()">
-    <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); openBriefModal()"><span>今日晨间简报</span><span class="menu-kbd">⌘B</span></button>
+    <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); openFeedModal()"><span>资讯监控推送</span><span class="menu-kbd">⌘B</span></button>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); if(!state.drawerOpen) toggleDrawer()"><span>显示文件与交付抽屉</span><span class="menu-kbd">⌘D</span></button>
     <div class="menu-sep"></div>
     <button class="menu-item" onclick="closeTopMenus(); exportDocx('星海并购_SPA_v3_律师批注版.docx')"><span>导出批注版 Word (.docx)</span><span class="menu-kbd">⌘E</span></button>
@@ -1618,9 +1618,9 @@
         <span class="top-sub" id="headerSub">飞书 · WhatsApp · 邮件已同步</span>
       </div>
       <div class="top-right">
-        <button class="ghost-action" onclick="openBriefModal()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <span>晨间简报</span>
+        <button class="ghost-action" onclick="openFeedModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2"/></svg>
+          <span>资讯监控</span>
         </button>
         <button class="ghost-action" id="drawerToggleBtn" onclick="toggleDrawer()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
@@ -1771,8 +1771,9 @@
       <section class="view-panel" id="view-settings">
         <div class="settings-layout">
           <nav class="settings-nav">
-            <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规与晨报</button>
+            <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规</button>
             <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则</button>
+            <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">资讯监控</button>
             <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">个人数据连接</button>
             <button class="s-nav-btn" id="snav-channels" onclick="switchSettingsTab('channels')">消息渠道</button>
             <button class="s-nav-btn" id="snav-a2a" onclick="switchSettingsTab('a2a')">协作白名单</button>
@@ -2093,30 +2094,30 @@ const state = {
     {
       id: 'auto-4',
       kind: 'recurring',
-      title: '每日晨间简报',
-      project: '全部工作区',
+      title: '每日行业与监管资讯抓取推送',
+      project: '资讯监控',
       projectId: 'main',
-      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
-      lastRun: '今早 08:30 已执行',
+      schedule: '每个工作日 08:30 · 浏览已配置信源并按「摘要 + 链接」推送',
+      lastRun: '今早 08:30 已推送 3 条',
       updatedOrder: 55,
       createdOrder: 20,
-      detail: '自动汇总待处理审批、自动任务动态与精选建议，随时可预览今日简报。',
+      detail: '定时抓取港交所监管公告、网信办数据合规及最高法商事案例，按编号整理摘要与原文链接推送。',
       needsMail: false,
       enabled: true,
       status: 'running',
-      previewBrief: true
+      previewFeed: true
     },
     {
       id: 'auto-3',
       kind: 'recurring',
-      title: '每日巡检港交所跨境并购监管新规',
+      title: '目标客户与对手方公开工商 / 司法动态巡检',
       project: '星海跨境并购案',
       projectId: 'xinghai',
-      schedule: '每日 07:00 · 命中项目相关条款时提醒',
-      lastRun: '今早 07:02 已巡检',
+      schedule: '每周一 09:00 · 检索公开涉诉、股权质押与工商变更',
+      lastRun: '今早 09:00 已巡检',
       updatedOrder: 45,
       createdOrder: 35,
-      detail: '今早命中 1 条关连交易豁免披露新指引，已生成影响摘要建议。',
+      detail: '重点关注星海目标公司与卖方关联主体公开记录，本周暂未发现新增异常涉诉或股权冻结。',
       needsMail: false,
       enabled: true,
       status: 'running'
@@ -2288,9 +2289,61 @@ const state = {
     ]
   },
 
+  feedSources: [
+    {
+      id: 'fs-1',
+      name: '港交所与证监会 · 跨境并购监管公告',
+      target: 'hkex.com.hk / sfc.hk · 关键词：关连交易、并购披露、豁免',
+      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
+      enabled: true
+    },
+    {
+      id: 'fs-2',
+      name: '国家网信办 · 数据出境与出海合规动态',
+      target: 'cac.gov.cn · 关键词：数据出境、标准合同、医疗合规',
+      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
+      enabled: true
+    },
+    {
+      id: 'fs-3',
+      name: '最高法与商事仲裁院 · 典型案例及裁判口径',
+      target: 'court.gov.cn / hkiac.org · 关键词：股权回购、对赌、赔偿上限',
+      schedule: '每个工作日 08:30 · 推送至飞书',
+      enabled: true
+    },
+    {
+      id: 'fs-4',
+      name: '行业媒体 · 医疗与 AI 投融资新闻',
+      target: '财新 / 36Kr / 律商联讯 · 关键词：A 轮融资、ESOP、生物医药出海',
+      schedule: '每周一 09:00 · 仅桌面入箱',
+      enabled: false
+    }
+  ],
+
+  feedDigest: [
+    {
+      title: '港交所更新跨境并购关连交易豁免披露口径',
+      overview: '放宽境外 SPV 架构交割项下非重大资产附带披露时限，可能直接涉及星海跨境并购案先决条件第 7 项评估口径。',
+      url: 'https://www.hkex.com.hk/News/Regulatory/2026-12-07-ma',
+      source: '港交所与证监会'
+    },
+    {
+      title: '国家网信办发布《跨境数据出境安全评估补充问答》',
+      overview: '明确医疗健康及临床试验去标识化数据的标准合同备案豁免边界，对盛华医疗出海合规项目具有直接参考价值。',
+      url: 'https://www.cac.gov.cn/2026-12/07/data-outbound-qa',
+      source: '国家网信办'
+    },
+    {
+      title: '最高法发布涉外股权回购与对赌条款最新典型案例',
+      overview: '厘清创始人连带责任边界及年化回购利率司法调整尺度，与智算 A 轮融资 Term Sheet 第 7.3 条高度相关。',
+      url: 'https://www.court.gov.cn/zixun/2026-12-06/ma-redemption',
+      source: '最高法商事审判动态'
+    }
+  ],
+
   a2aWhitelist: [
-    { id: 'wl-1', colleague: '王静合伙人', scope: '星海跨境并购案 · 案件概览与尽调进度', granted: '11 月 28 日' },
-    { id: 'wl-2', colleague: '陈宇律师', scope: '智算 A 轮融资 · Term Sheet 问答记录', granted: '12 月 2 日' }
+    { id: 'wl-1', projectId: 'xinghai', projectName: '星海跨境并购案', colleague: '王静合伙人', scope: '案件概览与尽调进度', granted: '11 月 28 日' },
+    { id: 'wl-2', projectId: 'zhisuan', projectName: '智算 A 轮融资', colleague: '陈宇律师', scope: 'Term Sheet 问答与修订口径', granted: '12 月 2 日' }
   ],
 
   unclaimedMessages: [
@@ -2302,7 +2355,7 @@ const state = {
     { time: '16:40', text: '已拦截拟发往高伟绅律所的修订邮件，等待张明轩律师确认' },
     { time: '14:22', text: '在对话中弹出个人业务邮箱只读连接请求' },
     { time: '09:15', text: '完成 80 页《星海并购 SPA v3》全文审查（只读环境）' },
-    { time: '08:30', text: '已发送今日晨间简报' }
+    { time: '08:30', text: '按资讯监控配置抓取并推送今日资讯（3 条）' }
   ]
 };
 
@@ -2778,10 +2831,10 @@ function renderAutomations() {
         ${a.artifactId ? `<button class="pill-btn secondary sm" onclick="openArtifactModal('${a.artifactId}')">查看归档成果</button>` : ''}
         <button class="pill-btn subtle sm" onclick="reopenAutomation('${a.id}')">重新开启</button>
       `;
-    } else if (a.previewBrief) {
+    } else if (a.previewFeed) {
       actions = `
-        <button class="pill-btn secondary sm" onclick="openBriefModal()">查看今日简报</button>
-        <button class="pill-btn subtle sm" onclick="runAutomationNow('${a.id}')">立即执行一次</button>
+        <button class="pill-btn secondary sm" onclick="openFeedModal()">查看最新推送</button>
+        <button class="pill-btn subtle sm" onclick="runAutomationNow('${a.id}')">立即抓取一次</button>
       `;
     } else {
       actions = `
@@ -2860,34 +2913,74 @@ function renderArtifacts() {
 
 /* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
 function renderSettings() {
-  const tabs = ['general', 'rules', 'connectors', 'channels', 'a2a', 'mandate', 'audit', 'admin'];
+  const tabs = ['general', 'rules', 'feeds', 'connectors', 'channels', 'a2a', 'mandate', 'audit', 'admin'];
   tabs.forEach(t => {
-    document.getElementById('snav-' + t).classList.toggle('active', state.settingsTab === t);
+    document.getElementById('snav-' + t)?.classList.toggle('active', state.settingsTab === t);
   });
 
   const el = document.getElementById('settingsContent');
 
   if (state.settingsTab === 'general') {
     el.innerHTML = `
-      <h1 class="settings-h1">常规与晨报</h1>
+      <h1 class="settings-h1">常规</h1>
       <div>
-        <div class="settings-sec-label">每日提醒与节奏</div>
+        <div class="settings-sec-label">提醒与免打扰</div>
         <div class="muse-group">
           <div class="muse-row">
             <div class="muse-row-main">
-              <div class="muse-row-title">每日 08:30 晨间简报</div>
-              <div class="muse-row-sub">汇总待确认审批、自动任务动态与精选建议（同步对应「自动任务 → 周期任务」）</div>
-            </div>
-            <button class="toggle ${(state.automations.find(a => a.id === 'auto-4')?.enabled) ? 'on' : ''}" onclick="toggleAutomation('auto-4');renderSettings()"></button>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
               <div class="muse-row-title">夜间免打扰（21:30 – 次日 08:00）</div>
-              <div class="muse-row-sub">非紧急任务动态与主动建议静默入箱，次日晨报统一呈现</div>
+              <div class="muse-row-sub">非紧急自动任务与资讯推送静默入箱，次日工作时间再提醒</div>
             </div>
             <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新免打扰时段')"></button>
           </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">资讯监控默认推送方式</div>
+              <div class="muse-row-sub">新抓取的新闻与监管动态优先送达渠道</div>
+            </div>
+            <select class="muse-select" onchange="showToast('已更新默认推送渠道')">
+              <option selected>桌面 + 飞书</option>
+              <option>仅桌面静默入箱</option>
+              <option>仅飞书推送</option>
+            </select>
+          </div>
         </div>
+      </div>
+    `;
+  } else if (state.settingsTab === 'feeds') {
+    const fOn = state.feedSources.filter(f => f.enabled).length;
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h1 class="settings-h1">资讯监控</h1>
+          <div class="settings-note" style="margin-top:4px;">配置需持续关注的新闻、监管与行业信息源，由周期任务定时抓取并按「摘要 + 链接」推送。</div>
+        </div>
+        <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewFeedModal()">+ 添加监控源</button>
+      </div>
+
+      <div>
+        <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>已配置的监控源</span>
+          <span style="display:flex;align-items:center;gap:12px;">
+            <span style="color:var(--ink-muted);font-weight:500;">已启用 ${fOn} / ${state.feedSources.length} 个</span>
+            <button class="text-link" style="font-size:12px;padding:0;" onclick="openFeedModal()">查看最新推送</button>
+          </span>
+        </div>
+        <div class="muse-group">
+          ${state.feedSources.map(f => `
+            <div class="muse-row">
+              <div class="muse-row-main">
+                <div class="muse-row-title">${escapeHtml(f.name)}</div>
+                <div class="muse-row-sub">${escapeHtml(f.target)} · ${escapeHtml(f.schedule)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <button class="pill-btn subtle sm" onclick="deleteFeedSource('${f.id}')">删除</button>
+                <button class="toggle ${f.enabled ? 'on' : ''}" onclick="toggleFeedSource('${f.id}')"></button>
+              </div>
+            </div>
+          `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未配置监控源，点击右上角添加需要定时浏览抓取的新闻或监管网站。</div></div>`}
+        </div>
+        <p class="settings-note">底层由「<button class="text-link" style="font-size:12.5px;padding:0;" onclick="state.autoTab='recurring';switchView('automations')">自动任务 → 周期任务</button>」驱动执行；关闭全部监控源后将暂停定时抓取。</p>
       </div>
     `;
   } else if (state.settingsTab === 'rules') {
@@ -2989,21 +3082,46 @@ function renderSettings() {
     `;
   } else if (state.settingsTab === 'a2a') {
     el.innerHTML = `
-      <h1 class="settings-h1">协作白名单</h1>
-      <div>
-        <div class="settings-sec-label">已放行的同事助理范围</div>
-        <div class="muse-group">
-          ${state.a2aWhitelist.map(w => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div>
+          <h1 class="settings-h1">协作白名单</h1>
+          <div class="settings-note" style="margin-top:4px;">按项目维度管理同事助理的跨人查阅放行；未加入白名单的请求默认需你逐次确认。</div>
+        </div>
+        <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openAddWhitelistModal()">+ 按项目添加</button>
+      </div>
+      ${state.projects.map(p => {
+        const entries = state.a2aWhitelist.filter(w => w.projectId === p.id);
+        const tag = p.ethicalWall
+          ? `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">冲突隔离</span>`
+          : (p.members.length > 1
+              ? `<span style="color:var(--ink-muted);font-weight:500;">已放行 ${entries.length} 位同事</span>`
+              : `<span style="color:var(--ink-muted);font-weight:500;">独享项目 · 已放行 ${entries.length} 位</span>`);
+        let bodyRows = '';
+        if (p.ethicalWall) {
+          bodyRows = `<div class="muse-row"><div class="muse-row-sub">该项目处于律师伦理墙隔离状态，系统禁止添加跨人协作白名单。</div></div>`;
+        } else if (entries.length) {
+          bodyRows = entries.map(w => `
             <div class="muse-row">
               <div class="muse-row-main">
-                <div class="muse-row-title">${w.colleague}</div>
-                <div class="muse-row-sub">${w.scope} · ${w.granted}授权</div>
+                <div class="muse-row-title">${escapeHtml(w.colleague)}</div>
+                <div class="muse-row-sub">允许查阅：${escapeHtml(w.scope)} · ${escapeHtml(w.granted)}授权</div>
               </div>
               <button class="pill-btn subtle sm" style="color:var(--red-ink);" onclick="revokeA2A('${w.id}')">撤权</button>
             </div>
-          `).join('') || `<div class="muse-row"><div class="muse-row-sub">当前暂无白名单，所有同事跨人查阅均需你逐次确认。</div></div>`}
-        </div>
-      </div>
+          `).join('');
+        } else {
+          bodyRows = `<div class="muse-row"><div class="muse-row-sub">暂未放行任何同事助理，跨人查阅需逐次经你确认。</div></div>`;
+        }
+        return `
+          <div>
+            <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>${escapeHtml(p.name)}</span>
+              ${tag}
+            </div>
+            <div class="muse-group">${bodyRows}</div>
+          </div>
+        `;
+      }).join('')}
     `;
   } else if (state.settingsTab === 'mandate') {
     el.innerHTML = `
@@ -3279,15 +3397,126 @@ function resolveInbox(id, label) {
 
 function approveA2A(id, addWhitelist) {
   if (addWhitelist) {
-    state.a2aWhitelist.unshift({ id: 'wl-' + Date.now(), colleague: '李明律师', scope: '星海跨境并购案 · 税务尽调摘要', granted: '今日' });
+    state.a2aWhitelist.unshift({
+      id: 'wl-' + Date.now(),
+      projectId: 'xinghai',
+      projectName: '星海跨境并购案',
+      colleague: '李明律师',
+      scope: '税务尽调摘要',
+      granted: '今日'
+    });
   }
-  resolveInbox(id, addWhitelist ? '已放行并加入白名单' : '已仅本次放行');
+  resolveInbox(id, addWhitelist ? '已放行并加入星海案白名单' : '已仅本次放行');
 }
 
 function revokeA2A(id) {
   state.a2aWhitelist = state.a2aWhitelist.filter(w => w.id !== id);
   renderSettings();
-  showToast('已撤回协作白名单授权');
+  showToast('已撤回该项目的协作白名单授权');
+}
+
+function openAddWhitelistModal() {
+  const selectable = state.projects.filter(p => !p.ethicalWall);
+  openModal(
+    '按项目添加协作白名单',
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">所属项目（冲突隔离项目不可选）</label>
+         <select id="wlProjSelect" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           ${selectable.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}
+         </select>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">放行同事</label>
+         <input id="wlColleagueInput" type="text" placeholder="例如：林可律师" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">允许查阅的内容范围</label>
+         <input id="wlScopeInput" type="text" value="项目进展摘要与公开交付物" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmAddWhitelist()">添加放行</button>`
+  );
+}
+
+function confirmAddWhitelist() {
+  const projectId = document.getElementById('wlProjSelect').value;
+  const colleague = (document.getElementById('wlColleagueInput').value || '').trim();
+  const scope = (document.getElementById('wlScopeInput').value || '').trim() || '项目进展摘要';
+  if (!colleague) { showToast('请填写放行同事姓名'); return; }
+  const proj = state.projects.find(p => p.id === projectId);
+  state.a2aWhitelist.unshift({
+    id: 'wl-' + Date.now(),
+    projectId,
+    projectName: proj ? proj.name : '',
+    colleague,
+    scope,
+    granted: '刚刚'
+  });
+  closeModal();
+  renderSettings();
+  showToast(`已将「${colleague}」加入「${proj ? proj.name : ''}」白名单`);
+}
+
+function toggleFeedSource(id) {
+  const f = state.feedSources.find(x => x.id === id);
+  if (!f) return;
+  f.enabled = !f.enabled;
+  const autoFeed = state.automations.find(a => a.id === 'auto-4');
+  if (autoFeed) autoFeed.enabled = state.feedSources.some(x => x.enabled);
+  renderSettings();
+  showToast(`${f.enabled ? '已启用' : '已暂停'}监控源「${f.name}」`);
+}
+
+function deleteFeedSource(id) {
+  const f = state.feedSources.find(x => x.id === id);
+  state.feedSources = state.feedSources.filter(x => x.id !== id);
+  renderSettings();
+  if (f) showToast(`已删除监控源「${f.name}」`);
+}
+
+function openNewFeedModal() {
+  openModal(
+    '添加资讯监控源',
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">监控名称</label>
+         <input id="newFeedName" type="text" placeholder="例如：欧盟 AI Act 与数据合规动态" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">监控网址 / 信息源与关键词</label>
+         <input id="newFeedTarget" type="text" placeholder="例如：eur-lex.europa.eu · 关键词：AI Act、跨境传输" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">抓取与推送频率（同步写入周期任务）</label>
+         <select id="newFeedSchedule" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="每个工作日 08:30 · 推送至桌面与飞书">每个工作日 08:30 · 推送至桌面与飞书</option>
+           <option value="每日 18:00 · 推送至飞书">每日 18:00 · 推送至飞书</option>
+           <option value="每周一 09:00 · 仅桌面入箱">每周一 09:00 · 仅桌面入箱</option>
+         </select>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewFeed()">保存并开启监控</button>`
+  );
+}
+
+function confirmNewFeed() {
+  const name = (document.getElementById('newFeedName').value || '').trim();
+  const target = (document.getElementById('newFeedTarget').value || '').trim() || '公开网页与新闻源';
+  const schedule = document.getElementById('newFeedSchedule').value;
+  if (!name) { showToast('请填写监控名称'); return; }
+  state.feedSources.unshift({
+    id: 'fs-' + Date.now(),
+    name,
+    target,
+    schedule,
+    enabled: true
+  });
+  closeModal();
+  renderSettings();
+  showToast(`已添加资讯监控源「${name}」`);
 }
 
 function actIdea(id, mode) {
@@ -3486,20 +3715,30 @@ function openModal(title, bodyHTML, footHTML) {
 }
 function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
 
-function openBriefModal() {
-  const pending = state.inboxItems.filter(i => i.status === 'pending').length;
+function openFeedModal() {
+  const activeSrc = state.feedSources.filter(f => f.enabled).length;
   openModal(
-    '今日晨间简报 · 12 月 7 日',
+    '资讯监控推送 · 12 月 7 日 08:30',
     `
-      <div class="summary-box serif">“早安，张律师。今天有 ${pending} 项待你确认的事项；自动任务昨晚静默巡检 14 次，命中 2 条实质更新，无冗余打扰。”</div>
+      <div class="ac-meta">由「自动任务 → 周期任务」定时浏览 ${activeSrc} 个已启用监控源抓取，按「摘要 + 原文链接」整理推送：</div>
       <div class="muse-group">
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">智算 A 轮融资 · 排他期将于 2 天后（12/08）届满</div><div class="muse-row-sub">自动任务提醒 · 已草拟延期确认函建议</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">星海卖方财务已补交 2 / 3 份盖章件</div><div class="muse-row-sub">VDR 资料室任务更新</div></div><span class="ac-status">进展</span></div>
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">精选建议：起草星海 SPA 第 8.2 条补充条款</div><div class="muse-row-sub">对方邮件已原则接受 500 万赔限</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
+        ${state.feedDigest.map((item, idx) => `
+          <div class="muse-row" style="align-items:flex-start;flex-direction:column;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
+              <div class="muse-row-title">${idx + 1}. ${escapeHtml(item.title)}</div>
+              <span class="ac-status">${escapeHtml(item.source)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-secondary);line-height:1.58;"><strong>Overview：</strong>${escapeHtml(item.overview)}</div>
+            <div style="font-size:12px;color:var(--ink-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span>链接：</span>
+              <button class="text-link" style="font-size:12px;padding:0;text-align:left;" onclick="showToast('已打开原文链接：${escapeHtml(item.url)}')">${escapeHtml(item.url)} ↗</button>
+            </div>
+          </div>
+        `).join('')}
       </div>
     `,
-    `<button class="pill-btn secondary sm" onclick="closeModal()">稍后看</button>
-     <button class="pill-btn primary sm" onclick="closeModal();switchView('inbox')">前往待处理</button>`
+    `<button class="pill-btn secondary sm" onclick="closeModal();state.settingsTab='feeds';switchView('settings')">配置监控源</button>
+     <button class="pill-btn primary sm" onclick="closeModal();state.autoTab='recurring';switchView('automations')">查看周期任务</button>`
   );
 }
 
