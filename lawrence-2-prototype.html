@@ -3419,6 +3419,7 @@ function startNewTopic() {
   const idx = state.topics.length + 1;
   const id = 'topic-' + Date.now();
   state.chatSubrailOpen = true;
+  state.mountedProjects = [];
   state.topics.push({
     id,
     title: `旁聊 ${idx}`,
@@ -4352,7 +4353,7 @@ function switchView(view, space) {
     state.space = space;
     if (view === 'chat' && space.startsWith('topic-')) {
       const t = state.topics.find(x => x.id === space);
-      if (t && t.projectId) state.mountedProjects = [t.projectId];
+      state.mountedProjects = (t && t.projectId) ? [t.projectId] : [];
     }
   }
 
