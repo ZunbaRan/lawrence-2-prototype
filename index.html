@@ -8,22 +8,26 @@
   :root {
     --brand-purple: #4338CA;
     --brand-purple-tint: #EEF2FF;
+    --brand-gradient: linear-gradient(135deg, #4338CA 0%, #3730A3 48%, #1D4ED8 100%);
     --tech-blue: #1D4ED8;
     --tech-blue-hover: #1E40AF;
     --bg: #FFFFFF;
-    --surface-soft: #F5F6F8;
-    --surface-hover: #ECEEF2;
-    --hairline: #ECEEF2;
+    --surface-soft: #F8FAFC;
+    --surface-hover: #F1F5F9;
+    --hairline: #E2E8F0;
     --ink: #172033;
     --ink-secondary: #475569;
-    --ink-muted: #7C8798;
+    --ink-muted: #64748B;
     --font-sans: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     min-height: 100vh;
     font-family: var(--font-sans);
-    background: linear-gradient(135deg, #EEF2F7 0%, #E1E7F0 100%);
+    background:
+      radial-gradient(ellipse 70% 60% at 88% 16%, rgba(67, 56, 202, 0.12) 0%, rgba(67, 56, 202, 0) 62%),
+      radial-gradient(ellipse 70% 60% at 15% 88%, rgba(29, 78, 216, 0.12) 0%, rgba(29, 78, 216, 0) 64%),
+      linear-gradient(135deg, #EEF2F9 0%, #DCE4F2 100%);
     color: var(--ink);
     display: flex;
     align-items: center;
@@ -36,7 +40,7 @@
     background: var(--bg);
     border-radius: 20px;
     padding: 32px 34px;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(23, 32, 51, 0.06);
+    box-shadow: 0 24px 64px rgba(23, 32, 51, 0.12), 0 0 0 1px var(--hairline);
   }
   .head {
     display: flex;
@@ -47,7 +51,7 @@
   .mark {
     width: 32px; height: 32px;
     border-radius: 9px;
-    background: var(--brand-purple);
+    background: var(--brand-gradient);
     color: #FFFFFF;
     font-weight: 700;
     font-size: 14px;

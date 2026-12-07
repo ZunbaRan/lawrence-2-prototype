@@ -6,40 +6,46 @@
 <title>Lawrence 2.0 — WiseLaw</title>
 <style>
   :root {
-    /* WiseLaw × Muse Restrained Design Tokens */
-    --brand-purple: #4338CA;       /* Brand anchor only (<=1.5% screen area) */
-    --brand-purple-tint: #EEF2FF;
-    --tech-blue: #1D4ED8;          /* Single primary action color (Muse #0866ff counterpart) */
+    /* WiseLaw Official Visual Identity × Muse Desktop Tokens */
+    --brand-purple: #4338CA;       /* 品牌紫 · 主识别色 (RGB 67, 56, 202) */
+    --brand-purple-tint: #EEF2FF;  /* 淡紫品牌底 */
+    --brand-gradient: linear-gradient(135deg, #4338CA 0%, #3730A3 48%, #1D4ED8 100%);
+
+    --tech-blue: #1D4ED8;          /* 科技蓝 · 功能强调色 (RGB 29, 78, 216) */
     --tech-blue-hover: #1E40AF;
-    --user-bubble: #EBF2FF;
-    --ai-bubble: #F0F2F5;          /* Muse-style soft cool-gray Personal Agent bubble */
+    --tech-blue-tint: #EFF6FF;     /* 淡蓝提示底 */
 
-    --bg: #FFFFFF;
-    --surface-soft: #F5F6F8;
-    --surface-hover: #ECEEF2;
-    --surface-active: #EFEFF4;
-    --hairline: #ECEEF2;
-    --hairline-soft: #F2F4F7;
+    --user-bubble: #EFF6FF;        /* 科技蓝极轻淡底 · 用户气泡 */
+    --user-bubble-border: rgba(29, 78, 216, 0.12);
+    --ai-bubble: #F1F5F9;          /* 官方浅灰白 · Personal Agent 气泡 */
 
-    --ink: #172033;
+    --bg: #FFFFFF;                 /* 纯白主画布 (50%-65%) */
+    --surface-soft: #F8FAFC;       /* 浅灰白 1 · 卡片/摘要/分区底 */
+    --surface-subtle: #F1F5F9;     /* 浅灰白 2 · 次级按钮/胶囊/轨道 */
+    --surface-hover: #E2E8F0;
+    --surface-active: #EEF2FF;     /* 导航激活 · 品牌淡紫锚点 */
+    --hairline: #E2E8F0;           /* 冷静岩灰 1px 细边框 */
+    --hairline-soft: #F1F5F9;
+
+    --ink: #172033;                /* 官方正文深色 */
     --ink-secondary: #475569;
-    --ink-muted: #7C8798;
-    --ink-faint: #9AA4B2;
+    --ink-muted: #64748B;          /* 官方辅助灰 */
+    --ink-faint: #94A3B8;
 
-    /* Exception-only subtle signals */
+    /* Exception-only subtle signals (redline / risk / confirmation) */
     --red-ink: #C81E1E;
-    --red-tint: #FDE8E8;
+    --red-tint: #FEF2F2;
     --green-ink: #15803D;
-    --green-tint: #E8F5EC;
+    --green-tint: #F0FDF4;
 
     --radius-win: 16px;
-    --radius-card: 16px;
-    --radius-inner: 12px;
+    --radius-card: 14px;
+    --radius-inner: 11px;
     --radius-pill: 999px;
 
-    --shadow-win: 0 28px 80px rgba(15, 23, 42, 0.22), 0 4px 16px rgba(15, 23, 42, 0.08);
-    --shadow-card: 0 2px 12px rgba(23, 32, 51, 0.04), 0 0 0 1px rgba(23, 32, 51, 0.06);
-    --shadow-float: 0 6px 24px rgba(23, 32, 51, 0.07), 0 1px 3px rgba(23, 32, 51, 0.04);
+    --shadow-win: 0 28px 80px rgba(23, 32, 51, 0.20), 0 4px 16px rgba(23, 32, 51, 0.08);
+    --shadow-card: 0 1px 3px rgba(23, 32, 51, 0.04), 0 0 0 1px #E2E8F0;
+    --shadow-float: 0 6px 22px rgba(23, 32, 51, 0.07), 0 1px 3px rgba(23, 32, 51, 0.04);
     --shadow-modal: 0 24px 64px rgba(23, 32, 51, 0.18);
 
     --font-sans: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
@@ -63,16 +69,16 @@
   }
   button, input, select, textarea { font-family: inherit; }
 
-  /* ==================== macOS DESKTOP STAGE (Architectural Slate Mist) ==================== */
+  /* ==================== macOS DESKTOP STAGE (WiseLaw Calm Indigo-Slate Mist) ==================== */
   .macos-desktop {
     position: relative;
     width: 100vw;
     height: 100vh;
     background:
-      radial-gradient(ellipse 75% 65% at 14% 16%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 62%),
-      radial-gradient(ellipse 70% 75% at 88% 86%, rgba(49, 62, 92, 0.34) 0%, rgba(49, 62, 92, 0) 68%),
-      radial-gradient(ellipse 80% 55% at 64% 30%, rgba(148, 163, 184, 0.36) 0%, rgba(148, 163, 184, 0) 70%),
-      linear-gradient(135deg, #E7ECF3 0%, #D4DDE9 48%, #BCC8DA 100%);
+      radial-gradient(ellipse 74% 64% at 12% 14%, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0) 62%),
+      radial-gradient(ellipse 66% 60% at 86% 18%, rgba(67, 56, 202, 0.16) 0%, rgba(67, 56, 202, 0) 64%),
+      radial-gradient(ellipse 72% 70% at 82% 88%, rgba(29, 78, 216, 0.18) 0%, rgba(29, 78, 216, 0) 66%),
+      linear-gradient(135deg, #EEF2F9 0%, #DCE4F2 50%, #C7D4E8 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -260,7 +266,7 @@
   .doc-host-bar {
     height: 40px;
     padding: 0 16px;
-    background: #F6F7F9;
+    background: var(--surface-soft);
     border-bottom: 1px solid var(--hairline);
     display: flex;
     align-items: center;
@@ -278,7 +284,7 @@
   .doc-canvas {
     flex: 1;
     overflow-y: auto;
-    background: #F2F4F7;
+    background: var(--surface-subtle);
     padding: 28px 36px 40px;
     display: flex;
     justify-content: flex-start;
@@ -369,6 +375,7 @@
   .comp-msg-user {
     align-self: flex-end;
     background: var(--user-bubble);
+    border: 1px solid var(--user-bubble-border);
     color: var(--ink);
     padding: 8px 12px;
     border-radius: 16px 16px 5px 16px;
@@ -551,7 +558,7 @@
   .brand-mark {
     width: 26px; height: 26px;
     border-radius: 8px;
-    background: var(--brand-purple);
+    background: var(--brand-gradient);
     color: #FFFFFF;
     display: flex; align-items: center; justify-content: center;
     font-weight: 700; font-size: 12.5px; letter-spacing: -0.02em;
@@ -601,10 +608,10 @@
     justify-content: flex-start;
     padding: 0 10px;
   }
-  .rail-btn:hover { background: var(--surface-soft); color: var(--ink); }
+  .rail-btn:hover { background: var(--surface-subtle); color: var(--ink); }
   .rail-btn.active {
     background: var(--surface-active);
-    color: var(--ink);
+    color: var(--brand-purple);
     font-weight: 600;
   }
   .rail-btn.active svg { color: var(--brand-purple); }
@@ -642,14 +649,14 @@
   .space-mono {
     width: 22px; height: 22px;
     border-radius: 7px;
-    background: var(--surface-soft);
+    background: var(--surface-subtle);
     color: var(--ink-secondary);
     font-size: 11.5px;
     font-weight: 600;
     display: inline-flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  .rail-btn.active .space-mono { background: var(--brand-purple-tint); color: var(--brand-purple); }
+  .rail-btn.active .space-mono { background: var(--brand-purple); color: #FFFFFF; }
 
   .rail-spacer { flex: 1; }
 
@@ -740,10 +747,10 @@
   }
   .pill-btn.primary { background: var(--tech-blue); color: #FFFFFF; }
   .pill-btn.primary:hover { background: var(--tech-blue-hover); }
-  .pill-btn.secondary { background: var(--surface-soft); color: var(--ink); }
+  .pill-btn.secondary { background: var(--surface-subtle); color: var(--ink); }
   .pill-btn.secondary:hover { background: var(--surface-hover); }
   .pill-btn.subtle { background: transparent; color: var(--ink-muted); padding: 0 10px; font-weight: 500; }
-  .pill-btn.subtle:hover { background: var(--surface-soft); color: var(--ink); }
+  .pill-btn.subtle:hover { background: var(--surface-subtle); color: var(--ink); }
   .pill-btn.danger { background: var(--red-tint); color: var(--red-ink); }
   .pill-btn.danger:hover { opacity: 0.88; }
   .pill-btn.sm { height: 30px; padding: 0 13px; font-size: 12.5px; }
@@ -793,6 +800,7 @@
 
   .user-bubble {
     background: var(--user-bubble);
+    border: 1px solid var(--user-bubble-border);
     color: var(--ink);
     padding: 11px 16px;
     border-radius: 18px 18px 6px 18px;
@@ -844,9 +852,10 @@
   .ac-title { font-size: 14px; font-weight: 600; color: var(--ink); }
   .ac-status { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
 
-  /* Borderless Soft Summary Box (Muse .approval-summary-box counterpart) */
+  /* Crisp Legal Summary & Serif Clause Block (WiseLaw #F8FAFC + 1px hairline) */
   .summary-box {
     background: var(--surface-soft);
+    border: 1px solid var(--hairline-soft);
     border-radius: var(--radius-inner);
     padding: 12px 15px;
     font-size: 13.5px;
@@ -854,6 +863,8 @@
     color: var(--ink-secondary);
   }
   .summary-box.serif {
+    background: #F8FAFF;
+    border: 1px solid #E0E7FF;
     font-family: var(--font-serif);
     color: var(--ink);
     font-size: 13.5px;
@@ -917,9 +928,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: border-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .composer-shell:focus-within { border-color: #CBD5E1; }
+  .composer-shell:focus-within {
+    border-color: rgba(29, 78, 216, 0.42);
+    box-shadow: 0 4px 20px rgba(29, 78, 216, 0.08), 0 0 0 3px rgba(29, 78, 216, 0.06);
+  }
 
   .plus-btn {
     width: 32px; height: 32px;
@@ -999,9 +1013,9 @@
   .mounted-bar:empty { display: none; }
   .mount-chip {
     display: inline-flex; align-items: center; gap: 6px;
-    background: var(--surface-soft);
-    color: var(--ink);
-    font-size: 12px; font-weight: 500;
+    background: var(--brand-purple-tint);
+    color: var(--brand-purple);
+    font-size: 12px; font-weight: 600;
     padding: 4px 10px;
     border-radius: var(--radius-pill);
   }
@@ -1101,7 +1115,7 @@
   /* Subtle segmented tabs */
   .seg-tabs {
     display: inline-flex;
-    background: var(--surface-soft);
+    background: var(--surface-subtle);
     border-radius: var(--radius-pill);
     padding: 3px;
     gap: 2px;
@@ -1136,17 +1150,19 @@
     margin-bottom: 10px;
     display: flex; align-items: center; justify-content: space-between;
   }
+  .section-caption > span:first-child { color: var(--brand-purple); }
 
-  /* Muse Borderless Soft Group Card */
+  /* WiseLaw Crisp Soft Group Card (#F8FAFC + 1px #E2E8F0 hairline) */
   .soft-card {
     background: var(--surface-soft);
+    border: 1px solid var(--hairline);
     border-radius: var(--radius-card);
     padding: 16px 18px;
     display: flex; flex-direction: column; gap: 10px;
   }
 
-  .progress-bar { height: 5px; background: #E5E7EB; border-radius: 999px; overflow: hidden; }
-  .progress-bar > span { display: block; height: 100%; background: var(--brand-purple); border-radius: 999px; }
+  .progress-bar { height: 5px; background: var(--hairline); border-radius: 999px; overflow: hidden; }
+  .progress-bar > span { display: block; height: 100%; background: var(--tech-blue); border-radius: 999px; }
 
   /* Ledger Row */
   .ledger-row {
@@ -1156,6 +1172,7 @@
     align-items: start;
     padding: 16px 18px;
     background: var(--surface-soft);
+    border: 1px solid var(--hairline);
     border-radius: var(--radius-card);
   }
   .due-col { text-align: left; }
@@ -1188,8 +1205,8 @@
     cursor: pointer; text-align: left;
     transition: background 0.13s, color 0.13s;
   }
-  .s-nav-btn:hover { background: var(--surface-soft); color: var(--ink); }
-  .s-nav-btn.active { background: var(--surface-active); color: var(--ink); font-weight: 600; }
+  .s-nav-btn:hover { background: var(--surface-subtle); color: var(--ink); }
+  .s-nav-btn.active { background: var(--surface-active); color: var(--brand-purple); font-weight: 600; }
   .s-nav-sep { height: 1px; background: var(--hairline-soft); margin: 10px 8px; }
 
   .settings-pane {
@@ -1203,12 +1220,13 @@
     display: flex; flex-direction: column; gap: 22px;
   }
   .settings-h1 { font-size: 21px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-  .settings-sec-label { font-size: 12.5px; font-weight: 500; color: var(--ink-muted); margin-bottom: 8px; }
+  .settings-sec-label { font-size: 12.5px; font-weight: 600; color: var(--brand-purple); margin-bottom: 8px; }
   .settings-note { font-size: 12.5px; color: var(--ink-muted); line-height: 1.65; margin-top: 8px; }
 
-  /* Exact Muse Soft Rounded Group Rows (no borders!) */
+  /* WiseLaw Clean Grouped Rows (#F8FAFC + 1px #E2E8F0) */
   .muse-group {
     background: var(--surface-soft);
+    border: 1px solid var(--hairline);
     border-radius: 14px;
     overflow: hidden;
   }
@@ -1345,7 +1363,7 @@
     </div>
     <div class="menubar-right">
       <button class="menubar-btn" title="WiseLaw 桌面伴随状态" onclick="restoreFromDock()">
-        <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--brand-purple);color:#FFFFFF;font-size:10px;font-weight:700;">W</span>
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--brand-gradient);color:#FFFFFF;font-size:10px;font-weight:700;">W</span>
         <span style="font-size:12px;color:var(--ink-secondary);">本地目录已同步</span>
       </button>
       <span class="menubar-status-txt">12月7日 周一 &nbsp;09:42</span>
@@ -1753,7 +1771,7 @@
     </button>
     <div class="dock-sep"></div>
     <button class="dock-app lawrence active-dot" id="dockLawrence" data-tip="Lawrence 2.0（主工作台）" onclick="restoreFromDock()">
-      <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--brand-purple);color:#FFFFFF;font-size:12.5px;font-weight:700;">W</span>
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:var(--brand-gradient);color:#FFFFFF;font-size:12.5px;font-weight:700;">W</span>
     </button>
   </div>
 
