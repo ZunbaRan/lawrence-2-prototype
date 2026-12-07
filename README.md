@@ -26,7 +26,7 @@ python3 -m http.server 18923 --bind 127.0.0.1
 
 | 文件 | 说明 |
 | --- | --- |
-| `lawrence-2-prototype.html` | Lawrence 2.0 桌面客户端双形态原型（macOS 主窗口 / Word 合同伴随浮窗 / 全屏切换、Muse 全气泡对话、Event + Project 两层模型、JIT Connectors / Goals / Tracking / Ideas、跨项目成果库 Artifacts、Cursor 风格全局/个人 Rules 与 Mandate 审批） |
+| `lawrence-2-prototype.html` | Lawrence 2.0 桌面客户端双形态原型（macOS 主窗口 / Word 合同伴随浮窗 / 全屏切换、Muse 全气泡对话、Event + Project 两层模型、JIT Connectors / Ideas / 自动任务（持续盯办 + 定时任务）、跨项目成果库、设置内全局/个人规则与 Mandate 审批） |
 | `muse-mac-replica.html` | Meta Muse for Mac 1:1 交互参考基线（主窗口 + Compact Overlay + 设置面板） |
 | `index.html` | 原型导航入口页 |
 
