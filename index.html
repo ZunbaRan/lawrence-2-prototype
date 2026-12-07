@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lawrence 2.0 — 交互原型导航</title>
+<style>
+  :root {
+    --brand-purple: #4338CA;
+    --brand-purple-tint: #EEF2FF;
+    --tech-blue: #1D4ED8;
+    --tech-blue-hover: #1E40AF;
+    --bg: #FFFFFF;
+    --surface-soft: #F5F6F8;
+    --surface-hover: #ECEEF2;
+    --hairline: #ECEEF2;
+    --ink: #172033;
+    --ink-secondary: #475569;
+    --ink-muted: #7C8798;
+    --font-sans: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background: linear-gradient(135deg, #EEF2F7 0%, #E1E7F0 100%);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    width: min(680px, 100%);
+    background: var(--bg);
+    border-radius: 20px;
+    padding: 32px 34px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(23, 32, 51, 0.06);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .mark {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    background: var(--brand-purple);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub {
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.14s, transform 0.14s;
+  }
+  .card:hover { background: var(--surface-hover); transform: translateY(-1px); }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.55; }
+  .cta {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .cta.primary { background: var(--tech-blue); color: #FFFFFF; }
+  .cta.secondary { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+  .foot {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+    font-size: 12px;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <div class="head">
+      <div class="mark">W</div>
+      <h1>Lawrence 2.0 交互原型</h1>
+    </div>
+    <p class="sub">零外部依赖的纯单文件高保真交互原型，支持直接双击打开或通过本地静态服务 / GitHub Pages 协作评审。</p>
+
+    <div class="cards">
+      <a class="card" href="./lawrence-2-prototype.html">
+        <div>
+          <div class="card-title">Lawrence 2.0 桌面客户端原型（最新）</div>
+          <div class="card-desc">macOS 桌面主窗口 + Word 合同伴随浮窗 + 全屏切换 · Muse 全气泡对话形态 · Event / Project 两层模型与 Mandate 审批流。</div>
+        </div>
+        <span class="cta primary">打开原型</span>
+      </a>
+
+      <a class="card" href="./muse-mac-replica.html">
+        <div>
+          <div class="card-title">Meta Muse for Mac（1:1 交互参考）</div>
+          <div class="card-desc">桌面形态、聊天气泡、Compact 悬浮小窗与设置页布局参考基线。</div>
+        </div>
+        <span class="cta secondary">打开参考</span>
+      </a>
+    </div>
+
+    <div class="foot">
+      <span>WiseLaw × Muse 极简清爽工作台规范</span>
+      <span>按 ⌘\ 切换左侧栏 · 按 ⌘⇧F 切换合同伴随浮窗</span>
+    </div>
+  </main>
+</body>
+</html>
