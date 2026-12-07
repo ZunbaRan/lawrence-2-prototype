@@ -5070,10 +5070,6 @@ function renderProjectDetail() {
 
     <aside class="project-side-col">
       <div class="proj-side-card">
-        <div class="proj-side-head">
-          <button class="proj-side-link" onclick="editProjectInstructions('${proj.id}')">指令 ›</button>
-        </div>
-        <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.58;">${escapeHtml(proj.instructions)}</div>
         <div class="proj-conn-pill">
           <span>🔗 连接器（${connectedCount} 个已连接）</span>
           <button class="text-link" style="font-size:12px;" onclick="switchView('settings');switchSettingsTab('connectors')">+ 添加</button>
@@ -5098,14 +5094,6 @@ function renderProjectDetail() {
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${proj.skills.map(sk => `<div style="font-size:12.5px;color:var(--ink-secondary);display:flex;align-items:center;gap:7px;"><span style="color:var(--ink-faint);">🛠</span><span>${escapeHtml(sk)}</span></div>`).join('')}
-        </div>
-      </div>
-
-      <div class="proj-side-card">
-        <div class="proj-side-head"><span>网站</span></div>
-        <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;">在一个地方跟踪监管公告、版本与更新</div>
-        <div>
-          <button class="proj-side-btn" style="padding:0 12px;width:auto;" onclick="openNewFeedModal()">+ 添加</button>
         </div>
       </div>
 
