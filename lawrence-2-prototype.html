@@ -1911,6 +1911,102 @@
   .inline-select:hover { background: var(--surface-hover); border-color: #CBD5E1; }
   .inline-select:focus { border-color: var(--tech-blue); }
 
+  /* ==================== CALENDAR & WORK TO-DO REMINDERS ==================== */
+  .calendar-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 920px) { .calendar-layout { grid-template-columns: 1fr; } }
+  .calendar-card {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cal-month-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding-bottom: 2px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-cell {
+    height: 40px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.13s, border-color 0.13s;
+  }
+  .cal-cell.empty { cursor: default; pointer-events: none; }
+  .cal-cell:hover:not(.empty) { background: var(--surface-soft); }
+  .cal-cell.has-items { background: var(--surface-soft); font-weight: 600; }
+  .cal-cell.today {
+    border-color: rgba(67, 56, 202, 0.35);
+    color: var(--brand-purple);
+    font-weight: 700;
+  }
+  .cal-cell.selected {
+    background: var(--tech-blue);
+    color: #FFFFFF;
+    border-color: var(--tech-blue);
+  }
+  .cal-cell.selected .cal-dot.pending { background: #FFFFFF; }
+  .cal-cell.selected .cal-dot.done { background: #BBF7D0; }
+  .cal-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 6px;
+  }
+  .cal-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .cal-dot.pending { background: var(--tech-blue); }
+  .cal-dot.done { background: var(--green-ink); }
+  .schedule-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .schedule-card.done { opacity: 0.76; }
+
   /* ==================== SETTINGS (1:1 Muse Official Screenshot Serenity) ==================== */
   .settings-layout {
     display: flex;
@@ -2186,6 +2282,13 @@
           <span class="rail-label">自动任务</span>
         </button>
 
+        <button class="rail-btn" id="nav-calendar" data-tip="日程" onclick="switchView('calendar')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="rail-label">日程</span>
+          <span class="rail-dot zero" id="calendarDot"></span>
+          <span class="rail-count" id="calendarCount">3</span>
+        </button>
+
         <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
           <span class="rail-label">成果库</span>
@@ -2399,6 +2502,49 @@
         </div>
       </section>
 
+      <!-- ==================== VIEW 4.5: 日程 (月历 + 工作待办提醒) ==================== -->
+      <section class="view-panel" id="view-calendar">
+        <div class="page-scroll">
+          <div class="page-inner wide">
+            <div class="page-head">
+              <div>
+                <h1 class="page-h1">日程</h1>
+                <p class="page-desc">工作待办提醒、协同对象排期与飞书主动通知状态，左侧日历点选日期可即时筛选。</p>
+              </div>
+              <button class="pill-btn primary sm" onclick="openNewScheduleModal()">+ 新建日程</button>
+            </div>
+
+            <div class="calendar-layout">
+              <div class="calendar-card">
+                <div class="cal-head">
+                  <div>
+                    <div class="cal-month-title">2026 年 12 月</div>
+                    <div class="ac-meta" style="margin-top:2px;">点击日期筛选 · 蓝点待办 · 绿点已完成</div>
+                  </div>
+                  <button type="button" class="pill-btn secondary sm" onclick="state.calendarSelectedDate='2026-12-07';renderCalendar()">今天</button>
+                </div>
+                <div class="cal-weekdays">
+                  <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+              </div>
+
+              <div class="schedule-col">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div class="seg-tabs" id="calendarFilters">
+                    <button class="seg-tab active" onclick="setCalendarStatusFilter('all', this)">全部</button>
+                    <button class="seg-tab" onclick="setCalendarStatusFilter('pending', this)">未完成</button>
+                    <button class="seg-tab" onclick="setCalendarStatusFilter('done', this)">已完成</button>
+                  </div>
+                  <div id="calSelectedChip"></div>
+                </div>
+                <div class="stack" id="scheduleList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== VIEW 5: 成果库 (全部 / 文档 / 表格 / 网页) ==================== -->
       <section class="view-panel" id="view-artifacts">
         <div class="page-scroll">
@@ -2592,6 +2738,62 @@ const state = {
   autoTab: 'once',
   autoStatusFilter: 'all',
   autoSort: 'recent',
+  calendarSelectedDate: null,
+  calendarStatusFilter: 'all',
+  calendarSchedules: [
+    {
+      id: 'sch-1',
+      date: '2026-12-25',
+      time: '14:00',
+      person: '黄律师',
+      title: '与黄律师确认脱敏信息',
+      project: '星海跨境并购案',
+      channel: '飞书',
+      notified: false,
+      notifyDetail: '',
+      status: 'pending',
+      note: '2026 年 12 月 25 日前需与黄律师核对最终脱敏字段与披露口径，已开启飞书主动通知。'
+    },
+    {
+      id: 'sch-2',
+      date: '2026-12-10',
+      time: '09:30',
+      person: '王静合伙人',
+      title: '与王静合伙人进行庭前质证演练',
+      project: '华东专利侵权案',
+      channel: '飞书 + 桌面',
+      notified: true,
+      notifyDetail: '已于 09:00 飞书通知王静合伙人',
+      status: 'pending',
+      note: '已锁定周二上午 2 小时会议室，重点核对 12 份核心证据链。'
+    },
+    {
+      id: 'sch-3',
+      date: '2026-12-15',
+      time: '17:00',
+      person: '赵合律师',
+      title: '上海金融法院举证截止前终稿复核',
+      project: '沪民初 1082 号诉讼案',
+      channel: '飞书',
+      notified: false,
+      notifyDetail: '',
+      status: 'pending',
+      note: '举证期限当日下午 17:00 截止，提前 2 小时飞书主动提醒赵合律师完成盖章递交。'
+    },
+    {
+      id: 'sch-4',
+      date: '2026-12-05',
+      time: '16:00',
+      person: '李明律师',
+      title: '与李明律师对齐税务尽调口径',
+      project: '星海跨境并购案',
+      channel: '飞书',
+      notified: true,
+      notifyDetail: '已飞书通知并确认完成',
+      status: 'done',
+      note: '已完成境外 SPV 预提所得税口径对齐，结论已归入项目摘要。'
+    }
+  ],
   settingsTab: 'general',
   inboxFilter: 'all',
   mountedProjects: [],
@@ -3771,6 +3973,14 @@ function updateBadges() {
   const idc = document.getElementById('ideasCount');
   idc.textContent = state.ideas.length;
   idc.classList.toggle('zero', state.ideas.length === 0);
+
+  const calPending = (state.calendarSchedules || []).filter(s => s.status !== 'done').length;
+  document.getElementById('calendarDot')?.classList.toggle('zero', calPending === 0);
+  const cc = document.getElementById('calendarCount');
+  if (cc) {
+    cc.textContent = calPending;
+    cc.classList.toggle('zero', calPending === 0);
+  }
 }
 
 function renderInbox() {
@@ -4379,6 +4589,7 @@ function switchView(view, space) {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['Ideas', '零打扰主动建议'],
       automations: ['自动任务', '一次性任务与周期任务'],
+      calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
@@ -4388,6 +4599,7 @@ function switchView(view, space) {
     if (view === 'inbox') renderInbox();
     if (view === 'ideas') renderIdeas();
     if (view === 'automations') renderAutomations();
+    if (view === 'calendar') renderCalendar();
     if (view === 'artifacts') renderArtifacts();
     if (view === 'settings') renderSettings();
   }
@@ -4407,6 +4619,217 @@ function switchAutoTab(tab) { state.autoTab = tab; renderAutomations(); }
 function setAutoStatusFilter(val) { state.autoStatusFilter = val; renderAutomations(); }
 function setAutoSort(val) { state.autoSort = val; renderAutomations(); }
 function switchSettingsTab(tab) { state.settingsTab = tab; renderSettings(); }
+
+function selectCalendarDate(dateStr) {
+  state.calendarSelectedDate = (state.calendarSelectedDate === dateStr) ? null : dateStr;
+  renderCalendar();
+}
+
+function setCalendarStatusFilter(val, btn) {
+  state.calendarStatusFilter = val;
+  document.querySelectorAll('#calendarFilters .seg-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderCalendar();
+}
+
+function toggleScheduleDone(id) {
+  const item = state.calendarSchedules.find(x => x.id === id);
+  if (!item) return;
+  item.status = item.status === 'done' ? 'pending' : 'done';
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `日程「${item.title}」标记为${item.status === 'done' ? '已完成' : '待完成'}`
+  });
+  updateBadges();
+  renderCalendar();
+  showToast(item.status === 'done' ? `已完成：${item.title}` : `已恢复为待办：${item.title}`);
+}
+
+function sendFeishuNotify(id) {
+  const item = state.calendarSchedules.find(x => x.id === id);
+  if (!item) return;
+  item.notified = true;
+  item.notifyDetail = `已于 ${nowHHMM()} 通过飞书主动通知${item.person}`;
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已通过飞书主动通知「${item.person}」：${item.title}（${item.date} ${item.time}）`
+  });
+  renderCalendar();
+  showToast(`已通过飞书主动通知 ${item.person}：${item.title}`);
+}
+
+function renderCalendar() {
+  updateBadges();
+  const gridEl = document.getElementById('calGrid');
+  const listEl = document.getElementById('scheduleList');
+  const dateChipEl = document.getElementById('calSelectedChip');
+  if (!gridEl || !listEl) return;
+
+  // December 2026: Dec 1 is Tuesday (offset 1 from Monday), 31 days
+  const year = 2026, month = 12, daysInMonth = 31, startOffset = 1;
+  const todayStr = '2026-12-07';
+
+  let cellsHtml = '';
+  for (let i = 0; i < startOffset; i++) {
+    cellsHtml += `<div class="cal-cell empty"></div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayItems = state.calendarSchedules.filter(s => s.date === dateStr);
+    const hasPending = dayItems.some(s => s.status !== 'done');
+    const hasDone = dayItems.some(s => s.status === 'done');
+    const isToday = dateStr === todayStr;
+    const isSelected = state.calendarSelectedDate === dateStr;
+    let dots = '';
+    if (hasPending) dots += `<span class="cal-dot pending" title="有待办日程"></span>`;
+    if (hasDone) dots += `<span class="cal-dot done" title="有已完成日程"></span>`;
+    cellsHtml += `
+      <button type="button" class="cal-cell${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}${dayItems.length ? ' has-items' : ''}" onclick="selectCalendarDate('${dateStr}')">
+        <span class="cal-num">${d}</span>
+        <span class="cal-dots">${dots}</span>
+      </button>
+    `;
+  }
+  gridEl.innerHTML = cellsHtml;
+
+  if (dateChipEl) {
+    if (state.calendarSelectedDate) {
+      dateChipEl.innerHTML = `
+        <span class="mount-chip" style="font-size:12px;">
+          <span>筛选日期：${state.calendarSelectedDate}</span>
+          <button type="button" onclick="selectCalendarDate('${state.calendarSelectedDate}')" title="清除日期筛选">×</button>
+        </span>
+      `;
+    } else {
+      dateChipEl.innerHTML = '';
+    }
+  }
+
+  let items = state.calendarSchedules.slice();
+  if (state.calendarSelectedDate) {
+    items = items.filter(s => s.date === state.calendarSelectedDate);
+  }
+  if (state.calendarStatusFilter !== 'all') {
+    items = items.filter(s => s.status === state.calendarStatusFilter);
+  }
+  items.sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
+    return (a.date + a.time).localeCompare(b.date + b.time);
+  });
+
+  if (!items.length) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        ${state.calendarSelectedDate ? `${state.calendarSelectedDate} 暂无匹配的待办日程。` : '当前筛选条件下暂无日程。'}
+        <div style="margin-top:10px;">
+          <button class="pill-btn secondary sm" onclick="openNewScheduleModal('${state.calendarSelectedDate || '2026-12-25'}')">+ 在此日期新建日程</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = items.map(s => {
+    const isDone = s.status === 'done';
+    const statusTag = isDone
+      ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">已完成</span>`
+      : `<span class="rule-tag">待完成</span>`;
+    const notifyTag = s.notified
+      ? `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">✓ ${escapeHtml(s.notifyDetail || '已飞书通知')}</span>`
+      : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-secondary);">${escapeHtml(s.channel)}主动通知 · 待触发</span>`;
+    return `
+      <div class="soft-card schedule-card${isDone ? ' done' : ''}">
+        <div class="ac-head">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0;">
+            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleScheduleDone('${s.id}')" style="width:16px;height:16px;accent-color:var(--tech-blue);flex-shrink:0;cursor:pointer;" />
+            <span class="ac-title" style="${isDone ? 'text-decoration:line-through;color:var(--ink-muted);' : ''}">${escapeHtml(s.title)}</span>
+          </label>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${statusTag}
+          </div>
+        </div>
+        <div class="ac-meta" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span>🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)}</span>
+          <span>👤 对象：${escapeHtml(s.person)}</span>
+          ${s.project ? `<span>📁 ${escapeHtml(s.project)}</span>` : ''}
+        </div>
+        ${s.note ? `<div style="font-size:13px;color:var(--ink-secondary);line-height:1.58;">${escapeHtml(s.note)}</div>` : ''}
+        <div class="ac-actions" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${notifyTag}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${!isDone ? `<button class="pill-btn primary sm" onclick="sendFeishuNotify('${s.id}')">${s.notified ? '再次飞书通知' : '立即飞书通知'}</button>` : ''}
+            <button class="pill-btn secondary sm" onclick="toggleScheduleDone('${s.id}')">${isDone ? '恢复待办' : '标记已完成'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openNewScheduleModal(defaultDate) {
+  const dVal = defaultDate || state.calendarSelectedDate || '2026-12-25';
+  openModal(
+    '新建工作日程与飞书提醒',
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+         <div style="display:flex;flex-direction:column;gap:6px;">
+           <label class="ac-meta">日期</label>
+           <input id="newSchedDate" type="date" value="${escapeHtml(dVal)}" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
+         </div>
+         <div style="display:flex;flex-direction:column;gap:6px;">
+           <label class="ac-meta">时间</label>
+           <input id="newSchedTime" type="time" value="14:00" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
+         </div>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">协同对象（和谁）</label>
+         <input id="newSchedPerson" type="text" placeholder="例如：黄律师" value="黄律师" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">待办事项（做什么）</label>
+         <input id="newSchedTitle" type="text" placeholder="例如：确认脱敏信息" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">主动通知方式</label>
+         <select id="newSchedChannel" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="飞书">到点前由 Lawrence 飞书主动通知对方</option>
+           <option value="飞书 + 桌面">飞书主动通知 + 桌面弹窗提醒</option>
+         </select>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewSchedule()">保存日程</button>`
+  );
+  setTimeout(() => document.getElementById('newSchedTitle')?.focus(), 40);
+}
+
+function confirmNewSchedule() {
+  const date = document.getElementById('newSchedDate').value || '2026-12-25';
+  const time = document.getElementById('newSchedTime').value || '14:00';
+  const person = (document.getElementById('newSchedPerson').value || '').trim() || '相关同事';
+  const title = (document.getElementById('newSchedTitle').value || '').trim();
+  const channel = document.getElementById('newSchedChannel').value || '飞书';
+  if (!title) { showToast('请填写待办事项内容'); return; }
+  state.calendarSchedules.unshift({
+    id: 'sch-' + Date.now(),
+    date,
+    time,
+    person,
+    title: title.startsWith('与') ? title : `与${person}${title}`,
+    project: '通用工作',
+    channel,
+    notified: false,
+    notifyDetail: '',
+    status: 'pending',
+    note: `已开启${channel}主动提醒，届时将自动通知 ${person} 并同步回传状态。`
+  });
+  state.calendarSelectedDate = date;
+  closeModal();
+  switchView('calendar');
+  showToast(`已新建日程：${date} 与 ${person}${title}`);
+}
 
 function toggleRule(scope, id) {
   const list = state.rules[scope];
@@ -4820,6 +5243,31 @@ function handleSend() {
         <div class="ac-actions"><button class="pill-btn primary sm" onclick="openNewAutomationModal('recurring','每周五在办项目进展汇总','每周五 17:00 · 生成汇总表存入成果库')">确认创建</button></div>
       </div>
     `;
+  } else if (text.includes('脱敏') || text.includes('黄律师') || text.includes('飞书通知') || text.includes('日程') || text.includes('提醒')) {
+    const newId = 'sch-' + Date.now();
+    state.calendarSchedules.unshift({
+      id: newId,
+      date: '2026-12-25',
+      time: '14:00',
+      person: text.includes('黄律师') ? '黄律师' : '相关协同人',
+      title: text.includes('脱敏') ? '与黄律师确认脱敏信息' : text.slice(0, 22),
+      project: state.mountedProjects.length ? (state.projects.find(x => x.id === state.mountedProjects[0])?.name || '通用工作') : '通用工作',
+      channel: '飞书',
+      notified: false,
+      notifyDetail: '',
+      status: 'pending',
+      note: '已开启飞书主动通知，届时将自动发送提醒并同步完成状态。'
+    });
+    updateBadges();
+    aiBody = `
+      <div class="ai-prose">已为你记入工作日程并开启<strong>飞书主动通知</strong>，到期前我会主动通过飞书提醒对方：</div>
+      <div class="saved-pill">
+        <span class="saved-check">✓</span>
+        <span>已保存日程：</span>
+        <button class="chat-inline-link" onclick="state.calendarSelectedDate='2026-12-25';switchView('calendar')">2026-12-25 与黄律师确认脱敏信息</button>
+      </div>
+    `;
+    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">立即飞书通知黄律师</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日历与待办查看</button></div>`;
   } else if (text.includes('目标') || text.includes('开会')) {
     aiBody = `
       <div class="ai-prose">我整理了 2 条记录（含 1 个自动跟进任务与 1 个日程备忘），你可以核对后一起保存：</div>
@@ -4828,7 +5276,7 @@ function handleSend() {
         <span>已保存：</span>
         <button class="chat-inline-link" onclick="switchView('automations')">12/28 星海交割跟进</button>
         <span>·</span>
-        <button class="chat-inline-link" onclick="showToast('已同步日程：下周一 10:00 与客户开会')">下周一客户会议</button>
+        <button class="chat-inline-link" onclick="switchView('calendar')">下周一客户会议</button>
       </div>
     `;
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="openNewAutomationModal()">调整自动任务</button></div>`;
