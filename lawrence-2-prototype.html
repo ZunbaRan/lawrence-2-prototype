@@ -1199,7 +1199,7 @@
   }
   .artifact-cover.doc { background: linear-gradient(180deg, #F8FAFF 0%, #F1F5FF 100%); }
   .artifact-cover.sheet { background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%); }
-  .artifact-cover.board { background: linear-gradient(180deg, #F7F8FE 0%, #EEF2FF 100%); }
+  .artifact-cover.web { background: linear-gradient(180deg, #F7F8FE 0%, #EEF2FF 100%); }
   .artifact-cover-kicker {
     font-size: 10.5px;
     font-weight: 600;
@@ -1283,6 +1283,22 @@
     border-radius: 999px;
     white-space: nowrap;
   }
+  .inline-select {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .inline-select:hover { background: var(--surface-hover); border-color: #CBD5E1; }
+  .inline-select:focus { border-color: var(--tech-blue); }
 
   /* ==================== SETTINGS (1:1 Muse Official Screenshot Serenity) ==================== */
   .settings-layout {
@@ -1693,34 +1709,44 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 4: 自动任务 (持续盯办 + 定时任务) ==================== -->
+      <!-- ==================== VIEW 4: 自动任务 (一次性任务 / 周期任务) ==================== -->
       <section class="view-panel" id="view-automations">
         <div class="page-scroll">
           <div class="page-inner" style="max-width:780px;">
             <div class="page-head" style="align-items:flex-start;flex-wrap:nowrap;">
               <div style="min-width:0;">
                 <h1 class="page-h1">自动任务</h1>
-                <p class="page-desc">交给 Lawrence 在后台持续盯办或按固定周期执行的任务，无事零打扰、有实质进展再提醒。</p>
+                <p class="page-desc">交给 Lawrence 在后台自动执行的一次性任务与周期任务，无事零打扰、有结果再通知。</p>
               </div>
               <button class="pill-btn primary sm" style="flex-shrink:0;margin-top:4px;" onclick="openNewAutomationModal()">+ 新建自动任务</button>
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:-6px;">
               <div class="seg-tabs" id="autoFilters">
-                <button class="seg-tab active" id="autotab-all" onclick="switchAutoFilter('all')">全部</button>
-                <button class="seg-tab" id="autotab-watch" onclick="switchAutoFilter('watch')">持续盯办</button>
-                <button class="seg-tab" id="autotab-schedule" onclick="switchAutoFilter('schedule')">定时任务</button>
-                <button class="seg-tab" id="autotab-completed" onclick="switchAutoFilter('completed')">已完成</button>
+                <button class="seg-tab active" id="autotab-once" onclick="switchAutoTab('once')">一次性任务</button>
+                <button class="seg-tab" id="autotab-recurring" onclick="switchAutoTab('recurring')">周期任务</button>
               </div>
-              <span style="font-size:12.5px;color:var(--ink-muted);" id="autoSummaryHint"></span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <select id="autoStatusFilter" class="inline-select" onchange="setAutoStatusFilter(this.value)" title="按任务状态筛选">
+                  <option value="all">状态：全部</option>
+                  <option value="running">状态：进行中</option>
+                  <option value="paused">状态：已暂停</option>
+                  <option value="completed">状态：已完成</option>
+                </select>
+                <select id="autoSortSelect" class="inline-select" onchange="setAutoSort(this.value)" title="排序方式">
+                  <option value="recent">排序：最近动态</option>
+                  <option value="created">排序：最新创建</option>
+                  <option value="status">排序：进行中优先</option>
+                </select>
+              </div>
             </div>
 
-            <div id="automationsContent" style="display:flex;flex-direction:column;gap:24px;"></div>
+            <div id="automationsContent" style="display:flex;flex-direction:column;gap:14px;"></div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== VIEW 5: 成果库 (Artifacts Gallery) ==================== -->
+      <!-- ==================== VIEW 5: 成果库 (全部 / 文档 / 表格 / 网页) ==================== -->
       <section class="view-panel" id="view-artifacts">
         <div class="page-scroll">
           <div class="page-inner wide">
@@ -1731,9 +1757,9 @@
               </div>
               <div class="seg-tabs" id="artifactsFilters">
                 <button class="seg-tab active" id="atab-all" onclick="switchArtifactFilter('all')">全部</button>
-                <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">批注文档</button>
-                <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">结构化表格</button>
-                <button class="seg-tab" id="atab-board" onclick="switchArtifactFilter('board')">进度看板</button>
+                <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">文档</button>
+                <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">表格</button>
+                <button class="seg-tab" id="atab-web" onclick="switchArtifactFilter('web')">网页</button>
               </div>
             </div>
             <div class="artifacts-grid" id="artifactsGrid"></div>
@@ -1907,7 +1933,9 @@ const state = {
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
   drawerTab: 'artifacts',
   artifactFilter: 'all',
-  autoFilter: 'all',
+  autoTab: 'once',
+  autoStatusFilter: 'all',
+  autoSort: 'recent',
   settingsTab: 'general',
   inboxFilter: 'all',
   mountedProjects: [],
@@ -2018,85 +2046,95 @@ const state = {
   automations: [
     {
       id: 'auto-1',
-      kind: 'watch',
-      title: '盯高伟绅律所对 SPA 第 8.2 条的回复',
+      kind: 'once',
+      title: '跟进高伟绅律所对 SPA 第 8.2 条的邮件回复',
       project: '星海跨境并购案',
       projectId: 'xinghai',
-      schedule: '每 15 分钟检查业务邮箱 · 收到回复后提醒并自动结束',
+      schedule: '检查业务邮箱 · 收到回复后提醒并自动结束',
       lastRun: '5 分钟前检查',
+      updatedOrder: 60,
+      createdOrder: 50,
       detail: '发现对方律所新回复，已整理补充条款建议放进 Ideas。',
       needsMail: true,
       enabled: true,
-      status: 'running',
-      actionLabel: '查看对应建议',
-      actionView: 'ideas'
+      status: 'running'
     },
     {
       id: 'auto-2',
-      kind: 'watch',
-      title: '盯卖方财务补齐 3 份盖章先决条件凭证',
+      kind: 'once',
+      title: '跟踪卖方财务补齐 3 份盖章先决条件凭证',
       project: '星海跨境并购案',
       projectId: 'xinghai',
-      schedule: 'VDR 资料室变动时检查 · 3 份补齐后自动结束',
+      schedule: '检查 VDR 资料室 · 3 份补齐后自动结束',
       lastRun: '18 分钟前检查',
+      updatedOrder: 50,
+      createdOrder: 40,
       detail: '已到位 2 / 3 份，尚缺「境外主体完税证明」盖章扫描件。',
       needsMail: false,
       enabled: true,
       status: 'running'
     },
     {
-      id: 'auto-3',
-      kind: 'watch',
-      title: '关注港交所跨境并购监管新规',
+      id: 'auto-6',
+      kind: 'once',
+      title: '核验目标公司核心专利质押解押证明上传',
       project: '星海跨境并购案',
       projectId: 'xinghai',
-      schedule: '每日 07:00 巡检公开监管源 · 命中项目相关条款再提醒',
-      lastRun: '今早 07:02 检查',
-      detail: '今早命中 1 条关连交易豁免披露新指引，已生成影响摘要建议。',
+      schedule: '检查 VDR 资料室 · 收到扫描件后已自动结束',
+      lastRun: '昨日 16:45 完成',
+      updatedOrder: 20,
+      createdOrder: 30,
+      detail: '已在星海资料室检测到盖章解押证明，自动回填至「尽调问题与整改清单」第 02 项。',
       needsMail: false,
-      enabled: true,
-      status: 'running'
+      enabled: false,
+      status: 'completed',
+      artifactId: 'sheet'
     },
     {
       id: 'auto-4',
-      kind: 'schedule',
+      kind: 'recurring',
       title: '每日晨间简报',
       project: '全部工作区',
       projectId: 'main',
-      schedule: '每个工作日 08:30 执行 · 推送至桌面与飞书',
+      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
       lastRun: '今早 08:30 已执行',
-      detail: '自动汇总待处理审批、持续盯办动态与精选建议，随时可预览今日简报。',
+      updatedOrder: 55,
+      createdOrder: 20,
+      detail: '自动汇总待处理审批、自动任务动态与精选建议，随时可预览今日简报。',
       needsMail: false,
       enabled: true,
       status: 'running',
       previewBrief: true
     },
     {
-      id: 'auto-5',
-      kind: 'schedule',
-      title: '在办项目每周进展汇总',
-      project: '全部工作区',
-      projectId: 'main',
-      schedule: '每周五 17:00 执行 · 生成汇总表并存入成果库',
-      lastRun: '上周五 17:00 已执行',
-      detail: '梳理星海跨境并购案、智算 A 轮融资与高新生物股权激励本周关键进展与待决事项。',
+      id: 'auto-3',
+      kind: 'recurring',
+      title: '每日巡检港交所跨境并购监管新规',
+      project: '星海跨境并购案',
+      projectId: 'xinghai',
+      schedule: '每日 07:00 · 命中项目相关条款时提醒',
+      lastRun: '今早 07:02 已巡检',
+      updatedOrder: 45,
+      createdOrder: 35,
+      detail: '今早命中 1 条关连交易豁免披露新指引，已生成影响摘要建议。',
       needsMail: false,
       enabled: true,
       status: 'running'
     },
     {
-      id: 'auto-6',
-      kind: 'watch',
-      title: '盯目标公司核心专利质押解押证明上传',
-      project: '星海跨境并购案',
-      projectId: 'xinghai',
-      schedule: 'VDR 资料室变动时检查 · 收到扫描件后已自动结束',
-      lastRun: '昨日 16:45 达成并结束',
-      detail: '已在星海资料室检测到盖章解押证明，自动回填至「尽调问题与整改清单」第 02 项。',
+      id: 'auto-5',
+      kind: 'recurring',
+      title: '在办项目每周进展汇总',
+      project: '全部工作区',
+      projectId: 'main',
+      schedule: '每周五 17:00 · 生成汇总表存入成果库',
+      lastRun: '上周五 17:00 已执行',
+      updatedOrder: 15,
+      createdOrder: 10,
+      detail: '梳理星海跨境并购案、智算 A 轮融资与高新生物股权激励本周关键进展与待决事项。',
       needsMail: false,
-      enabled: false,
-      status: 'completed',
-      artifactId: 'sheet'
+      enabled: true,
+      status: 'running'
     }
   ],
 
@@ -2104,7 +2142,7 @@ const state = {
     {
       id: 'doc',
       kind: 'doc',
-      kindLabel: '批注文档 · .docx',
+      kindLabel: '文档 · .docx',
       title: '星海并购_SPA_v3_律师批注版',
       sub: '4 处核心风险批注 · 香港法与 500 万赔限修订',
       projectId: 'xinghai',
@@ -2115,7 +2153,7 @@ const state = {
     {
       id: 'sheet',
       kind: 'sheet',
-      kindLabel: '结构化表格',
+      kindLabel: '表格 · .xlsx',
       title: '尽调问题与整改清单（14 项）',
       sub: '已闭环 9 / 14 项 · 追踪税务与专利解押进度',
       projectId: 'xinghai',
@@ -2129,8 +2167,8 @@ const state = {
     },
     {
       id: 'board',
-      kind: 'board',
-      kindLabel: '进度看板',
+      kind: 'web',
+      kindLabel: '网页 · 交割看板',
       title: '星海交割先决条件看板',
       sub: '已完成 5 / 7 项 · 目标交割日 12 月 28 日',
       projectId: 'xinghai',
@@ -2145,7 +2183,7 @@ const state = {
     {
       id: 'zhisuan-ts',
       kind: 'doc',
-      kindLabel: '批注文档 · .docx',
+      kindLabel: '文档 · .docx',
       title: '智算 A 轮 Term Sheet 修订对照',
       sub: '已对齐 8% 单利回购与 45 日排他期延期条款',
       projectId: 'zhisuan',
@@ -2156,7 +2194,7 @@ const state = {
     {
       id: 'gaoxin-esop',
       kind: 'sheet',
-      kindLabel: '结构化表格',
+      kindLabel: '表格 · .xlsx',
       title: '高新生物 ESOP 期权池方案测算',
       sub: '12% 期权池 · 4 年成熟期与离职回购口径',
       projectId: 'gaoxin',
@@ -2165,6 +2203,21 @@ const state = {
       rows: [
         ['核心研发团队（18 人）', '7.5%'],
         ['管理层预留激励池', '4.5%']
+      ]
+    },
+    {
+      id: 'litigation-timeline',
+      kind: 'web',
+      kindLabel: '网页 · 案件时间轴',
+      title: '沪民初 1082 号诉讼时间轴与证据图谱',
+      sub: '3 个关键节点 · 12 份核心证据链可交互视图',
+      projectId: 'main',
+      projectName: '主工作区',
+      updated: '昨天 17:50',
+      progress: 55,
+      rows: [
+        ['12/10 09:30 庭前质证演练', '待确认'],
+        ['12/15 法院举证截止日', '倒计时 8 天']
       ]
     }
   ],
@@ -2368,7 +2421,7 @@ function renderChat() {
           <span class="text-link">查看批注</span>
         </div>
         <div class="ai-prose">
-          重点汇总两条：第 8.2 条卖方赔限写为交易总价 30%（1,500 万），高于商业意向且缺少欺诈不封顶例外；第 4.1(b) 条约定 <strong>12 月 13 日定金退还窗口</strong>，需要的话我可以顺手加进自动任务里持续盯办。
+          重点汇总两条：第 8.2 条卖方赔限写为交易总价 30%（1,500 万），高于商业意向且缺少欺诈不封顶例外；第 4.1(b) 条约定 <strong>12 月 13 日定金退还窗口</strong>，需要的话我可以顺手建一条一次性自动任务帮你跟进。
         </div>
       </div>
 
@@ -2389,14 +2442,14 @@ function renderChat() {
               <div class="ac-icon purple">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
               </div>
-              <div class="ac-title">${mail.connected ? '已连接你的业务邮箱并开启持续盯办' : '允许 Lawrence 只读访问你的业务邮箱？'}</div>
+              <div class="ac-title">${mail.connected ? '已连接你的业务邮箱并开启自动跟进' : '允许 Lawrence 只读访问你的业务邮箱？'}</div>
             </div>
             <span class="ac-status">${mail.connected ? '仅只读 · 运行中' : '仅只读'}</span>
           </div>
           <div class="summary-box">
             ${mail.connected
-              ? 'Lawrence 正在后台持续盯办高伟绅律所关于 SPA 第 8.2 条的邮件回复，收到后会自动推送提醒并结束该项盯办。随时可在设置中一键断开。'
-              : '连接你的 Exchange / Outlook 收件箱后，Lawrence 可在后台持续盯办对手律所的回复进展。首次连接默认仅只读，绝不会代发任何邮件。'}
+              ? 'Lawrence 正在后台自动跟进高伟绅律所关于 SPA 第 8.2 条的邮件回复，收到后会自动推送提醒并结束该任务。随时可在设置中一键断开。'
+              : '连接你的 Exchange / Outlook 收件箱后，Lawrence 可在后台自动跟进对手律所的回复进展。首次连接默认仅只读，绝不会代发任何邮件。'}
           </div>
           <div class="ac-actions">
             ${mail.connected
@@ -2490,21 +2543,21 @@ function renderDrawer() {
         <div class="file-icon">${docIcon}</div>
         <div class="file-info">
           <div class="file-name">星海并购_SPA_v3_律师批注版</div>
-          <div class="file-meta">协作文档 · 4 处批注 · 支持导出 Word</div>
+          <div class="file-meta">文档 · 4 处批注 · 支持导出 Word</div>
         </div>
       </div>
       <div class="file-row" onclick="openArtifactModal('sheet')">
         <div class="file-icon">${gridIcon}</div>
         <div class="file-info">
           <div class="file-name">尽调问题与整改清单（14 项）</div>
-          <div class="file-meta">结构化表格 · 已闭环 9 项</div>
+          <div class="file-meta">表格 · 已闭环 9 项</div>
         </div>
       </div>
       <div class="file-row" onclick="openArtifactModal('board')">
         <div class="file-icon">${gridIcon}</div>
         <div class="file-info">
-          <div class="file-name">交割先决条件进度看板</div>
-          <div class="file-meta">只读视图 · 已完成 5 / 7 项</div>
+          <div class="file-name">星海交割先决条件看板</div>
+          <div class="file-meta">网页 · 已完成 5 / 7 项</div>
         </div>
       </div>
       <div class="file-row" onclick="showToast('已同步至日程建议：12 月 10 日 09:30 庭前演练')">
@@ -2647,38 +2700,72 @@ function renderIdeas() {
       <div class="summary-box">${idea.desc}</div>
       <div class="ac-actions">
         <button class="pill-btn primary sm" onclick="actIdea('${idea.id}','exec')">${idea.cta}</button>
-        <button class="pill-btn secondary sm" onclick="actIdea('${idea.id}','watch')">转为持续盯办</button>
+        <button class="pill-btn secondary sm" onclick="actIdea('${idea.id}','once')">转为自动任务</button>
         <button class="pill-btn subtle sm" onclick="actIdea('${idea.id}','ignore')">忽略</button>
       </div>
     </div>
   `).join('');
 }
 
+function getAutomationEffectiveStatus(a) {
+  if (a.status === 'completed') return 'completed';
+  return a.enabled ? 'running' : 'paused';
+}
+
 function renderAutomations() {
-  ['all', 'watch', 'schedule', 'completed'].forEach(k => {
-    document.getElementById('autotab-' + k)?.classList.toggle('active', state.autoFilter === k);
+  ['once', 'recurring'].forEach(k => {
+    document.getElementById('autotab-' + k)?.classList.toggle('active', state.autoTab === k);
   });
+  const sf = document.getElementById('autoStatusFilter');
+  if (sf) sf.value = state.autoStatusFilter;
+  const ss = document.getElementById('autoSortSelect');
+  if (ss) ss.value = state.autoSort;
 
   const mailConnected = state.connectors.find(c => c.id === 'mail').connected;
-  const runningWatch = state.automations.filter(a => a.status === 'running' && a.kind === 'watch');
-  const runningSchedule = state.automations.filter(a => a.status === 'running' && a.kind === 'schedule');
-  const completed = state.automations.filter(a => a.status === 'completed');
 
-  const activeCount = state.automations.filter(a => a.status === 'running' && a.enabled).length;
-  const summaryEl = document.getElementById('autoSummaryHint');
-  if (summaryEl) summaryEl.textContent = `运行中 ${activeCount} 项 · 已完成 ${completed.length} 项`;
+  let items = state.automations.filter(a => a.kind === state.autoTab);
+  if (state.autoStatusFilter !== 'all') {
+    items = items.filter(a => getAutomationEffectiveStatus(a) === state.autoStatusFilter);
+  }
 
-  const renderCard = (a) => {
-    const waiting = a.status === 'running' && a.needsMail && !mailConnected;
-    const isCompleted = a.status === 'completed';
-    const isPaused = !isCompleted && !a.enabled;
-    const kindLabel = a.kind === 'watch' ? '持续盯办' : '定时任务';
+  const statusRank = { running: 0, paused: 1, completed: 2 };
+  items = items.slice().sort((a, b) => {
+    if (state.autoSort === 'created') return (b.createdOrder || 0) - (a.createdOrder || 0);
+    if (state.autoSort === 'status') {
+      const diff = statusRank[getAutomationEffectiveStatus(a)] - statusRank[getAutomationEffectiveStatus(b)];
+      return diff !== 0 ? diff : (b.updatedOrder || 0) - (a.updatedOrder || 0);
+    }
+    return (b.updatedOrder || 0) - (a.updatedOrder || 0);
+  });
+
+  const container = document.getElementById('automationsContent');
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-state">当前筛选条件下暂无${state.autoTab === 'once' ? '一次性任务' : '周期任务'}。</div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(a => {
+    const effStatus = getAutomationEffectiveStatus(a);
+    const waiting = effStatus === 'running' && a.needsMail && !mailConnected;
+    const isCompleted = effStatus === 'completed';
+    const isPaused = effStatus === 'paused';
+
+    let statusPill = '';
+    if (isCompleted) {
+      statusPill = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">已完成</span>`;
+    } else if (waiting) {
+      statusPill = `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">需连接邮箱</span>`;
+    } else if (isPaused) {
+      statusPill = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">已暂停</span>`;
+    } else {
+      statusPill = `<span class="rule-tag">进行中</span>`;
+    }
 
     let rightCtrl = '';
     if (isCompleted) {
       rightCtrl = `<span class="ac-status" style="color:var(--green-ink);">✓ 已自动结束</span>`;
     } else if (waiting) {
-      rightCtrl = `<span class="ac-status" style="color:var(--red-ink);">需连接邮箱</span>`;
+      rightCtrl = `<span class="ac-status" style="color:var(--red-ink);">等待授权</span>`;
     } else {
       rightCtrl = `<button class="toggle ${a.enabled ? 'on' : ''}" title="${a.enabled ? '点击暂停' : '点击启用'}" onclick="toggleAutomation('${a.id}')"></button>`;
     }
@@ -2689,66 +2776,40 @@ function renderAutomations() {
     } else if (isCompleted) {
       actions = `
         ${a.artifactId ? `<button class="pill-btn secondary sm" onclick="openArtifactModal('${a.artifactId}')">查看归档成果</button>` : ''}
-        <button class="pill-btn subtle sm" onclick="reopenAutomation('${a.id}')">重新启用盯办</button>
+        <button class="pill-btn subtle sm" onclick="reopenAutomation('${a.id}')">重新开启</button>
       `;
     } else if (a.previewBrief) {
       actions = `
         <button class="pill-btn secondary sm" onclick="openBriefModal()">查看今日简报</button>
-        <button class="pill-btn subtle sm" onclick="runAutomationNow('${a.id}')">立即生成一次</button>
+        <button class="pill-btn subtle sm" onclick="runAutomationNow('${a.id}')">立即执行一次</button>
       `;
     } else {
       actions = `
-        <button class="pill-btn secondary sm" onclick="runAutomationNow('${a.id}')">${a.kind === 'watch' ? '立即检查' : '立即运行'}</button>
+        <button class="pill-btn secondary sm" onclick="runAutomationNow('${a.id}')">立即执行</button>
         <button class="pill-btn subtle sm" onclick="followUpAutomation('${a.id}')">在对话中跟进</button>
-        ${a.kind === 'watch' ? `<button class="pill-btn subtle sm" onclick="completeAutomation('${a.id}')">标记已达成</button>` : ''}
+        ${a.kind === 'once' ? `<button class="pill-btn subtle sm" onclick="completeAutomation('${a.id}')">标记已完成</button>` : ''}
       `;
     }
 
     return `
-      <div class="soft-card" style="${isPaused ? 'opacity:0.68;' : ''}">
+      <div class="soft-card" style="${isPaused ? 'opacity:0.72;' : ''}">
         <div class="ac-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
             <div class="ac-title">${escapeHtml(a.title)}</div>
-            <span class="rule-tag">${kindLabel}</span>
+            ${statusPill}
           </div>
           ${rightCtrl}
         </div>
-        <div class="ac-meta">${escapeHtml(a.project)} · ${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}${isPaused ? ' · 已暂停' : ''}</div>
-        <div style="font-size:13px;color:var(--ink-secondary);line-height:1.58;">${waiting ? '仅只读连接你的业务邮箱后，即可按规则在后台持续盯办对方回复。' : escapeHtml(a.detail)}</div>
+        <div class="ac-meta">${escapeHtml(a.project)} · ${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
+        <div style="font-size:13px;color:var(--ink-secondary);line-height:1.58;">${waiting ? '仅只读连接你的业务邮箱后，即可在后台自动检查对方回复。' : escapeHtml(a.detail)}</div>
         <div class="ac-actions">${actions}</div>
       </div>
     `;
-  };
-
-  const renderSection = (title, hint, items) => {
-    if (!items.length) return '';
-    return `
-      <div>
-        <div class="section-caption"><span>${title}</span><span>${hint}</span></div>
-        <div class="stack">${items.map(renderCard).join('')}</div>
-      </div>
-    `;
-  };
-
-  const container = document.getElementById('automationsContent');
-  let html = '';
-  if (state.autoFilter === 'all') {
-    html =
-      renderSection('持续盯办 · 条件触发，无事零打扰', `${runningWatch.filter(x => x.enabled).length} / ${runningWatch.length} 项运行中`, runningWatch) +
-      renderSection('定时任务 · 固定周期自动执行', `${runningSchedule.filter(x => x.enabled).length} / ${runningSchedule.length} 项运行中`, runningSchedule);
-  } else if (state.autoFilter === 'watch') {
-    html = renderSection('持续盯办 · 条件触发，无事零打扰', `${runningWatch.filter(x => x.enabled).length} / ${runningWatch.length} 项运行中`, runningWatch);
-  } else if (state.autoFilter === 'schedule') {
-    html = renderSection('定时任务 · 固定周期自动执行', `${runningSchedule.filter(x => x.enabled).length} / ${runningSchedule.length} 项运行中`, runningSchedule);
-  } else {
-    html = renderSection('已完成 · 条件达成自动结束', `共 ${completed.length} 项`, completed);
-  }
-
-  container.innerHTML = html || `<div class="empty-state">当前分类下暂无自动任务。</div>`;
+  }).join('');
 }
 
 function renderArtifacts() {
-  ['all', 'doc', 'sheet', 'board'].forEach(k => {
+  ['all', 'doc', 'sheet', 'web'].forEach(k => {
     document.getElementById('atab-' + k)?.classList.toggle('active', state.artifactFilter === k);
   });
   const list = state.artifacts.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
@@ -2761,7 +2822,7 @@ function renderArtifacts() {
     let coverInner = '';
     if (a.kind === 'doc') {
       coverInner = `<div class="artifact-cover-preview">${escapeHtml(a.previewText)}</div>`;
-    } else if (a.kind === 'board') {
+    } else if (a.kind === 'web') {
       coverInner = `
         <div style="display:flex;flex-direction:column;gap:7px;">
           <div class="progress-bar" style="height:5px;"><span style="width:${a.progress || 70}%"></span></div>
@@ -2815,14 +2876,14 @@ function renderSettings() {
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">每日 08:30 晨间简报</div>
-              <div class="muse-row-sub">汇总待确认审批、持续盯办动态与精选建议（同步对应「自动任务」中的定时任务）</div>
+              <div class="muse-row-sub">汇总待确认审批、自动任务动态与精选建议（同步对应「自动任务 → 周期任务」）</div>
             </div>
             <button class="toggle ${(state.automations.find(a => a.id === 'auto-4')?.enabled) ? 'on' : ''}" onclick="toggleAutomation('auto-4');renderSettings()"></button>
           </div>
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">夜间免打扰（21:30 – 次日 08:00）</div>
-              <div class="muse-row-sub">非紧急盯办动态与主动建议静默入箱，次日晨报统一呈现</div>
+              <div class="muse-row-sub">非紧急任务动态与主动建议静默入箱，次日晨报统一呈现</div>
             </div>
             <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新免打扰时段')"></button>
           </div>
@@ -3059,7 +3120,7 @@ function switchView(view, space) {
     const hdr = {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['Ideas', '零打扰主动建议'],
-      automations: ['自动任务', '持续盯办与定时任务'],
+      automations: ['自动任务', '一次性任务与周期任务'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
@@ -3084,7 +3145,9 @@ function toggleDrawer() {
 
 function switchDrawerTab(tab) { state.drawerTab = tab; renderDrawer(); }
 function switchArtifactFilter(kind) { state.artifactFilter = kind; renderArtifacts(); }
-function switchAutoFilter(filter) { state.autoFilter = filter; renderAutomations(); }
+function switchAutoTab(tab) { state.autoTab = tab; renderAutomations(); }
+function setAutoStatusFilter(val) { state.autoStatusFilter = val; renderAutomations(); }
+function setAutoSort(val) { state.autoSort = val; renderAutomations(); }
 function switchSettingsTab(tab) { state.settingsTab = tab; renderSettings(); }
 
 function toggleRule(scope, id) {
@@ -3178,7 +3241,7 @@ function toggleMailConnector(connect) {
   c.connected = connect;
   c.perm = 'Read only';
   state.auditLogs.unshift({ time: nowHHMM(), text: connect ? '以仅只读权限连接个人业务邮箱' : '已断开个人业务邮箱连接' });
-  showToast(connect ? '已连接个人业务邮箱（仅只读），持续盯办已开启' : '已断开个人业务邮箱连接');
+  showToast(connect ? '已连接个人业务邮箱（仅只读），自动跟进已开启' : '已断开个人业务邮箱连接');
   if (state.view === 'chat') renderChat();
   if (state.view === 'automations') renderAutomations();
   if (state.view === 'settings') renderSettings();
@@ -3233,21 +3296,24 @@ function actIdea(id, mode) {
   renderIdeas();
   if (mode === 'exec') {
     showToast(`已开始处理：${idea.cta}`);
-  } else if (mode === 'watch') {
+  } else if (mode === 'once') {
+    const maxOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 10;
     state.automations.unshift({
       id: 'auto-' + Date.now(),
-      kind: 'watch',
-      title: `盯办：${idea.title}`,
+      kind: 'once',
+      title: `跟进：${idea.title}`,
       project: '星海跨境并购案',
       projectId: 'xinghai',
-      schedule: '来源变动时自动检查 · 达成后提醒并自动结束',
+      schedule: '来源变动时检查 · 达成后提醒并自动结束',
       lastRun: '刚刚创建',
+      updatedOrder: maxOrder,
+      createdOrder: maxOrder,
       detail: idea.desc,
       needsMail: false,
       enabled: true,
       status: 'running'
     });
-    showToast('已转为「自动任务 · 持续盯办」');
+    showToast('已转为「自动任务 · 一次性任务」');
   } else {
     showToast('已忽略该建议');
   }
@@ -3269,16 +3335,18 @@ function toggleAutomation(id) {
   const a = state.automations.find(x => x.id === id);
   if (!a) return;
   a.enabled = !a.enabled;
+  a.updatedOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 1;
   if (state.view === 'automations') renderAutomations();
-  showToast(`${a.enabled ? '已启用' : '已暂停'}自动任务「${a.title}」`);
+  showToast(`${a.enabled ? '已启用' : '已暂停'}「${a.title}」`);
 }
 
 function runAutomationNow(id) {
   const a = state.automations.find(x => x.id === id);
   if (!a) return;
   a.lastRun = '刚刚执行';
+  a.updatedOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 1;
   renderAutomations();
-  showToast(a.kind === 'watch' ? `已完成静默检查「${a.title}」，暂无新变化` : `已立即执行「${a.title}」`);
+  showToast(a.kind === 'once' ? `已完成检查「${a.title}」，暂无新变化` : `已立即执行「${a.title}」`);
 }
 
 function completeAutomation(id) {
@@ -3286,9 +3354,10 @@ function completeAutomation(id) {
   if (!a) return;
   a.status = 'completed';
   a.enabled = false;
-  a.lastRun = '刚刚达成并结束';
+  a.lastRun = '刚刚完成';
+  a.updatedOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 1;
   renderAutomations();
-  showToast(`已标记完成，移入「已完成」列表`);
+  showToast(`已标记「${a.title}」为已完成`);
 }
 
 function reopenAutomation(id) {
@@ -3296,10 +3365,10 @@ function reopenAutomation(id) {
   if (!a) return;
   a.status = 'running';
   a.enabled = true;
-  a.lastRun = '刚刚重新启用';
-  state.autoFilter = 'all';
+  a.lastRun = '刚刚重新开启';
+  a.updatedOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 1;
   renderAutomations();
-  showToast(`已重新启用「${a.title}」`);
+  showToast(`已重新开启「${a.title}」`);
 }
 
 function followUpAutomation(id) {
@@ -3360,9 +3429,9 @@ function handleSend() {
     a.innerHTML = `
       <div class="msg-time">${nowHHMM()}</div>
       <div class="action-card">
-        <div class="ac-head"><div class="ac-title">确认创建这条定时任务？</div><span class="ac-status">定时任务</span></div>
+        <div class="ac-head"><div class="ac-title">确认创建这条周期任务？</div><span class="ac-status">周期任务</span></div>
         <div class="summary-box">每周五 17:00 自动汇总所有在办 Project 的本周关键进展、待决风险与最新交付物，并存入成果库。</div>
-        <div class="ac-actions"><button class="pill-btn primary sm" onclick="openNewAutomationModal('schedule','每周五在办项目进展汇总','每周五 17:00 执行 · 汇总后存入成果库')">确认创建</button></div>
+        <div class="ac-actions"><button class="pill-btn primary sm" onclick="openNewAutomationModal('recurring','每周五在办项目进展汇总','每周五 17:00 · 生成汇总表存入成果库')">确认创建</button></div>
       </div>
     `;
   } else if (text.includes('李明')) {
@@ -3389,7 +3458,7 @@ function handleSend() {
   } else if (text.includes('追踪') || text.includes('邮件')) {
     const mail = state.connectors.find(c => c.id === 'mail');
     a.innerHTML = mail.connected
-      ? `<div class="msg-time">${nowHHMM()}</div><div class="ai-prose">你的业务邮箱已在持续盯办中。5 分钟前检测到高伟绅律所有新回复动态，我已经把起草补充条款的建议放进了 Ideas。</div>`
+      ? `<div class="msg-time">${nowHHMM()}</div><div class="ai-prose">你的业务邮箱已在自动跟进中。5 分钟前检测到高伟绅律所有新回复动态，我已经把起草补充条款的建议放进了 Ideas。</div>`
       : `<div class="msg-time">${nowHHMM()}</div>
          <div class="action-card">
            <div class="ac-head"><div class="ac-title">允许 Lawrence 只读访问你的业务邮箱？</div><span class="ac-status">仅只读</span></div>
@@ -3424,8 +3493,8 @@ function openBriefModal() {
     `
       <div class="summary-box serif">“早安，张律师。今天有 ${pending} 项待你确认的事项；自动任务昨晚静默巡检 14 次，命中 2 条实质更新，无冗余打扰。”</div>
       <div class="muse-group">
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">智算 A 轮融资 · 排他期将于 2 天后（12/08）届满</div><div class="muse-row-sub">持续盯办提醒 · 已草拟延期确认函建议</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
-        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">星海卖方财务已补交 2 / 3 份盖章件</div><div class="muse-row-sub">VDR 资料室盯办更新</div></div><span class="ac-status">进展</span></div>
+        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">智算 A 轮融资 · 排他期将于 2 天后（12/08）届满</div><div class="muse-row-sub">自动任务提醒 · 已草拟延期确认函建议</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
+        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">星海卖方财务已补交 2 / 3 份盖章件</div><div class="muse-row-sub">VDR 资料室任务更新</div></div><span class="ac-status">进展</span></div>
         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">精选建议：起草星海 SPA 第 8.2 条补充条款</div><div class="muse-row-sub">对方邮件已原则接受 500 万赔限</div></div><button class="text-link" onclick="closeModal();switchView('ideas')">查看</button></div>
       </div>
     `,
@@ -3454,7 +3523,7 @@ function openArtifactModal(kind) {
       `<div class="muse-group">
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#01 境外 SPV 预提所得税口径</div><div class="muse-row-sub">李明律师跟进中</div></div><span class="ac-status">进行中</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#02 卖方核心专利质押解押证明</div><div class="muse-row-sub">VDR 已收扫描件</div></div><span class="ac-status">已闭环</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#03 境外主体完税证明盖章件</div><div class="muse-row-sub">持续盯办补件中</div></div><span class="ac-status" style="color:var(--red-ink);">待补件</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#03 境外主体完税证明盖章件</div><div class="muse-row-sub">自动任务跟踪补件中</div></div><span class="ac-status" style="color:var(--red-ink);">待补件</span></div>
        </div>`
     );
   } else if (kind === 'zhisuan-ts') {
@@ -3477,6 +3546,16 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">管理层与后续引入预留池</div><div class="muse-row-sub">由董事会薪酬委员会审批授予</div></div><span class="ac-status">4.5%</span></div>
        </div>`
     );
+  } else if (kind === 'litigation-timeline') {
+    openModal(
+      '沪民初 1082 号诉讼时间轴与证据图谱',
+      `<div class="progress-bar" style="height:6px;"><span style="width:55%"></span></div>
+       <div class="muse-group">
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">11 月 20 日 · 法院正式立案受理</div><div class="muse-row-sub">已归档起诉状、授权委托书及管辖材料</div></div><span class="ac-status">已完成</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 10 日 09:30 · 庭前质证演练</div><div class="muse-row-sub">12 份核心证据链已关联对应争议焦点</div></div><span class="ac-status">待确认</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 15 日 · 举证期限届满</div><div class="muse-row-sub">倒计时 8 天 · 需提交三栏质证意见终稿</div></div><span class="ac-status" style="color:var(--red-ink);">关键节点</span></div>
+       </div>`
+    );
   } else {
     openModal(
       '星海交割先决条件看板（5 / 7）',
@@ -3484,7 +3563,7 @@ function openArtifactModal(kind) {
        <div class="muse-group">
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-1 ~ CP-5 · 董事会决议、核心团队竞业与 IP 核验</div></div><span class="ac-status">已完成</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-6 · SPA 第 8.2 条修订定稿</div></div><span class="ac-status">待确认发出</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-7 · 境外主体完税证明盖章件</div></div><span class="ac-status">盯办中</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-7 · 境外主体完税证明盖章件</div></div><span class="ac-status">跟进中</span></div>
        </div>`
     );
   }
@@ -3567,17 +3646,17 @@ function promoteEventToProject(name) {
 }
 
 function openNewAutomationModal(defaultKind, defaultTitle, defaultSchedule) {
-  const kind = defaultKind === 'schedule' ? 'schedule' : 'watch';
-  const titleVal = defaultTitle || (kind === 'watch' ? '盯卖方补充披露函签字扫描件' : '每周一早上汇总本周庭审与交割排期');
-  const schedVal = defaultSchedule || (kind === 'watch' ? '每 30 分钟检查资料室与邮箱 · 收到后提醒并自动结束' : '每周一 09:00 执行 · 推送至桌面与飞书');
+  const kind = defaultKind === 'recurring' ? 'recurring' : (defaultKind === 'once' ? 'once' : state.autoTab);
+  const titleVal = defaultTitle || (kind === 'once' ? '跟进卖方补充披露函签字扫描件' : '每周一早上汇总本周庭审与交割排期');
+  const schedVal = defaultSchedule || (kind === 'once' ? '检查资料室与邮箱 · 收到后提醒并自动结束' : '每周一 09:00 · 推送至桌面与飞书');
   openModal(
     '新建自动任务',
     `<div style="display:flex;flex-direction:column;gap:14px;">
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">任务类型</label>
          <select id="newAutoKind" onchange="syncAutoModalHint()" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="watch" ${kind === 'watch' ? 'selected' : ''}>持续盯办（条件触发 · 无事零打扰，达成后可自动结束）</option>
-           <option value="schedule" ${kind === 'schedule' ? 'selected' : ''}>定时任务（固定周期执行 · 到点交付结果）</option>
+           <option value="once" ${kind === 'once' ? 'selected' : ''}>一次性任务（达成条件或执行一次后自动结束）</option>
+           <option value="recurring" ${kind === 'recurring' ? 'selected' : ''}>周期任务（按固定时间周期重复执行）</option>
          </select>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
@@ -3585,7 +3664,7 @@ function openNewAutomationModal(defaultKind, defaultTitle, defaultSchedule) {
          <input id="newAutoTitle" type="text" value="${escapeHtml(titleVal)}" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta" id="newAutoSchedLabel">${kind === 'watch' ? '盯办来源与触发条件' : '执行周期与交付方式'}</label>
+         <label class="ac-meta" id="newAutoSchedLabel">${kind === 'once' ? '触发条件与结束方式' : '执行周期与交付方式'}</label>
          <input id="newAutoSchedule" type="text" value="${escapeHtml(schedVal)}" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
        </div>
      </div>`,
@@ -3600,14 +3679,14 @@ function syncAutoModalHint() {
   const titleEl = document.getElementById('newAutoTitle');
   const schedEl = document.getElementById('newAutoSchedule');
   if (!lbl || !titleEl || !schedEl) return;
-  if (kind === 'schedule') {
+  if (kind === 'recurring') {
     lbl.textContent = '执行周期与交付方式';
-    if (titleEl.value === '盯卖方补充披露函签字扫描件') titleEl.value = '每周一早上汇总本周庭审与交割排期';
-    if (schedEl.value.includes('检查资料室')) schedEl.value = '每周一 09:00 执行 · 推送至桌面与飞书';
+    if (titleEl.value === '跟进卖方补充披露函签字扫描件') titleEl.value = '每周一早上汇总本周庭审与交割排期';
+    if (schedEl.value.includes('检查资料室')) schedEl.value = '每周一 09:00 · 推送至桌面与飞书';
   } else {
-    lbl.textContent = '盯办来源与触发条件';
-    if (titleEl.value === '每周一早上汇总本周庭审与交割排期') titleEl.value = '盯卖方补充披露函签字扫描件';
-    if (schedEl.value.includes('每周一')) schedEl.value = '每 30 分钟检查资料室与邮箱 · 收到后提醒并自动结束';
+    lbl.textContent = '触发条件与结束方式';
+    if (titleEl.value === '每周一早上汇总本周庭审与交割排期') titleEl.value = '跟进卖方补充披露函签字扫描件';
+    if (schedEl.value.includes('每周一')) schedEl.value = '检查资料室与邮箱 · 收到后提醒并自动结束';
   }
 }
 
@@ -3616,23 +3695,27 @@ function confirmNewAutomation() {
   const title = (document.getElementById('newAutoTitle').value || '').trim();
   const schedule = (document.getElementById('newAutoSchedule').value || '').trim();
   if (!title) { showToast('请填写任务内容'); return; }
+  const maxOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 10;
   state.automations.unshift({
     id: 'auto-' + Date.now(),
     kind,
     title,
     project: '全部工作区',
     projectId: 'main',
-    schedule: schedule || (kind === 'watch' ? '每 30 分钟检查 · 达成后自动结束' : '每周一 09:00 执行'),
+    schedule: schedule || (kind === 'once' ? '检查资料室与邮箱 · 达成后自动结束' : '每周一 09:00 执行'),
     lastRun: '刚刚启用',
-    detail: kind === 'watch' ? '已开始后台静默盯办，命中条件后会第一时间推送给你。' : '已加入周期调度，到点自动执行并交付结果。',
+    updatedOrder: maxOrder,
+    createdOrder: maxOrder,
+    detail: kind === 'once' ? '已启动一次性自动任务，达成条件后会自动提醒并结束。' : '已加入周期调度，将按设定频率自动执行并交付。',
     needsMail: false,
     enabled: true,
     status: 'running'
   });
   closeModal();
-  state.autoFilter = 'all';
+  state.autoTab = kind;
+  state.autoStatusFilter = 'all';
   switchView('automations');
-  showToast(`已启用${kind === 'watch' ? '持续盯办' : '定时任务'}「${title}」`);
+  showToast(`已启用${kind === 'once' ? '一次性任务' : '周期任务'}「${title}」`);
 }
 
 function openForgetModal() {
