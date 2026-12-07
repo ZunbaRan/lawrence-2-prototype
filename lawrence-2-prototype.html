@@ -1934,7 +1934,45 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
   }
+  .cal-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cal-select {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .cal-select:hover { background: var(--surface-hover); border-color: #CBD5E1; }
+  .cal-select:focus { border-color: var(--tech-blue); }
+  .cal-nav-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--ink-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .cal-nav-btn:hover { background: var(--surface-hover); color: var(--ink); }
   .cal-month-title {
     font-size: 15px;
     font-weight: 700;
@@ -2517,12 +2555,36 @@
             <div class="calendar-layout">
               <div class="calendar-card">
                 <div class="cal-head">
-                  <div>
-                    <div class="cal-month-title">2026 年 12 月</div>
-                    <div class="ac-meta" style="margin-top:2px;">点击日期筛选 · 蓝点待办 · 绿点已完成</div>
+                  <div class="cal-nav-row">
+                    <select id="calYearSelect" class="cal-select" onchange="setCalendarYearMonth()" title="选择年份">
+                      <option value="2024">2024 年</option>
+                      <option value="2025">2025 年</option>
+                      <option value="2026" selected>2026 年</option>
+                      <option value="2027">2027 年</option>
+                      <option value="2028">2028 年</option>
+                    </select>
+                    <select id="calMonthSelect" class="cal-select" onchange="setCalendarYearMonth()" title="选择月份">
+                      <option value="1">1 月</option>
+                      <option value="2">2 月</option>
+                      <option value="3">3 月</option>
+                      <option value="4">4 月</option>
+                      <option value="5">5 月</option>
+                      <option value="6">6 月</option>
+                      <option value="7">7 月</option>
+                      <option value="8">8 月</option>
+                      <option value="9">9 月</option>
+                      <option value="10">10 月</option>
+                      <option value="11">11 月</option>
+                      <option value="12" selected>12 月</option>
+                    </select>
                   </div>
-                  <button type="button" class="pill-btn secondary sm" onclick="state.calendarSelectedDate='2026-12-07';renderCalendar()">今天</button>
+                  <div class="cal-nav-row">
+                    <button type="button" class="cal-nav-btn" onclick="shiftCalendarMonth(-1)" title="上个月">‹</button>
+                    <button type="button" class="pill-btn secondary sm" onclick="goToCalendarToday()">今天</button>
+                    <button type="button" class="cal-nav-btn" onclick="shiftCalendarMonth(1)" title="下个月">›</button>
+                  </div>
                 </div>
+                <div class="ac-meta" style="margin-top:-4px;">点击日期筛选 · 蓝点待办 · 绿点已完成</div>
                 <div class="cal-weekdays">
                   <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
                 </div>
@@ -2738,6 +2800,8 @@ const state = {
   autoTab: 'once',
   autoStatusFilter: 'all',
   autoSort: 'recent',
+  calendarViewYear: 2026,
+  calendarViewMonth: 12,
   calendarSelectedDate: null,
   calendarStatusFilter: 'all',
   calendarSchedules: [
@@ -4645,17 +4709,82 @@ function toggleScheduleDone(id) {
   showToast(item.status === 'done' ? `已完成：${item.title}` : `已恢复为待办：${item.title}`);
 }
 
+function shiftCalendarMonth(delta) {
+  let y = state.calendarViewYear;
+  let m = state.calendarViewMonth + delta;
+  while (m < 1) { m += 12; y -= 1; }
+  while (m > 12) { m -= 12; y += 1; }
+  state.calendarViewYear = y;
+  state.calendarViewMonth = m;
+  state.calendarSelectedDate = null;
+  renderCalendar();
+}
+
+function setCalendarYearMonth() {
+  const yEl = document.getElementById('calYearSelect');
+  const mEl = document.getElementById('calMonthSelect');
+  if (yEl) state.calendarViewYear = Number(yEl.value) || 2026;
+  if (mEl) state.calendarViewMonth = Number(mEl.value) || 12;
+  state.calendarSelectedDate = null;
+  renderCalendar();
+}
+
+function goToCalendarToday() {
+  state.calendarViewYear = 2026;
+  state.calendarViewMonth = 12;
+  state.calendarSelectedDate = '2026-12-07';
+  renderCalendar();
+}
+
+function jumpToCalendarDate(dateStr) {
+  if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [y, m] = dateStr.split('-').map(Number);
+    state.calendarViewYear = y;
+    state.calendarViewMonth = m;
+    state.calendarSelectedDate = dateStr;
+  }
+  switchView('calendar');
+}
+
+function pushMainChatNotification(item) {
+  const statusTxt = item.status === 'done' ? '已完成' : '待完成';
+  const aiBody = `
+    <div class="ai-prose">
+      <strong>主动通知 · 日程提醒</strong><br/>
+      已通过 <strong>${escapeHtml(item.channel)}</strong> 主动通知 <strong>${escapeHtml(item.person)}</strong>：<br/>
+      • 事项：${escapeHtml(item.title)}<br/>
+      • 时间：${escapeHtml(item.date)} ${escapeHtml(item.time)}<br/>
+      • 当前状态：<strong>${statusTxt}</strong>
+    </div>
+  `;
+  const quickRow = `
+    <div class="quick-reply-row">
+      <button class="quick-reply-pill" onclick="jumpToCalendarDate('${item.date}')">查看日程与状态</button>
+      ${item.status !== 'done' ? `<button class="quick-reply-pill" onclick="toggleScheduleDone('${item.id}')">标记已完成</button>` : ''}
+    </div>
+  `;
+  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 主动通知 · ${escapeHtml(item.channel)}</div>` + wrapAiRow(aiBody, quickRow);
+  state.mainExtraMessages.push(chunk);
+  if (state.view === 'chat' && state.space === 'main') {
+    const inner = document.getElementById('chatInner');
+    const sc = document.getElementById('chatScroll');
+    if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+    if (sc) sc.scrollTop = sc.scrollHeight;
+  }
+}
+
 function sendFeishuNotify(id) {
   const item = state.calendarSchedules.find(x => x.id === id);
   if (!item) return;
   item.notified = true;
-  item.notifyDetail = `已于 ${nowHHMM()} 通过飞书主动通知${item.person}`;
+  item.notifyDetail = `已于 ${nowHHMM()} 通过飞书主动通知${item.person}（已同步在主聊天提醒）`;
   state.auditLogs.unshift({
     time: nowHHMM(),
-    text: `已通过飞书主动通知「${item.person}」：${item.title}（${item.date} ${item.time}）`
+    text: `已通过飞书主动通知「${item.person}」并在主会话推送提醒：${item.title}（${item.date} ${item.time}）`
   });
+  pushMainChatNotification(item);
   renderCalendar();
-  showToast(`已通过飞书主动通知 ${item.person}：${item.title}`);
+  showToast(`已通过飞书主动通知 ${item.person}，并在「主聊天」中主动通知你`);
 }
 
 function renderCalendar() {
@@ -4665,9 +4794,24 @@ function renderCalendar() {
   const dateChipEl = document.getElementById('calSelectedChip');
   if (!gridEl || !listEl) return;
 
-  // December 2026: Dec 1 is Tuesday (offset 1 from Monday), 31 days
-  const year = 2026, month = 12, daysInMonth = 31, startOffset = 1;
+  const year = state.calendarViewYear;
+  const month = state.calendarViewMonth;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
   const todayStr = '2026-12-07';
+
+  const yEl = document.getElementById('calYearSelect');
+  const mEl = document.getElementById('calMonthSelect');
+  if (yEl) {
+    if (![...yEl.options].some(o => Number(o.value) === year)) {
+      const opt = document.createElement('option');
+      opt.value = String(year);
+      opt.textContent = `${year} 年`;
+      yEl.appendChild(opt);
+    }
+    yEl.value = String(year);
+  }
+  if (mEl) mEl.value = String(month);
 
   let cellsHtml = '';
   for (let i = 0; i < startOffset; i++) {
@@ -4722,7 +4866,7 @@ function renderCalendar() {
       <div class="empty-state">
         ${state.calendarSelectedDate ? `${state.calendarSelectedDate} 暂无匹配的待办日程。` : '当前筛选条件下暂无日程。'}
         <div style="margin-top:10px;">
-          <button class="pill-btn secondary sm" onclick="openNewScheduleModal('${state.calendarSelectedDate || '2026-12-25'}')">+ 在此日期新建日程</button>
+          <button class="pill-btn secondary sm" onclick="openNewScheduleModal('${state.calendarSelectedDate || `${year}-${String(month).padStart(2, '0')}-01`}')">+ 在此日期新建日程</button>
         </div>
       </div>
     `;
@@ -4825,9 +4969,8 @@ function confirmNewSchedule() {
     status: 'pending',
     note: `已开启${channel}主动提醒，届时将自动通知 ${person} 并同步回传状态。`
   });
-  state.calendarSelectedDate = date;
   closeModal();
-  switchView('calendar');
+  jumpToCalendarDate(date);
   showToast(`已新建日程：${date} 与 ${person}${title}`);
 }
 
@@ -5264,7 +5407,7 @@ function handleSend() {
       <div class="saved-pill">
         <span class="saved-check">✓</span>
         <span>已保存日程：</span>
-        <button class="chat-inline-link" onclick="state.calendarSelectedDate='2026-12-25';switchView('calendar')">2026-12-25 与黄律师确认脱敏信息</button>
+        <button class="chat-inline-link" onclick="jumpToCalendarDate('2026-12-25')">2026-12-25 与黄律师确认脱敏信息</button>
       </div>
     `;
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">立即飞书通知黄律师</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日历与待办查看</button></div>`;
