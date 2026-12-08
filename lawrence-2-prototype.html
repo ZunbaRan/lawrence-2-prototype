@@ -6100,9 +6100,8 @@ function renderProjectDetail() {
           <button class="proj-side-link" onclick="switchView('artifacts')">文件和资源 ›</button>
         </div>
         <div class="proj-res-list">${resHtml}</div>
-        <div class="proj-side-btn-row">
+        <div class="proj-side-btn-row" style="grid-template-columns:1fr;">
           <button class="proj-side-btn" onclick="showToast('已打开文件上传选择器（仅上传至当前项目）')">↑ 上传 ⌄</button>
-          <button class="proj-side-btn" onclick="showToast('已开启项目知识库与法规检索')">🔍 搜索网络</button>
         </div>
       </div>
 
