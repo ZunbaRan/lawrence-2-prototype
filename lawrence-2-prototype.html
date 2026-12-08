@@ -5531,9 +5531,7 @@ function openShareFileModal(artifactId) {
     `<div style="display:flex;flex-direction:column;gap:14px;">
        <div class="ac-meta">单文件隔离分享：仅向接收方发送这一个文件，不暴露任何会话或项目信息。</div>
        <div class="share-scope-box">
-         <div class="share-scope-item"><span>📄 ${escapeHtml(a.title)}（${escapeHtml(a.kindLabel)}）</span><span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">仅分享此文件</span></div>
-         <div class="share-scope-item" style="color:var(--ink-muted);"><span>💬 所在${a.sourceType === 'session' ? escapeHtml(a.sessionName) : '旁聊 / 主会话'}记录</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
-         <div class="share-scope-item" style="color:var(--ink-muted);"><span>📁 关联项目（${a.projectName ? escapeHtml(a.projectName) : '无，仅独立会话产物'}）及其他文件</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
+         <div class="share-scope-item"><span>📄 ${escapeHtml(a.title)}（${escapeHtml(a.kindLabel)}）</span></div>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">分享给</label>
