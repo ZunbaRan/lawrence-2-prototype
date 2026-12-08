@@ -5710,20 +5710,21 @@ function openShareTopicModal(topicId) {
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">分享给</label>
          <select id="shareTopicTarget" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="王静合伙人（飞书）">王静合伙人（飞书直发）</option>
-           <option value="李明律师（飞书）">李明律师（飞书直发）</option>
-           <option value="赵合律师（飞书）">赵合律师（飞书直发）</option>
-           <option value="生成内部只读链接">生成内部只读分享链接</option>
+           <option value="王静合伙人">王静合伙人</option>
+           <option value="李明律师">李明律师</option>
+           <option value="赵合律师">赵合律师</option>
+           <option value="黄律师">黄律师</option>
+           <option value="陈宇律师">陈宇律师</option>
          </select>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">访问权限</label>
          <select id="shareTopicPerm" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="只读查看">只读查看</option>
-           <option value="可基于此旁聊继续协作">可基于此旁聊继续协作</option>
+           <option value="可读">可读</option>
+           <option value="可编辑">可编辑</option>
          </select>
        </div>
-       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.scope || '已选内容')} · ${escapeHtml(shareRec.time)}）</div>` : ''}
+       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.perm || '可读')} · ${escapeHtml(shareRec.scope || '已选内容')} · ${escapeHtml(shareRec.time)}）</div>` : ''}
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
      <button class="pill-btn primary sm" onclick="confirmShareTopic('${t.id}')">确认分享</button>`
@@ -5750,15 +5751,15 @@ function confirmShareTopic(topicId) {
   }
 
   const scope = parts.join('、');
-  const target = document.getElementById('shareTopicTarget')?.value || '王静合伙人（飞书）';
-  const perm = document.getElementById('shareTopicPerm')?.value || '只读查看';
+  const target = document.getElementById('shareTopicTarget')?.value || '王静合伙人';
+  const perm = document.getElementById('shareTopicPerm')?.value || '可读';
   state.sharedTopics[topicId] = { target, perm, scope, time: nowHHMM() };
   state.auditLogs.unshift({
     time: nowHHMM(),
-    text: `已分享旁聊「${t.title}」（包含：${scope}）给 ${target}`
+    text: `已分享旁聊「${t.title}」（${perm} · 包含：${scope}）给 ${target}`
   });
   closeModal();
-  showToast(`已分享旁聊「${t.title}」（包含：${scope}）给 ${target}`);
+  showToast(`已分享旁聊「${t.title}」（${perm} · 包含：${scope}）给 ${target}`);
 }
 
 function openShareFileModal(artifactId) {
@@ -5775,20 +5776,21 @@ function openShareFileModal(artifactId) {
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">分享给</label>
          <select id="shareFileTarget" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="黄律师（飞书）">黄律师（飞书直发）</option>
-           <option value="王静合伙人（飞书）">王静合伙人（飞书直发）</option>
-           <option value="高伟绅并购组（加密链接）">外部协作者 · 加密单文件链接</option>
+           <option value="黄律师">黄律师</option>
+           <option value="王静合伙人">王静合伙人</option>
+           <option value="李明律师">李明律师</option>
+           <option value="赵合律师">赵合律师</option>
+           <option value="陈宇律师">陈宇律师</option>
          </select>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">访问权限</label>
          <select id="shareFilePerm" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="仅在线只读预览">仅在线只读预览（禁止下载）</option>
-           <option value="允许下载副本">允许查看并下载副本</option>
-           <option value="允许协同批注与编辑">允许协同批注与编辑</option>
+           <option value="可读">可读</option>
+           <option value="可编辑">可编辑</option>
          </select>
        </div>
-       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已单独分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.perm || '只读预览')} · ${escapeHtml(shareRec.time)}）</div>` : ''}
+       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已单独分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.perm || '可读')} · ${escapeHtml(shareRec.time)}）</div>` : ''}
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
      <button class="pill-btn primary sm" onclick="confirmShareFile('${a.id}')">仅分享此文件</button>`
@@ -5798,8 +5800,8 @@ function openShareFileModal(artifactId) {
 function confirmShareFile(artifactId) {
   const a = state.artifacts.find(x => x.id === artifactId);
   if (!a) return;
-  const target = document.getElementById('shareFileTarget')?.value || '黄律师（飞书）';
-  const perm = document.getElementById('shareFilePerm')?.value || '仅在线只读预览';
+  const target = document.getElementById('shareFileTarget')?.value || '黄律师';
+  const perm = document.getElementById('shareFilePerm')?.value || '可读';
   state.sharedFiles[artifactId] = { target, perm, time: nowHHMM() };
   state.auditLogs.unshift({
     time: nowHHMM(),
