@@ -2030,6 +2030,121 @@
     justify-content: center;
     flex-shrink: 0;
   }
+
+  /* ==================== SKILLS VIEW (Reference Legal Skills Hub) ==================== */
+  .skills-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .skill-search-pill {
+    height: 32px;
+    width: 210px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .skill-search-pill input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+  .skill-search-pill input::placeholder { color: var(--ink-faint); }
+  .skills-sec-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+  }
+  @media (max-width: 820px) { .skills-grid { grid-template-columns: 1fr; } }
+  .skill-item-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px;
+    border-radius: 12px;
+    transition: background 0.13s;
+  }
+  .skill-item-row:hover { background: var(--surface-soft); }
+  .skill-item-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .skill-cube-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .skill-item-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .skill-item-desc {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    margin-top: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .skill-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .skill-check-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .skill-check-btn:hover { background: var(--surface-hover); color: var(--ink); }
+  .skill-check-btn.on { color: var(--tech-blue); font-weight: 700; }
   .rule-tag {
     font-size: 11px;
     font-weight: 600;
@@ -2866,6 +2981,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
           <span class="rail-label">成果库</span>
         </button>
+
+        <button class="rail-btn" id="nav-skills" data-tip="技能 Skills" onclick="switchView('skills')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+          <span class="rail-label">技能 Skills</span>
+        </button>
       </div>
     </div>
 
@@ -3182,6 +3302,29 @@
         <div class="project-detail-layout" id="projectDetailContent"></div>
       </section>
 
+      <!-- ==================== VIEW 5.8: 技能 Skills (法律技能库) ==================== -->
+      <section class="view-panel" id="view-skills">
+        <div class="page-scroll">
+          <div class="page-inner wide">
+            <div class="page-head">
+              <div>
+                <h1 class="page-h1">技能</h1>
+                <p class="page-desc">通过法律专业技能扩展 Lawrence 办案能力，支持平台技能、组织共享与个人私有技能。</p>
+              </div>
+              <div class="skills-toolbar">
+                <div class="skill-search-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="skillsSearchInput" type="text" placeholder="搜索技能" oninput="state.skillsSearchQuery=this.value;renderSkills()" />
+                </div>
+                <button class="pill-btn secondary sm" onclick="renderSkills();showToast('已刷新技能列表')" title="刷新技能">↻</button>
+                <button class="pill-btn primary sm" onclick="openNewSkillModal()" style="background:var(--ink);">+ 添加</button>
+              </div>
+            </div>
+            <div id="skillsContent" style="display:flex;flex-direction:column;gap:22px;"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== VIEW 6: 设置 (Exact Muse Settings Layout + Cursor-style Rules) ==================== -->
       <section class="view-panel" id="view-settings">
         <div class="settings-layout">
@@ -3360,6 +3503,21 @@ const state = {
   autoSort: 'recent',
   activeProjectId: 'xinghai',
   projectDetailTab: 'all',
+  skillsTab: 'personal',
+  skillsSearchQuery: '',
+  skillsCatalog: [
+    { id: 'sk-1', name: '大湾区数据合规顾问', desc: '判断大湾区数据跨境路径并生成标准合同草稿', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#F59E0B' },
+    { id: 'sk-2', name: '对外投资监管与全球治理问答', desc: '回答 ODI 新规、中国侧监管与涉外合规治理问题', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#3B82F6' },
+    { id: 'sk-3', name: '跨境并购 SPA 审查红线 · 3.2', desc: '自动核查赔偿上限底线、欺诈例外与香港法仲裁口径', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#6366F1' },
+    { id: 'sk-4', name: '法律写作任务整理 · 2.0.0', desc: '整理法律写作需求、事实缺口与交付要求，直接衔接文书起草', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#EC4899' },
+    { id: 'sk-5', name: '境外投资目的地与国别运营问答', desc: '回答泰国、越南、东盟、香港与西班牙投资运营法律问题', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#10B981' },
+    { id: 'sk-6', name: '投融资 Term Sheet 与回购核验', desc: '审查单利/复利回购口径、反稀释保护与创始人连带责任', category: 'system', visibility: 'org', author: 'WiseLaw 平台', enabled: true, color: '#8B5CF6' },
+    { id: 'sk-p1', name: '星海跨境并购条款红绿对照', desc: '按香港法口径自动生成 SPA 修订前后对照与风险批注', category: 'personal', visibility: 'shared', author: '张明轩（我）', enabled: true, color: '#4338CA' },
+    { id: 'sk-p2', name: '高新生物 ESOP 成熟期与回购核查', desc: '个人私有模板：4 年成熟期、离职回购价与 IP 归属校验', category: 'personal', visibility: 'private', author: '张明轩（我）', enabled: true, color: '#0EA5E9' },
+    { id: 'sk-p3', name: '商事诉讼三栏质证意见生成', desc: '按「证据名称 / 证明目的 / 三性质证」自动输出庭前质证提纲', category: 'personal', visibility: 'shared', author: '张明轩（我）', enabled: true, color: '#14B8A6' },
+    { id: 'sk-o1', name: '专利侵权现有技术抗辩比对', desc: '提取权利要求特征并与现有技术文献逐项比对生成抗辩要点', category: 'org', visibility: 'shared', author: '王静合伙人', enabled: true, color: '#2563EB' },
+    { id: 'sk-o2', name: '境外 SPV 预提所得税口径核查', desc: '结合 7 号公告与双边税收协定核验跨境交易预提税适用口径', category: 'org', visibility: 'shared', author: '李明律师', enabled: false, color: '#D97706' }
+  ],
   sharedTopics: {},
   sharedFiles: {},
   grantedAuthResources: {},
@@ -5938,7 +6096,8 @@ function switchView(view, space) {
       automations: ['自动任务', '一次性任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
-      project: ['项目工作区', '指令、文件资源、技能与触发任务'],
+      project: ['项目工作区', '按项目维度归档的电子卷宗'],
+      skills: ['技能 Skills', '平台法律技能、组织共享与个人私有技能'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
     document.getElementById('headerTitle').textContent = hdr[0];
@@ -5950,8 +6109,194 @@ function switchView(view, space) {
     if (view === 'calendar') renderCalendar();
     if (view === 'artifacts') renderArtifacts();
     if (view === 'project') renderProjectDetail();
+    if (view === 'skills') renderSkills();
     if (view === 'settings') renderSettings();
   }
+}
+
+function getSkillCubeSvg(color) {
+  const c = color || '#4338CA';
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 4 7v10l8 4.5 8-4.5V7l-8-4.5Z" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 22V12m0 0 8-4.5M12 12 4 7.5" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+function renderSkillItemRow(sk, showVisCtrl) {
+  const isMine = sk.category === 'personal';
+  const isShared = sk.visibility === 'shared';
+  const visBadge = isMine || sk.category === 'org'
+    ? (isShared
+        ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🌐 组织共享</span>`
+        : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">🔒 私有</span>`)
+    : `<span class="rule-tag">平台</span>`;
+  const shareToggleBtn = showVisCtrl && isMine
+    ? `<button class="pill-btn secondary sm" style="height:26px;padding:0 10px;font-size:11.5px;" onclick="toggleSkillShare('${sk.id}')">${isShared ? '设为私有' : '开启共享'}</button>`
+    : '';
+  const delBtn = showVisCtrl && isMine
+    ? `<button class="pill-btn subtle sm" style="height:26px;padding:0 8px;font-size:11.5px;color:var(--red-ink);" onclick="deleteSkillItem('${sk.id}')">删除</button>`
+    : '';
+  const authorTxt = sk.category === 'org' ? ` · 由 ${escapeHtml(sk.author)} 共享` : '';
+  return `
+    <div class="skill-item-row">
+      <div class="skill-item-left">
+        <div class="skill-cube-icon">${getSkillCubeSvg(sk.color)}</div>
+        <div style="min-width:0;">
+          <div class="skill-item-title">
+            <span>${escapeHtml(sk.name)}</span>
+            ${visBadge}
+          </div>
+          <div class="skill-item-desc">${escapeHtml(sk.desc)}${authorTxt}</div>
+        </div>
+      </div>
+      <div class="skill-item-actions">
+        ${shareToggleBtn}
+        ${delBtn}
+        <button class="skill-check-btn ${sk.enabled ? 'on' : ''}" title="${sk.enabled ? '已启用（点击停用）' : '未启用（点击启用）'}" onclick="toggleSkillEnabled('${sk.id}')">
+          ${sk.enabled ? '✓' : '＋'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function switchSkillsTab(tab) {
+  state.skillsTab = tab || 'personal';
+  renderSkills();
+}
+
+function toggleSkillEnabled(id) {
+  const sk = state.skillsCatalog.find(x => x.id === id);
+  if (!sk) return;
+  sk.enabled = !sk.enabled;
+  renderSkills();
+  showToast(`${sk.enabled ? '已启用' : '已停用'}技能「${sk.name}」`);
+}
+
+function toggleSkillShare(id) {
+  const sk = state.skillsCatalog.find(x => x.id === id);
+  if (!sk || sk.category !== 'personal') return;
+  sk.visibility = sk.visibility === 'shared' ? 'private' : 'shared';
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: sk.visibility === 'shared'
+      ? `已将个人技能「${sk.name}」设为组织共享（全组织成员可见并使用）`
+      : `已将个人技能「${sk.name}」设为个人私有（仅自己可用）`
+  });
+  renderSkills();
+  showToast(sk.visibility === 'shared' ? `「${sk.name}」已开启组织共享，全组织成员均可使用` : `「${sk.name}」已设为私有，仅自己可用`);
+}
+
+function deleteSkillItem(id) {
+  const sk = state.skillsCatalog.find(x => x.id === id);
+  if (!sk || sk.category !== 'personal') return;
+  state.skillsCatalog = state.skillsCatalog.filter(x => x.id !== id);
+  renderSkills();
+  showToast(`已删除个人技能「${sk.name}」`);
+}
+
+function openNewSkillModal() {
+  openModal(
+    '新建法律技能 Skill',
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">技能名称</label>
+         <input id="newSkillName" type="text" placeholder="例如：跨境医疗数据出境合规核查" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">技能说明与法律审查要点</label>
+         <textarea id="newSkillDesc" rows="3" placeholder="描述该技能适用的法律场景、审查依据与输出格式…" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;line-height:1.6;"></textarea>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">可见与共享范围</label>
+         <select id="newSkillVis" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="shared">🌐 共享（本组织下所有人可见并可使用）</option>
+           <option value="private">🔒 私有（仅自己可以使用）</option>
+         </select>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewSkill()">创建技能</button>`
+  );
+  setTimeout(() => document.getElementById('newSkillName')?.focus(), 40);
+}
+
+function confirmNewSkill() {
+  const name = (document.getElementById('newSkillName')?.value || '').trim();
+  const desc = (document.getElementById('newSkillDesc')?.value || '').trim() || '自定义法律专业工作流技能。';
+  const vis = document.getElementById('newSkillVis')?.value || 'private';
+  if (!name) { showToast('请填写技能名称'); return; }
+  state.skillsCatalog.unshift({
+    id: 'sk-' + Date.now(),
+    name,
+    desc,
+    category: 'personal',
+    visibility: vis,
+    author: '张明轩（我）',
+    enabled: true,
+    color: '#4338CA'
+  });
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已创建法律技能「${name}」（${vis === 'shared' ? '组织共享' : '个人私有'}）`
+  });
+  closeModal();
+  state.skillsTab = 'personal';
+  renderSkills();
+  showToast(`已创建技能「${name}」（${vis === 'shared' ? '组织所有人可用' : '仅自己可用'}）`);
+}
+
+function renderSkills() {
+  const container = document.getElementById('skillsContent');
+  if (!container) return;
+  const q = (state.skillsSearchQuery || '').trim().toLowerCase();
+  const matches = sk => !q || sk.name.toLowerCase().includes(q) || sk.desc.toLowerCase().includes(q);
+
+  const installed = state.skillsCatalog.filter(sk => sk.enabled && matches(sk));
+  const installedHtml = installed.slice(0, 6).map(sk => renderSkillItemRow(sk, false)).join('')
+    || `<div class="ac-meta" style="padding:12px 0;">暂无匹配的已安装技能</div>`;
+
+  let tabItems = [];
+  if (state.skillsTab === 'personal') {
+    tabItems = state.skillsCatalog.filter(sk => sk.category === 'personal' && matches(sk));
+  } else if (state.skillsTab === 'org') {
+    tabItems = state.skillsCatalog.filter(sk => sk.visibility === 'shared' && (sk.category === 'personal' || sk.category === 'org') && matches(sk));
+  } else {
+    tabItems = state.skillsCatalog.filter(sk => sk.category === 'system' && matches(sk));
+  }
+
+  const tabHtml = tabItems.map(sk => renderSkillItemRow(sk, state.skillsTab === 'personal')).join('')
+    || `<div class="empty-state">当前分类下暂无匹配的法律技能。</div>`;
+
+  const orgCount = state.skillsCatalog.filter(sk => sk.visibility === 'shared' && (sk.category === 'personal' || sk.category === 'org')).length;
+  const personalCount = state.skillsCatalog.filter(sk => sk.category === 'personal').length;
+  const systemCount = state.skillsCatalog.filter(sk => sk.category === 'system').length;
+
+  container.innerHTML = `
+    <div>
+      <div class="skills-sec-title">
+        <span>已安装</span>
+        <span class="ac-meta">共启用 ${installed.length} 项法律技能</span>
+      </div>
+      <div class="skills-grid" style="margin-top:10px;">${installedHtml}</div>
+      <div class="ac-meta" style="margin-top:10px;">已接入跨境并购、数据合规、涉外投资及商事诉讼等 142 项 WiseSkill 法律能力包</div>
+    </div>
+
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="seg-tabs">
+          <button class="seg-tab ${state.skillsTab === 'personal' ? 'active' : ''}" onclick="switchSkillsTab('personal')">个人 (${personalCount})</button>
+          <button class="seg-tab ${state.skillsTab === 'org' ? 'active' : ''}" onclick="switchSkillsTab('org')">组织共享 (${orgCount})</button>
+          <button class="seg-tab ${state.skillsTab === 'system' ? 'active' : ''}" onclick="switchSkillsTab('system')">系统 (${systemCount})</button>
+        </div>
+        <span class="ac-meta">
+          ${state.skillsTab === 'personal'
+            ? '自己创建的技能可切换为「组织共享」（全所可用）或「私有」（仅自己可用）'
+            : (state.skillsTab === 'org'
+                ? '本组织下所有人共享的技能，全所成员均可查看并使用'
+                : '平台内置的通用法律专业技能')}
+        </span>
+      </div>
+      <div class="skills-grid">${tabHtml}</div>
+    </div>
+  `;
 }
 
 function getProjectDetailObj(pid) {
