@@ -6006,10 +6006,54 @@ function filterInbox(type, btn) {
   renderInbox();
 }
 
+function buildAuthRequestCardHtml(reqId, statusState, statusLabel) {
+  const isApproved = statusState === 'approved';
+  const isRejected = statusState === 'rejected';
+  const titleTxt = isApproved
+    ? '已获「王静合伙人」授权读取《华东专利侵权证据清单》'
+    : (isRejected ? '「王静合伙人」已拒绝《华东专利侵权证据清单》读取申请' : '需「王静合伙人」授权后才可读取《华东专利侵权证据清单》');
+  const statusColor = isApproved ? 'var(--green-ink)' : 'var(--red-ink)';
+  const statusBadge = isApproved ? '已授权' : (isRejected ? '已拒绝' : '待对方授权');
+  const bodyTxt = isApproved
+    ? '<strong>王静合伙人</strong> 已在「待处理 → 协作授权」中放行你的读取申请，现在可直接读取并使用该数据。'
+    : (isRejected
+      ? '对方未批准本次读取请求，系统已保持文件隔离状态。'
+      : '你当前暂无该文件/项目的读取权限。系统已向 <strong>王静合伙人</strong> 的「待处理 → 协作授权」发送授权申请，对方放行后你才可读取并使用相关数据。');
+  const actionsHtml = isApproved
+    ? `<span class="ac-meta" style="color:var(--green-ink);">✓ ${escapeHtml(statusLabel || '对方已授权放行')}</span>`
+    : (isRejected
+      ? `<span class="ac-meta" style="color:var(--red-ink);">✕ 对方已拒绝查阅请求</span>`
+      : `<button class="pill-btn primary sm" onclick="state.inboxFilter='a2a';switchView('inbox')">去待处理模拟对方授权</button>`);
+  return `
+    <div class="action-card" data-auth-req="${reqId}">
+      <div class="ac-head">
+        <div class="ac-title">${titleTxt}</div>
+        <span class="ac-status" style="color:${statusColor};">${statusBadge}</span>
+      </div>
+      <div class="summary-box">${bodyTxt}</div>
+      <div class="ac-actions">${actionsHtml}</div>
+    </div>
+  `;
+}
+
+function syncAuthRequestCard(reqId, statusState, statusLabel) {
+  const newCardHtml = buildAuthRequestCardHtml(reqId, statusState, statusLabel);
+  const cardRe = new RegExp(`<div class="action-card" data-auth-req="${reqId}">[\\s\\S]*?<div class="ac-actions">[\\s\\S]*?<\/div>\s*<\/div>`);
+  state.mainExtraMessages = state.mainExtraMessages.map(m => cardRe.test(m) ? m.replace(cardRe, newCardHtml) : m);
+  state.topics.forEach(t => {
+    t.messages = t.messages.map(m => cardRe.test(m) ? m.replace(cardRe, newCardHtml) : m);
+  });
+  const domCard = document.querySelector(`[data-auth-req="${reqId}"]`);
+  if (domCard) domCard.outerHTML = newCardHtml;
+}
+
 function resolveInbox(id, label) {
   const item = state.inboxItems.find(i => i.id === id);
   item.status = 'done';
   item.statusLabel = label;
+  if (item && item.isIncomingDemo && label.includes('拒绝')) {
+    syncAuthRequestCard(id, 'rejected', label);
+  }
   state.auditLogs.unshift({ time: nowHHMM(), text: `${item.title} → ${label}` });
   updateBadges();
   if (state.view === 'inbox') renderInbox();
@@ -6031,7 +6075,9 @@ function approveA2A(id, addWhitelist) {
         granted: '今日'
       });
     }
-    resolveInbox(id, addWhitelist ? '已授权放行并加入白名单（可读取使用）' : '已授权放行（可读取使用）');
+    const doneLabel = addWhitelist ? '已授权放行并加入白名单（可读取使用）' : '已授权放行（可读取使用）';
+    syncAuthRequestCard(id, 'approved', doneLabel);
+    resolveInbox(id, doneLabel);
     const aiBody = `
       <div class="ai-prose">
         <strong>协作授权已通过</strong><br/>
@@ -6428,20 +6474,7 @@ function handleSend() {
       time: nowHHMM(),
       text: '已向王静合伙人发起《华东专利侵权证据清单》只读协作授权申请'
     });
-    aiBody = `
-      <div class="action-card">
-        <div class="ac-head">
-          <div class="ac-title">需「王静合伙人」授权后才可读取《华东专利侵权证据清单》</div>
-          <span class="ac-status" style="color:var(--red-ink);">待对方授权</span>
-        </div>
-        <div class="summary-box">
-          你当前暂无该文件/项目的读取权限。系统已向 <strong>王静合伙人</strong> 的「待处理 → 协作授权」发送授权申请，对方放行后你才可读取并使用相关数据。
-        </div>
-        <div class="ac-actions">
-          <button class="pill-btn primary sm" onclick="state.inboxFilter='a2a';switchView('inbox')">去待处理模拟对方授权</button>
-        </div>
-      </div>
-    `;
+    aiBody = buildAuthRequestCardHtml(reqId, 'pending', '');
   } else if (text.includes('盛华') || text.includes('出海合规')) {
     aiBody = `
       <div class="ai-prose">我已从你本周的零散聊天与转发邮件里整理出 3 条关于盛华医疗欧盟 GDPR 与数据出境的核心要点。</div>
