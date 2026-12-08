@@ -5201,7 +5201,6 @@ function renderArtifactFileRows(files, showOriginBadge) {
         <div class="artifact-file-actions">
           <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}</button>
           <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
-          ${!isSharedToMe ? `<button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>` : ''}
           ${showOriginBadge
             ? (isSession
                 ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
