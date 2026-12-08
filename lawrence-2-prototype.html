@@ -3232,10 +3232,6 @@
         <span class="top-title" id="headerTitle">张明轩 · 主工作区</span>
       </div>
       <div class="top-right">
-        <button class="ghost-action" id="shareTopicBtn" style="display:none;" onclick="openShareTopicModal(state.space)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>分享旁聊</span>
-        </button>
         <button class="ghost-action" onclick="openFeedModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2"/></svg>
           <span>资讯监控</span>
@@ -4714,7 +4710,6 @@ function openTopicMenu(e, id) {
   pop.style.left = Math.min(window.innerWidth - 160, rect.right + 6) + 'px';
   pop.style.top = Math.min(window.innerHeight - 130, rect.top - 4) + 'px';
   pop.innerHTML = `
-    <button class="topic-menu-item" onclick="openShareTopicModal('${t.id}')">分享会话</button>
     <button class="topic-menu-item" onclick="openRenameTopicModal('${t.id}')">重命名</button>
     <button class="topic-menu-item" onclick="togglePinTopic('${t.id}')">${t.pinned ? '取消固定' : '固定到顶部'}</button>
     <button class="topic-menu-item danger" onclick="deleteTopic('${t.id}')">删除会话</button>
@@ -6679,8 +6674,6 @@ function switchView(view, space) {
 
   const agentBtn = document.getElementById('floatingAgentAvatar');
   if (agentBtn) agentBtn.style.display = (view === 'chat') ? 'flex' : 'none';
-  const shareTopicBtn = document.getElementById('shareTopicBtn');
-  if (shareTopicBtn) shareTopicBtn.style.display = (view === 'chat' && state.space.startsWith('topic-')) ? 'inline-flex' : 'none';
 
   document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
   if (view === 'chat') {
