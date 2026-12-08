@@ -3766,6 +3766,10 @@ function selectComposerProject(pid) {
       showToast(`已关联项目「${p.name}」`);
     }
   }
+  if (state.space.startsWith('topic-')) {
+    const t = state.topics.find(x => x.id === state.space);
+    if (t) t.projectId = state.mountedProjects[0] || null;
+  }
   closeProjectPicker();
   renderMountedBar();
   renderAtPopover();
@@ -3845,6 +3849,10 @@ function toggleMountProject(pid) {
   } else {
     state.mountedProjects.push(pid);
     showToast(`已主动挂载「${p.name}」的资料目录与记录`);
+  }
+  if (state.space.startsWith('topic-')) {
+    const t = state.topics.find(x => x.id === state.space);
+    if (t) t.projectId = state.mountedProjects[0] || null;
   }
   renderMountedBar();
   renderAtPopover();
@@ -5438,7 +5446,8 @@ function openShareTopicModal(topicId) {
   closeTopicMenu();
   const t = state.topics.find(x => x.id === topicId);
   if (!t) return;
-  const proj = t.projectId ? state.projects.find(x => x.id === t.projectId) : null;
+  const effectiveProjId = t.projectId || (topicId === state.space ? state.mountedProjects[0] : null);
+  const proj = effectiveProjId ? state.projects.find(x => x.id === effectiveProjId) : null;
   const topicArtifacts = state.artifacts.filter(a => (proj && a.projectId === proj.id) || a.sessionId === t.id);
   const isEthical = proj && proj.ethicalWall;
   const shareRec = state.sharedTopics[topicId];
@@ -5498,7 +5507,8 @@ function confirmShareTopic(topicId) {
   const incChat = document.getElementById('shareIncChat')?.checked;
   const incArtifacts = document.getElementById('shareIncArtifacts')?.checked;
   const incProject = document.getElementById('shareIncProject')?.checked;
-  const proj = t.projectId ? state.projects.find(x => x.id === t.projectId) : null;
+  const effectiveProjId = t.projectId || (topicId === state.space ? state.mountedProjects[0] : null);
+  const proj = effectiveProjId ? state.projects.find(x => x.id === effectiveProjId) : null;
 
   const parts = [];
   if (incChat) parts.push('聊天记录');
