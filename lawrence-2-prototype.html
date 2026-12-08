@@ -6150,9 +6150,7 @@ function renderSkillItemRow(sk, showVisCtrl) {
       <div class="skill-item-actions">
         ${shareToggleBtn}
         ${delBtn}
-        <button class="skill-check-btn ${sk.enabled ? 'on' : ''}" title="${sk.enabled ? '已启用（点击停用）' : '未启用（点击启用）'}" onclick="toggleSkillEnabled('${sk.id}')">
-          ${sk.enabled ? '✓' : '＋'}
-        </button>
+        <button class="toggle ${sk.enabled ? 'on' : ''}" title="${sk.enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}" onclick="toggleSkillEnabled('${sk.id}')"></button>
       </div>
     </div>
   `;
@@ -6168,7 +6166,7 @@ function toggleSkillEnabled(id) {
   if (!sk) return;
   sk.enabled = !sk.enabled;
   renderSkills();
-  showToast(`${sk.enabled ? '已启用' : '已停用'}技能「${sk.name}」`);
+  showToast(`${sk.enabled ? '已启用' : '已禁用'}技能「${sk.name}」`);
 }
 
 function toggleSkillShare(id) {
