@@ -2620,6 +2620,7 @@
     <button class="demo-try-pill" onclick="demoQuick('整理一下这周跟盛华医疗聊的出海合规要点')">生成文件并存档</button>
     <button class="demo-try-pill" onclick="demoQuick('问一下李明律师税务尽调最新口径')">模糊待澄清</button>
     <button class="demo-try-pill" onclick="demoQuick('把星海案目标设为 12/28 前完成交割，下周一上午十点跟客户开会')">建日程备忘</button>
+    <button class="demo-try-pill" onclick="demoQuick('我发现王静合伙人的《华东专利侵权证据清单》对当前案件很有帮助，申请读取相关数据来起草抗辩要点')">授权申请</button>
     <span style="width:1px;height:12px;background:rgba(23,32,51,0.14);margin:0 2px;"></span>
     <button class="demo-try-pill" onclick="openAgentAvatarPicker()">更换头像</button>
   </div>
@@ -3170,6 +3171,7 @@ const state = {
   activeProjectId: 'xinghai',
   sharedTopics: {},
   sharedFiles: {},
+  grantedAuthResources: {},
   calendarViewYear: 2026,
   calendarViewMonth: 12,
   calendarSelectedDate: null,
@@ -6016,6 +6018,41 @@ function resolveInbox(id, label) {
 }
 
 function approveA2A(id, addWhitelist) {
+  const item = state.inboxItems.find(x => x.id === id);
+  if (item && item.isIncomingDemo) {
+    state.grantedAuthResources[id] = true;
+    if (addWhitelist) {
+      state.a2aWhitelist.unshift({
+        id: 'wl-' + Date.now(),
+        projectId: 'patent',
+        projectName: '华东专利侵权案',
+        colleague: item.owner || '王静合伙人',
+        scope: item.resourceName || '核心证据清单摘要',
+        granted: '今日'
+      });
+    }
+    resolveInbox(id, addWhitelist ? '已授权放行并加入白名单（可读取使用）' : '已授权放行（可读取使用）');
+    const aiBody = `
+      <div class="ai-prose">
+        <strong>协作授权已通过</strong><br/>
+        <strong>${escapeHtml(item.owner || '王静合伙人')}</strong> 已授权你只读访问 <strong>${escapeHtml(item.resourceName || '相关文件')}</strong>，现在可以读取并使用该数据。
+      </div>
+    `;
+    const quickRow = `
+      <div class="quick-reply-row">
+        <button class="quick-reply-pill" onclick="useAuthorizedResource('${id}')">立即读取并使用该数据</button>
+      </div>
+    `;
+    const chunk = `<div class="chat-time-divider">${nowHHMM()} · 协作授权放行</div>` + wrapAiRow(aiBody, quickRow);
+    state.mainExtraMessages.push(chunk);
+    if (state.view === 'chat' && state.space === 'main') {
+      const inner = document.getElementById('chatInner');
+      const sc = document.getElementById('chatScroll');
+      if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+    return;
+  }
   if (addWhitelist) {
     state.a2aWhitelist.unshift({
       id: 'wl-' + Date.now(),
@@ -6027,6 +6064,42 @@ function approveA2A(id, addWhitelist) {
     });
   }
   resolveInbox(id, addWhitelist ? '已放行并加入星海案白名单' : '已仅本次放行');
+}
+
+function useAuthorizedResource(reqId) {
+  if (!state.grantedAuthResources[reqId]) {
+    showToast('王静合伙人尚未授权，请先前往「待处理 → 协作授权」放行');
+    return;
+  }
+  if (state.view !== 'chat') switchView('chat', state.space || 'main');
+  const aiBody = `
+    <div class="ai-prose">
+      已成功读取王静合伙人授权的 <strong>《华东专利侵权证据清单》</strong>，并为你提取出 3 条核心抗辩要点：
+    </div>
+    <div class="action-card">
+      <div class="ac-head">
+        <div class="ac-title">抗辩要点草稿（已引用授权证据摘要）</div>
+        <span class="ac-status" style="color:var(--green-ink);">已获授权读取</span>
+      </div>
+      <div class="summary-box">
+        1. <strong>现有技术抗辩</strong>：证据 #03 表明涉案专利核心特征在申请日前已有公开行业标准披露；<br/>
+        2. <strong>不侵权比对</strong>：证据 #07 实测参数未落入独立权利要求 1 的数值区间；<br/>
+        3. <strong>合法来源免赔</strong>：采购合同与发票链条完整（证据 #11–#12）。
+      </div>
+    </div>
+  `;
+  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 已读取授权数据</div>` + wrapAiRow(aiBody, '');
+  if (state.space === 'main') {
+    state.mainExtraMessages.push(chunk);
+  } else if (state.space.startsWith('topic-')) {
+    const t = state.topics.find(x => x.id === state.space);
+    if (t) t.messages.push(chunk);
+  }
+  const inner = document.getElementById('chatInner');
+  const sc = document.getElementById('chatScroll');
+  if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+  if (sc) sc.scrollTop = sc.scrollHeight;
+  showToast('已读取《华东专利侵权证据清单》并生成抗辩要点');
 }
 
 function revokeA2A(id) {
@@ -6336,6 +6409,40 @@ function handleSend() {
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="openNewAutomationModal()">调整自动任务</button></div>`;
   } else if (text.includes('李明')) {
     aiBody = `<div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>`;
+  } else if (text.includes('授权') || text.includes('申请读取') || text.includes('证据清单')) {
+    const reqId = 'inb-auth-' + Date.now();
+    state.inboxItems.unshift({
+      id: reqId,
+      type: 'a2a',
+      isIncomingDemo: true,
+      owner: '王静合伙人',
+      resourceName: '《华东专利侵权证据清单》',
+      title: '「张明轩律师」申请读取你的《华东专利侵权证据清单》？',
+      sub: '待王静合伙人（授权方）审批 · 用于起草当前案件抗辩要点',
+      quote: '申请读取范围：仅只读查阅《华东专利侵权证据清单》核心证据摘要及检索结论，不修改原文件或暴露其他案卷。',
+      note: '授权放行后，张明轩律师即可在对话中读取并使用该数据。',
+      status: 'pending'
+    });
+    updateBadges();
+    state.auditLogs.unshift({
+      time: nowHHMM(),
+      text: '已向王静合伙人发起《华东专利侵权证据清单》只读协作授权申请'
+    });
+    aiBody = `
+      <div class="action-card">
+        <div class="ac-head">
+          <div class="ac-title">需「王静合伙人」授权后才可读取《华东专利侵权证据清单》</div>
+          <span class="ac-status" style="color:var(--red-ink);">待对方授权</span>
+        </div>
+        <div class="summary-box">
+          你当前暂无该文件/项目的读取权限。系统已向 <strong>王静合伙人</strong> 的「待处理 → 协作授权」发送授权申请，对方放行后你才可读取并使用相关数据。
+        </div>
+        <div class="ac-actions">
+          <button class="pill-btn primary sm" onclick="state.inboxFilter='a2a';switchView('inbox')">去待处理模拟对方授权</button>
+          <button class="pill-btn secondary sm" onclick="useAuthorizedResource('${reqId}')">读取并使用该数据</button>
+        </div>
+      </div>
+    `;
   } else if (text.includes('盛华') || text.includes('出海合规')) {
     aiBody = `
       <div class="ai-prose">我已从你本周的零散聊天与转发邮件里整理出 3 条关于盛华医疗欧盟 GDPR 与数据出境的核心要点。</div>
