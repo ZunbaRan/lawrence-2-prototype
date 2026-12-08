@@ -3995,6 +3995,7 @@ const state = {
       notified: false,
       notifyDetail: '',
       status: 'pending',
+      sessionId: 'main',
       note: '2026 年 12 月 25 日前需与黄律师核对最终脱敏字段与披露口径，已开启飞书主动通知。'
     },
     {
@@ -4008,6 +4009,7 @@ const state = {
       notified: true,
       notifyDetail: '已于 09:00 飞书通知王静合伙人',
       status: 'pending',
+      sessionId: 'main',
       note: '已锁定周二上午 2 小时会议室，重点核对 12 份核心证据链。'
     },
     {
@@ -4173,7 +4175,8 @@ const state = {
       detail: '发现对方律所新回复，已整理补充条款建议放进 Ideas。',
       needsMail: true,
       enabled: true,
-      status: 'running'
+      status: 'running',
+      sessionId: 'main'
     },
     {
       id: 'auto-2',
@@ -5485,13 +5488,23 @@ function renderDrawer() {
 
   if (state.drawerTab === 'artifacts') {
     let filteredArtifacts = [];
+    let filteredTasks = [];
+    let filteredSchedules = [];
     if (isMain) {
       filteredArtifacts = state.artifacts.filter(a => a.projectId === 'xinghai' || a.sessionId === 'main').slice(0, 4);
+      filteredTasks = state.automations.filter(t => t.sessionId === 'main');
+      filteredSchedules = state.calendarSchedules.filter(s => s.sessionId === 'main');
     } else if (activeProjId) {
       filteredArtifacts = state.artifacts.filter(a => a.projectId === activeProjId || (activeTopic && a.sessionId === activeTopic.id));
+      filteredTasks = state.automations.filter(t => t.projectId === activeProjId || (activeTopic && t.sessionId === activeTopic.id));
+      filteredSchedules = state.calendarSchedules.filter(s => (activeProj && s.project === activeProj.name) || (activeTopic && s.sessionId === activeTopic.id));
     } else if (activeTopic) {
       filteredArtifacts = state.artifacts.filter(a => a.sessionId === activeTopic.id);
+      filteredTasks = state.automations.filter(t => t.sessionId === activeTopic.id);
+      filteredSchedules = state.calendarSchedules.filter(s => s.sessionId === activeTopic.id);
     }
+
+    const taskIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><polyline points="12 7 12 12 15.5 14"/></svg>`;
 
     const artifactRows = filteredArtifacts.map(a => `
       <div class="file-row" onclick="openArtifactModal('${a.id}')">
@@ -5502,19 +5515,38 @@ function renderDrawer() {
         </div>
         <button class="text-link" style="font-size:11.5px;flex-shrink:0;" onclick="event.stopPropagation();openShareFileModal('${a.id}')" title="仅分享此文件">分享</button>
       </div>
-    `).join('') || `<div style="padding:18px 12px;font-size:12.5px;color:var(--ink-muted);text-align:center;">${activeProj ? '当前关联项目暂无交付成果' : '当前旁聊暂无交付成果'}</div>`;
-    el.innerHTML = `
-      ${artifactRows}
-      ${isMain ? `
-        <div class="file-row" onclick="showToast('已同步至日程建议：12 月 10 日 09:30 庭前演练')">
-          <div class="file-icon">${calIcon}</div>
+    `).join('');
+
+    const taskRows = filteredTasks.map(t => {
+      const stTxt = t.status === 'completed' ? '已完成' : (t.enabled ? '进行中' : '已暂停');
+      return `
+        <div class="file-row" onclick="openAutomationDetailModal('${t.id}')">
+          <div class="file-icon" style="background:var(--brand-purple-tint);color:var(--brand-purple);">${taskIcon}</div>
           <div class="file-info">
-            <div class="file-name">12/10 庭前演练建议槽位</div>
-            <div class="file-meta">日历日程 · 等待确认锁定</div>
+            <div class="file-name">${escapeHtml(t.title)}</div>
+            <div class="file-meta">${t.kind === 'once' ? '一次性任务' : '周期任务'} · ${stTxt}</div>
           </div>
+          <span class="text-link" style="font-size:11.5px;flex-shrink:0;">详情</span>
         </div>
-      ` : ''}
-    `;
+      `;
+    }).join('');
+
+    const scheduleRows = filteredSchedules.map(s => {
+      const stTxt = s.status === 'done' ? '已完成' : '待办';
+      return `
+        <div class="file-row" onclick="openScheduleDetailModal('${s.id}')">
+          <div class="file-icon" style="background:var(--tech-blue-tint);color:var(--tech-blue);">${calIcon}</div>
+          <div class="file-info">
+            <div class="file-name">${escapeHtml(s.title)}</div>
+            <div class="file-meta">日程 · ${escapeHtml(s.date)} ${escapeHtml(s.time)} · ${stTxt}</div>
+          </div>
+          <span class="text-link" style="font-size:11.5px;flex-shrink:0;">详情</span>
+        </div>
+      `;
+    }).join('');
+
+    const combined = artifactRows + taskRows + scheduleRows;
+    el.innerHTML = combined || `<div style="padding:18px 12px;font-size:12.5px;color:var(--ink-muted);text-align:center;">${activeProj ? '当前关联项目暂无交付成果' : '当前旁聊暂无交付成果'}</div>`;
   } else if (state.drawerTab === 'inputs') {
     if (isMain) {
       el.innerHTML = `
@@ -8480,13 +8512,16 @@ function handleSend() {
     `;
   } else if (text.includes('脱敏') || text.includes('黄律师') || text.includes('飞书通知') || text.includes('日程') || text.includes('提醒')) {
     const newId = 'sch-' + Date.now();
+    const activeProjObj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : null;
     state.calendarSchedules.unshift({
       id: newId,
       date: '2026-12-25',
       time: '14:00',
       person: text.includes('黄律师') ? '黄律师' : '相关协同人',
       title: text.includes('脱敏') ? '与黄律师确认脱敏信息' : text.slice(0, 22),
-      project: state.mountedProjects.length ? (state.projects.find(x => x.id === state.mountedProjects[0])?.name || '通用工作') : '通用工作',
+      project: activeProjObj ? activeProjObj.name : '通用工作',
+      projectId: activeProjObj ? activeProjObj.id : null,
+      sessionId: state.space,
       channel: '飞书',
       notified: false,
       notifyDetail: '',
@@ -8499,22 +8534,58 @@ function handleSend() {
       <div class="saved-pill">
         <span class="saved-check">✓</span>
         <span>已保存日程：</span>
-        <button class="chat-inline-link" onclick="jumpToCalendarDate('2026-12-25')">2026-12-25 与黄律师确认脱敏信息</button>
+        <button class="chat-inline-link" onclick="openScheduleDetailModal('${newId}')">2026-12-25 与黄律师确认脱敏信息</button>
       </div>
     `;
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">立即飞书通知黄律师</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日历与待办查看</button></div>`;
   } else if (text.includes('目标') || text.includes('开会')) {
+    const activeProjObj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : state.projects.find(x => x.id === 'xinghai');
+    const newAutoId = 'auto-' + Date.now();
+    const newSchId = 'sch-' + (Date.now() + 1);
+    const maxOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 10;
+    state.automations.unshift({
+      id: newAutoId,
+      kind: 'once',
+      title: '12/28 星海跨境并购案交割目标跟进',
+      project: activeProjObj ? activeProjObj.name : '星海跨境并购案',
+      projectId: activeProjObj ? activeProjObj.id : 'xinghai',
+      sessionId: state.space,
+      schedule: '每日跟进先决条件完成度 · 12/28 交割后自动结束',
+      lastRun: '刚刚创建',
+      updatedOrder: maxOrder,
+      createdOrder: maxOrder,
+      detail: '由会话目标直接生成：持续跟踪星海案交割先决条件与盖章件补齐进度。',
+      needsMail: false,
+      enabled: true,
+      status: 'running'
+    });
+    state.calendarSchedules.unshift({
+      id: newSchId,
+      date: '2026-12-14',
+      time: '10:00',
+      person: '客户代表',
+      title: '下周一上午十点跟客户开会（星海案交割对齐）',
+      project: activeProjObj ? activeProjObj.name : '星海跨境并购案',
+      projectId: activeProjObj ? activeProjObj.id : 'xinghai',
+      sessionId: state.space,
+      channel: '飞书 + 桌面',
+      notified: false,
+      notifyDetail: '',
+      status: 'pending',
+      note: '由会话创建的工作日程，会前 30 分钟桌面与飞书双重提醒。'
+    });
+    updateBadges();
     aiBody = `
-      <div class="ai-prose">我整理了 2 条记录（含 1 个自动跟进任务与 1 个日程备忘），你可以核对后一起保存：</div>
+      <div class="ai-prose">我已为你生成并同步了 1 个自动跟进任务与 1 个工作日程，可在「自动任务」「日程」以及右侧「交付成果」中直接查看详情：</div>
       <div class="saved-pill">
         <span class="saved-check">✓</span>
         <span>已保存：</span>
-        <button class="chat-inline-link" onclick="switchView('automations')">12/28 星海交割跟进</button>
+        <button class="chat-inline-link" onclick="openAutomationDetailModal('${newAutoId}')">12/28 星海交割跟进（任务）</button>
         <span>·</span>
-        <button class="chat-inline-link" onclick="switchView('calendar')">下周一客户会议</button>
+        <button class="chat-inline-link" onclick="openScheduleDetailModal('${newSchId}')">下周一客户会议（日程）</button>
       </div>
     `;
-    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="openNewAutomationModal()">调整自动任务</button></div>`;
+    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="switchView('automations')">去自动任务查看</button><button class="quick-reply-pill" onclick="switchView('calendar')">去日程管理查看</button></div>`;
   } else if (text.includes('李明')) {
     aiBody = `<div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>`;
   } else if (text.includes('授权') || text.includes('申请读取') || text.includes('证据清单')) {
@@ -8587,6 +8658,7 @@ function handleSend() {
   inner.insertAdjacentHTML('beforeend', chunk);
   const sc = document.getElementById('chatScroll');
   sc.scrollTop = sc.scrollHeight;
+  renderDrawer();
 }
 
 const chatInputEl = document.getElementById('chatInput');
@@ -8852,6 +8924,76 @@ function openArtifactModal(id, keepState) {
   );
 }
 
+function openAutomationDetailModal(autoId) {
+  const t = state.automations.find(x => x.id === autoId);
+  if (!t) return;
+  const stTxt = t.status === 'completed' ? '已完成' : (t.enabled ? '进行中' : '已暂停');
+  const stStyle = t.status === 'completed'
+    ? 'background:var(--green-tint);color:var(--green-ink);'
+    : (t.enabled ? '' : 'background:var(--surface-subtle);color:var(--ink-muted);');
+  openModal(
+    `自动任务详情 · ${t.title}`,
+    `<div class="muse-group">
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">任务类型与状态</div>
+           <div class="muse-row-sub">${t.kind === 'once' ? '一次性任务' : '周期任务'} · 归属：${escapeHtml(t.project || '全部工作区')}</div>
+         </div>
+         <span class="rule-tag" style="${stStyle}">${stTxt}</span>
+       </div>
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">执行计划</div>
+           <div class="muse-row-sub">${escapeHtml(t.schedule)}</div>
+         </div>
+         <span class="ac-status">${escapeHtml(t.lastRun || '待执行')}</span>
+       </div>
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">任务说明</div>
+           <div class="muse-row-sub">${escapeHtml(t.detail)}</div>
+         </div>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+     ${t.status !== 'completed' ? `<button class="pill-btn secondary sm" onclick="closeModal();runAutomationNow('${t.id}')">立即执行一次</button>` : ''}
+     <button class="pill-btn primary sm" onclick="closeModal();state.autoTab='${t.kind}';switchView('automations')">在自动任务中查看 →</button>`
+  );
+}
+
+function openScheduleDetailModal(schId) {
+  const s = state.calendarSchedules.find(x => x.id === schId);
+  if (!s) return;
+  const isDone = s.status === 'done';
+  openModal(
+    `日程详情 · ${s.title}`,
+    `<div class="muse-group">
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">日程时间</div>
+           <div class="muse-row-sub">${escapeHtml(s.date)} ${escapeHtml(s.time)} · 协同对象：${escapeHtml(s.person || '无')}</div>
+         </div>
+         <span class="rule-tag" style="${isDone ? 'background:var(--green-tint);color:var(--green-ink);' : ''}">${isDone ? '已完成' : '待办'}</span>
+       </div>
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">关联项目与通知渠道</div>
+           <div class="muse-row-sub">${escapeHtml(s.project || '通用工作')} · ${escapeHtml(s.channel || '飞书')}${s.notified ? `（${escapeHtml(s.notifyDetail || '已通知')}）` : '（未发送提醒）'}</div>
+         </div>
+       </div>
+       <div class="muse-row">
+         <div class="muse-row-main">
+           <div class="muse-row-title">备忘详情</div>
+           <div class="muse-row-sub">${escapeHtml(s.note || '无附加说明')}</div>
+         </div>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+     ${!isDone ? `<button class="pill-btn secondary sm" onclick="sendFeishuNotify('${s.id}');openScheduleDetailModal('${s.id}')">立即飞书通知</button>` : ''}
+     <button class="pill-btn primary sm" onclick="closeModal();jumpToCalendarDate('${escapeHtml(s.date)}')">在日程管理中查看 →</button>`
+  );
+}
+
 let newProjModalSource = '此电脑';
 let newProjModalFolders = [];
 
@@ -9052,13 +9194,17 @@ function confirmNewAutomation() {
   const title = (document.getElementById('newAutoTitle').value || '').trim();
   const schedule = (document.getElementById('newAutoSchedule').value || '').trim();
   if (!title) { showToast('请填写任务内容'); return; }
+  const activeTopic = state.space.startsWith('topic-') ? state.topics.find(x => x.id === state.space) : null;
+  const activeProjId = activeTopic?.projectId || state.mountedProjects[0] || null;
+  const activeProj = activeProjId ? state.projects.find(x => x.id === activeProjId) : null;
   const maxOrder = Math.max(0, ...state.automations.map(x => x.updatedOrder || 0)) + 10;
   state.automations.unshift({
     id: 'auto-' + Date.now(),
     kind,
     title,
-    project: '全部工作区',
-    projectId: 'main',
+    project: activeProj ? activeProj.name : '全部工作区',
+    projectId: activeProj ? activeProj.id : 'main',
+    sessionId: state.space,
     schedule: schedule || (kind === 'once' ? '检查资料室与邮箱 · 达成后自动结束' : '每周一 09:00 执行'),
     lastRun: '刚刚启用',
     updatedOrder: maxOrder,
@@ -9071,8 +9217,12 @@ function confirmNewAutomation() {
   closeModal();
   state.autoTab = kind;
   state.autoStatusFilter = 'all';
-  switchView('automations');
-  showToast(`已启用${kind === 'once' ? '一次性任务' : '周期任务'}「${title}」`);
+  if (state.view === 'chat') {
+    renderDrawer();
+  } else {
+    switchView('automations');
+  }
+  showToast(`已启用${kind === 'once' ? '一次性任务' : '周期任务'}「${title}」，可在自动任务中查看`);
 }
 
 function openForgetModal() {
