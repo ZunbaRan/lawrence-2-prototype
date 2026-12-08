@@ -1989,6 +1989,47 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .avatar-stack {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 999px;
+    transition: background 0.13s;
+  }
+  .avatar-stack:hover { background: var(--surface-soft); }
+  .avatar-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    margin-left: -7px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+    flex-shrink: 0;
+    letter-spacing: -0.03em;
+  }
+  .avatar-circle:first-child { margin-left: 0; }
+  .avatar-more {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    margin-left: -7px;
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
   .rule-tag {
     font-size: 11px;
     font-weight: 600;
@@ -4991,6 +5032,7 @@ function openManageShareModal(artifactId) {
   const proj = a.projectId ? state.projects.find(x => x.id === a.projectId) : null;
   const projMembers = proj ? getProjectSharedMembers(proj) : [];
   const isSharedToMe = a.ownership === 'shared';
+  const isOwner = !isSharedToMe;
 
   const projRowsHtml = proj && projMembers.length
     ? projMembers.map(m => `
@@ -4999,7 +5041,9 @@ function openManageShareModal(artifactId) {
             <div class="muse-row-title">${escapeHtml(m.name)} <span class="rule-tag" style="margin-left:4px;">来自项目共享</span></div>
             <div class="muse-row-sub">继承自项目「${escapeHtml(proj.name)}」· 权限：${escapeHtml(m.perm)}</div>
           </div>
-          <button class="pill-btn subtle sm" onclick="closeModal();openShareProjectModal('${proj.id}')">在项目中管理</button>
+          ${isOwner
+            ? `<button class="pill-btn subtle sm" onclick="closeModal();openShareProjectModal('${proj.id}')">在项目中管理</button>`
+            : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-secondary);">${escapeHtml(m.perm)}</span>`}
         </div>
       `).join('')
     : '';
@@ -5009,15 +5053,17 @@ function openManageShareModal(artifactId) {
         <div class="muse-row">
           <div class="muse-row-main">
             <div class="muse-row-title">${escapeHtml(m.name)}</div>
-            <div class="muse-row-sub">单文件权限：${escapeHtml(m.perm)}</div>
+            <div class="muse-row-sub">${isOwner ? `单文件权限：${escapeHtml(m.perm)}` : `权限：${escapeHtml(m.perm)}`}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <select class="inline-select" style="height:28px;" onchange="updateShareMemberPerm('${a.id}', ${idx}, this.value)">
-              <option value="可读" ${m.perm === '可读' ? 'selected' : ''}>可读</option>
-              <option value="可编辑" ${m.perm === '可编辑' ? 'selected' : ''}>可编辑</option>
-            </select>
-            <button class="pill-btn subtle sm" style="color:var(--red-ink);" onclick="removeShareMember('${a.id}', ${idx})">删除</button>
-          </div>
+          ${isOwner ? `
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <select class="inline-select" style="height:28px;" onchange="updateShareMemberPerm('${a.id}', ${idx}, this.value)">
+                <option value="可读" ${m.perm === '可读' ? 'selected' : ''}>可读</option>
+                <option value="可编辑" ${m.perm === '可编辑' ? 'selected' : ''}>可编辑</option>
+              </select>
+              <button class="pill-btn subtle sm" style="color:var(--red-ink);" onclick="removeShareMember('${a.id}', ${idx})">删除</button>
+            </div>
+          ` : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-secondary);">${escapeHtml(m.perm)}</span>`}
         </div>
       `).join('')
     : `<div class="muse-row"><div class="muse-row-sub">暂无单独针对此文件的共享成员。</div></div>`;
@@ -5025,46 +5071,50 @@ function openManageShareModal(artifactId) {
   const totalCount = projMembers.length + a.sharedWith.length;
 
   openModal(
-    `共享成员与权限 · ${a.title}`,
+    `${isOwner ? '管理共享权限' : '查看共享成员与权限'} · ${a.title}`,
     `<div style="display:flex;flex-direction:column;gap:14px;">
        <div class="ac-meta">
-         ${isSharedToMe ? `由 <strong>${escapeHtml(a.sharedBy || '同事')}</strong> 与我分享` : '由 <strong>张明轩（我）</strong> 创建'} · 共 ${totalCount} 人可见
+         ${isSharedToMe
+           ? `由 <strong>${escapeHtml(a.sharedBy || '同事')}</strong> 分享给你 · 共 ${totalCount} 人有权限（仅所属人可编辑成员权限或移除成员）`
+           : `由 <strong>张明轩（我）</strong> 创建 · 共 ${totalCount} 人有权限`}
        </div>
        ${projRowsHtml ? `
          <div>
            <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
              <span>项目共享成员（本项目所有文件均可见）</span>
-             <button class="text-link" style="font-size:12px;" onclick="closeModal();openShareProjectModal('${proj.id}')">管理项目共享 →</button>
+             ${isOwner ? `<button class="text-link" style="font-size:12px;" onclick="closeModal();openShareProjectModal('${proj.id}')">管理项目共享 →</button>` : ''}
            </div>
            <div class="muse-group">${projRowsHtml}</div>
          </div>
        ` : ''}
        <div>
-         <div class="settings-sec-label">单文件独立共享成员</div>
+         <div class="settings-sec-label">${isOwner ? '单文件独立共享成员' : '文件共享成员'}</div>
          <div class="muse-group">${rowsHtml}</div>
        </div>
-       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-         <select id="addShareMemberName" class="inline-select" style="flex:1;min-width:130px;height:34px;">
-           <option value="王静合伙人">王静合伙人</option>
-           <option value="李明律师">李明律师</option>
-           <option value="赵合律师">赵合律师</option>
-           <option value="黄律师">黄律师</option>
-           <option value="陈宇律师">陈宇律师</option>
-         </select>
-         <select id="addShareMemberPerm" class="inline-select" style="height:34px;">
-           <option value="可读">可读</option>
-           <option value="可编辑">可编辑</option>
-         </select>
-         <button class="pill-btn primary sm" onclick="addShareMemberFromManage('${a.id}')">+ 单独分享文件</button>
-       </div>
+       ${isOwner ? `
+         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+           <select id="addShareMemberName" class="inline-select" style="flex:1;min-width:130px;height:34px;">
+             <option value="王静合伙人">王静合伙人</option>
+             <option value="李明律师">李明律师</option>
+             <option value="赵合律师">赵合律师</option>
+             <option value="黄律师">黄律师</option>
+             <option value="陈宇律师">陈宇律师</option>
+           </select>
+           <select id="addShareMemberPerm" class="inline-select" style="height:34px;">
+             <option value="可读">可读</option>
+             <option value="可编辑">可编辑</option>
+           </select>
+           <button class="pill-btn primary sm" onclick="addShareMemberFromManage('${a.id}')">+ 单独分享文件</button>
+         </div>
+       ` : ''}
      </div>`,
-    `<button class="pill-btn secondary sm" onclick="closeModal()">完成</button>`
+    `<button class="pill-btn secondary sm" onclick="closeModal()">${isOwner ? '完成' : '关闭'}</button>`
   );
 }
 
 function updateShareMemberPerm(artifactId, idx, newPerm) {
   const a = state.artifacts.find(x => x.id === artifactId);
-  if (!a || !a.sharedWith || !a.sharedWith[idx]) return;
+  if (!a || a.ownership === 'shared' || !a.sharedWith || !a.sharedWith[idx]) return;
   const member = a.sharedWith[idx];
   member.perm = newPerm;
   state.auditLogs.unshift({
@@ -5078,7 +5128,7 @@ function updateShareMemberPerm(artifactId, idx, newPerm) {
 
 function removeShareMember(artifactId, idx) {
   const a = state.artifacts.find(x => x.id === artifactId);
-  if (!a || !a.sharedWith || !a.sharedWith[idx]) return;
+  if (!a || a.ownership === 'shared' || !a.sharedWith || !a.sharedWith[idx]) return;
   const removed = a.sharedWith.splice(idx, 1)[0];
   state.auditLogs.unshift({
     time: nowHHMM(),
@@ -5091,7 +5141,7 @@ function removeShareMember(artifactId, idx) {
 
 function addShareMemberFromManage(artifactId) {
   const a = state.artifacts.find(x => x.id === artifactId);
-  if (!a) return;
+  if (!a || a.ownership === 'shared') return;
   if (!Array.isArray(a.sharedWith)) a.sharedWith = [];
   const name = document.getElementById('addShareMemberName')?.value || '王静合伙人';
   const perm = document.getElementById('addShareMemberPerm')?.value || '可读';
@@ -5150,9 +5200,9 @@ function renderArtifactFileRows(files, showOriginBadge) {
           </div>
         </div>
         <div class="artifact-file-actions">
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">共享权限${totalShareCount ? ` (${totalShareCount})` : ''}</button>
+          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}</button>
           <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
+          ${!isSharedToMe ? `<button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>` : ''}
           ${showOriginBadge
             ? (isSession
                 ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
@@ -5223,11 +5273,13 @@ function renderArtifacts() {
     const projInvited = projObj ? getProjectSharedMembers(projObj) : [];
     const invitedBarHtml = (!isSession && projObj)
       ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-soft);border:1px solid var(--hairline);border-radius:12px;">
-           <span style="font-size:12.5px;font-weight:600;color:var(--ink);">📤 我邀请的项目成员（${projInvited.length} 人）：</span>
+           <span style="font-size:12.5px;font-weight:600;color:var(--ink);">${isShared ? '👥 共享成员列表' : '📤 我邀请的项目成员'}（${projInvited.length} 人）：</span>
            ${projInvited.length
              ? projInvited.map(m => `<span class="rule-tag" style="background:var(--bg);border:1px solid var(--hairline);color:var(--ink-secondary);">${escapeHtml(m.name)}（${escapeHtml(m.perm)}）</span>`).join('')
              : `<span class="ac-meta">暂未邀请协作者（仅自己可见）</span>`}
-           <button class="text-link" style="font-size:12px;margin-left:auto;" onclick="openShareProjectModal('${projObj.id}')">管理共享与权限 →</button>
+           ${!isShared
+             ? `<button class="text-link" style="font-size:12px;margin-left:auto;" onclick="openShareProjectModal('${projObj.id}')">管理共享与权限 →</button>`
+             : `<span class="ac-meta" style="margin-left:auto;">仅所属人可修改权限或移除成员</span>`}
          </div>`
       : '';
 
@@ -5250,7 +5302,7 @@ function renderArtifacts() {
             </div>
             ${isSession
               ? `<button class="pill-btn primary sm" onclick="switchView('chat','${col.targetId}')">回到会话</button>`
-              : `<button class="pill-btn secondary sm" onclick="openShareProjectModal('${col.targetId}')">项目共享 (${projInvited.length})</button><button class="pill-btn primary sm" onclick="openProjectDetail('${col.targetId}')">进入项目</button>`}
+              : `${!isShared ? `<button class="pill-btn secondary sm" onclick="openShareProjectModal('${col.targetId}')">项目共享 (${projInvited.length})</button>` : `<button class="pill-btn secondary sm" onclick="openCollectionShareModal('${col.key}')">查看权限 (${projInvited.length})</button>`}<button class="pill-btn primary sm" onclick="openProjectDetail('${col.targetId}')">进入项目</button>`}
           </div>
         </div>
         ${invitedBarHtml}
@@ -5329,11 +5381,11 @@ function renderArtifacts() {
     const topBadgeHtml = isShared
       ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(c.sharedBy)} 分享</span>`
       : (allInvited.length
-          ? `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">📤 已邀请 ${allInvited.length} 人</span>`
+          ? `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的</span>`
           : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">仅自己</span>`);
-    const invitedLineHtml = !isShared
-      ? `<div class="ac-meta" style="margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${allInvited.length ? `已邀请：${allInvited.map(m => `${escapeHtml(m.name)}（${escapeHtml(m.perm)}）`).join('、')}` : '暂未邀请其他协作者'}</div>`
-      : '';
+    const avatarStackHtml = allInvited.length
+      ? renderAvatarStackHtml(allInvited, `openCollectionShareModal('${c.key}')`)
+      : (!isShared ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openCollectionShareModal('${c.key}')">+ 分享</button>` : '');
     return `
       <div class="artifact-card artifact-col-card" onclick="openArtifactCollection('${c.key}')">
         <div class="artifact-col-top">
@@ -5348,18 +5400,84 @@ function renderArtifacts() {
         <div>
           <div class="artifact-title" style="font-size:15px;">${escapeHtml(c.title)}</div>
           <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(c.desc)}</div>
-          ${invitedLineHtml}
         </div>
-        <div class="artifact-foot" style="padding-top:4px;">
-          <span class="${isSession ? 'artifact-session' : 'artifact-proj'}">${isSession ? '会话成果' : '项目成果'}</span>
-          <div style="display:flex;align-items:center;gap:10px;">
-            ${(!isShared && !isSession && projObj) ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openShareProjectModal('${projObj.id}')">管理共享</button>` : ''}
-            <span class="text-link" style="font-size:12px;">查看文件列表 →</span>
+        <div class="artifact-foot" style="padding-top:6px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="${isSession ? 'artifact-session' : 'artifact-proj'}">${isSession ? '会话' : '项目'}</span>
+            ${avatarStackHtml}
           </div>
+          <span class="text-link" style="font-size:12px;flex-shrink:0;">查看文件 →</span>
         </div>
       </div>
     `;
   }).join('') + `</div>`;
+}
+
+function getAvatarShortLabel(name) {
+  const clean = (name || '').replace(/（.*?）/g, '').replace(/(合伙人|律师)$/g, '');
+  return clean.slice(0, 2) || name.slice(0, 2) || '协';
+}
+
+function renderAvatarStackHtml(members, onclickExpr) {
+  const grads = [
+    'linear-gradient(135deg, #2563EB 0%, #10B981 100%)',
+    'linear-gradient(135deg, #4338CA 0%, #2563EB 100%)',
+    'linear-gradient(135deg, #0D9488 0%, #3B82F6 100%)'
+  ];
+  const shown = members.slice(0, 3);
+  const extra = members.length - 3;
+  const circles = shown.map((m, idx) =>
+    `<span class="avatar-circle" style="background:${grads[idx % grads.length]};" title="${escapeHtml(m.name)}（${escapeHtml(m.perm)}）">${escapeHtml(getAvatarShortLabel(m.name))}</span>`
+  ).join('');
+  const moreHtml = extra > 0 ? `<span class="avatar-more">+${extra}</span>` : '';
+  return `<span class="avatar-stack" title="点击查看 ${members.length} 位有权限成员" onclick="event.stopPropagation();${onclickExpr}">${circles}${moreHtml}<span class="ac-meta" style="margin-left:5px;font-size:11.5px;">${members.length}人</span></span>`;
+}
+
+function openCollectionShareModal(colKey) {
+  const cols = getArtifactCollections('all');
+  const col = cols.find(c => c.key === colKey);
+  if (!col) return;
+  const isSession = col.sourceType === 'session';
+  const isShared = col.ownership === 'shared';
+
+  if (!isShared && !isSession && col.targetId) {
+    openShareProjectModal(col.targetId);
+    return;
+  }
+  if (!isShared && isSession && col.items.length) {
+    openManageShareModal(col.items[0].id);
+    return;
+  }
+
+  // Read-only view for items shared with me
+  const projObj = (!isSession && col.targetId) ? state.projects.find(x => x.id === col.targetId) : null;
+  const projMembers = projObj ? getProjectSharedMembers(projObj) : [];
+  const allMembers = [...projMembers];
+  col.items.forEach(item => {
+    (item.sharedWith || []).forEach(m => {
+      if (!allMembers.some(x => x.name === m.name)) allMembers.push(m);
+    });
+  });
+
+  const rowsHtml = allMembers.length
+    ? allMembers.map(m => `
+        <div class="muse-row">
+          <div class="muse-row-main">
+            <div class="muse-row-title">${escapeHtml(m.name)}</div>
+          </div>
+          <span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-secondary);">${escapeHtml(m.perm)}</span>
+        </div>
+      `).join('')
+    : `<div class="muse-row"><div class="muse-row-sub">暂无其他共享成员记录。</div></div>`;
+
+  openModal(
+    `查看共享成员与权限 · ${col.title}`,
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div class="ac-meta">由 <strong>${escapeHtml(col.sharedBy || '同事')}</strong> 分享给你 · 共 ${allMembers.length} 人有权限（仅所属人可编辑权限或移除成员）</div>
+       <div class="muse-group">${rowsHtml}</div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>`
+  );
 }
 
 /* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
