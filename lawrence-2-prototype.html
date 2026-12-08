@@ -2134,7 +2134,10 @@
   }
   .artifact-file-icon.doc { background: #DBEAFE; color: #1D4ED8; }
   .artifact-file-icon.sheet { background: #DCFCE7; color: #15803D; }
-  .artifact-file-icon.web { background: #EEF2FF; color: #4338CA; }
+  .artifact-file-icon.web, .artifact-file-icon.html { background: #EEF2FF; color: #4338CA; }
+  .artifact-file-icon.ppt { background: #FFEDD5; color: #C2410C; }
+  .artifact-file-icon.pdf { background: #FEE2E2; color: #B91C1C; }
+  .artifact-file-icon.md { background: #F1F5F9; color: #334155; }
   .artifact-file-actions {
     display: flex;
     align-items: center;
@@ -3007,6 +3010,156 @@
     box-shadow: var(--shadow-modal);
     display: flex; flex-direction: column;
     overflow: hidden;
+    transition: width 0.18s ease;
+  }
+  .modal-box.preview-wide {
+    width: min(780px, 95vw);
+    max-height: 88vh;
+  }
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    border-radius: 11px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    flex-wrap: wrap;
+  }
+  .preview-paper {
+    background: #FFFFFF;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 26px 30px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .preview-paper.serif { font-family: var(--font-serif); }
+  .preview-pdf-header {
+    border-bottom: 2px solid #C81E1E;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .preview-pdf-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 10px;
+    border: 1.5px solid #C81E1E;
+    color: #C81E1E;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    transform: rotate(-3deg);
+  }
+  .preview-xlsx-wrap {
+    border: 1px solid var(--hairline);
+    border-radius: 11px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .preview-xlsx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .preview-xlsx-table th, .preview-xlsx-table td {
+    border: 1px solid var(--hairline-soft);
+    padding: 8px 11px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .preview-xlsx-table thead th {
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-weight: 600;
+    text-align: center;
+    font-size: 11.5px;
+  }
+  .preview-xlsx-rownum {
+    width: 34px;
+    text-align: center !important;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-size: 11.5px;
+  }
+  .preview-xlsx-sheets {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background: var(--surface-soft);
+    border-top: 1px solid var(--hairline);
+    font-size: 11.5px;
+  }
+  .preview-sheet-tab {
+    padding: 3px 10px;
+    border-radius: 6px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .preview-sheet-tab.active {
+    background: #FFFFFF;
+    color: #15803D;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+  .preview-ppt-stage {
+    background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #1E3A8A 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 26px 30px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 10px 28px rgba(30, 27, 75, 0.22);
+  }
+  .preview-ppt-thumbs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-top: 4px;
+  }
+  .preview-ppt-thumb {
+    flex: 1;
+    min-width: 110px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--hairline);
+    background: var(--surface-soft);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .preview-ppt-thumb.active {
+    border-color: var(--tech-blue);
+    background: var(--tech-blue-tint);
+    color: var(--tech-blue);
+    font-weight: 600;
+  }
+  .preview-code-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 11px;
+    padding: 16px 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre-wrap;
   }
   .modal-head {
     padding: 18px 22px 12px;
@@ -4254,6 +4407,50 @@ const state = {
         ['香港 SPV 股息预提税', '5% 优惠税率'],
         ['境内间接转让申报', '适用 7 号公告']
       ]
+    },
+    {
+      id: 'xinghai-ppt',
+      kind: 'ppt',
+      ext: 'pptx',
+      kindLabel: '演示 · .pptx',
+      title: '星海跨境并购交易架构汇报',
+      sub: '4 页管理层汇报 · 含交易对价、香港法赔限与交割路径',
+      sourceType: 'project',
+      ownership: 'mine',
+      projectId: 'xinghai',
+      projectName: '星海跨境并购案',
+      updated: '今天 16:10',
+      previewText: '交易结构总览、第 8.2 条 500 万赔限风控对比及 12/28 交割里程碑……'
+    },
+    {
+      id: 'patent-pdf',
+      kind: 'pdf',
+      ext: 'pdf',
+      kindLabel: 'PDF · .pdf',
+      title: '华东专利侵权法律意见书（盖章版）',
+      sub: '正式法律意见书 · 含现有技术抗辩与侵权比对结论',
+      sourceType: 'project',
+      ownership: 'mine',
+      projectId: 'patent',
+      projectName: '华东专利侵权案',
+      updated: '昨天 15:40',
+      previewText: '经比对涉案专利权利要求 1-4，目标产品技术特征落入现有技术公知范围，具备充分抗辩基础……'
+    },
+    {
+      id: 'shenghua-md',
+      kind: 'md',
+      ext: 'md',
+      kindLabel: 'Markdown · .md',
+      title: '盛华医疗出海合规审查备忘录',
+      sub: '主聊天生成 · GDPR 标准合同条款（SCC）与去标识化清单',
+      sourceType: 'session',
+      ownership: 'mine',
+      sessionId: 'main',
+      sessionName: '主聊天',
+      projectId: null,
+      projectName: null,
+      updated: '今天 13:50',
+      previewText: '# 盛华医疗欧盟出海合规备忘录\n- 临床试验去标识化豁免边界\n- 标准合同条款（SCC）备案清单'
     }
   ],
 
@@ -5919,9 +6116,19 @@ function addShareMemberFromManage(artifactId) {
   showToast(`已共享给 ${name}（${perm}）`);
 }
 
+function getArtifactBadgeText(a) {
+  const ext = (a.ext || '').toLowerCase();
+  if (ext === 'pptx' || a.kind === 'ppt') return 'P';
+  if (ext === 'pdf' || a.kind === 'pdf') return 'PDF';
+  if (ext === 'md' || a.kind === 'md') return 'MD';
+  if (ext === 'html' || a.kind === 'web') return 'H';
+  if (ext === 'xlsx' || ext === 'xls' || a.kind === 'sheet') return 'X';
+  return 'W';
+}
+
 function renderArtifactFileRows(files, showOriginBadge) {
   return files.map(a => {
-    const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
+    const badgeTxt = getArtifactBadgeText(a);
     const isSession = a.sourceType === 'session';
     const isSharedToMe = a.ownership === 'shared';
     const proj = a.projectId ? state.projects.find(x => x.id === a.projectId) : null;
@@ -8392,13 +8599,17 @@ chatInputEl.addEventListener('input', () => {
 });
 
 /* ==================== MODALS ==================== */
-function openModal(title, bodyHTML, footHTML) {
+function openModal(title, bodyHTML, footHTML, wide) {
+  document.querySelector('.modal-box')?.classList.toggle('preview-wide', !!wide);
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = bodyHTML;
   document.getElementById('modalFoot').innerHTML = footHTML || `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>`;
   document.getElementById('modalBackdrop').classList.add('open');
 }
-function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.querySelector('.modal-box')?.classList.remove('preview-wide');
+}
 
 function openFeedModal() {
   const activeSrc = state.feedSources.filter(f => f.enabled).length;
@@ -8427,87 +8638,218 @@ function openFeedModal() {
   );
 }
 
-function openArtifactModal(kind) {
-  const shareOnlyBtn = `<button class="pill-btn secondary sm" onclick="closeModal();openShareFileModal('${kind}')">仅分享此文件</button>`;
-  if (kind === 'doc') {
-    openModal(
-      '星海并购_SPA_v3_律师批注版',
-      `
-        <div class="summary-box serif">
-          <strong>第 8.2 条 卖方赔偿责任上限</strong><br/>
-          卖方在本协议项下因违反陈述与保证所承担的累计赔偿责任总额，不得超过<span class="diff-del">交易总对价的百分之三十（30%，即人民币 1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>所导致的损失，不受上述上限限制。本条款适用<span class="diff-ins">香港特别行政区法律</span>管辖。
-        </div>
-        <div class="ac-meta">已按已启用的「跨境并购 SPA 审查红线」规则补齐欺诈与权属瑕疵不封顶例外。</div>
-      `,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
-       ${shareOnlyBtn}
-       <button class="pill-btn primary sm" onclick="closeModal();exportDocx('星海并购_SPA_v3_律师批注版.docx')">导出 Word (.docx)</button>`
-    );
-  } else if (kind === 'sheet') {
-    openModal(
-      '尽调问题与整改清单',
-      `<div class="muse-group">
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#01 境外 SPV 预提所得税口径</div><div class="muse-row-sub">李明律师跟进中</div></div><span class="ac-status">进行中</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#02 卖方核心专利质押解押证明</div><div class="muse-row-sub">VDR 已收扫描件</div></div><span class="ac-status">已闭环</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">#03 境外主体完税证明盖章件</div><div class="muse-row-sub">自动任务跟踪补件中</div></div><span class="ac-status" style="color:var(--red-ink);">待补件</span></div>
-       </div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
-    );
-  } else if (kind === 'zhisuan-ts') {
-    openModal(
-      '智算 A 轮 Term Sheet 修订对照',
-      `<div class="summary-box serif">
-         <strong>第 7.3 条 回购权触发与利率</strong><br/>
-         如公司未于约定日期前取得相关算力业务许可，投资方有权要求按投资本金加计<span class="diff-del">年化百分之十（10%）复利</span><span class="diff-ins">年化百分之八（8%）单利</span>回购全部或部分优先股；创始人个人不承担超出其所持股权价值之外的连带责任。
-       </div>
-       <div class="ac-meta">已按已启用的「投融资 SHA / Term Sheet 审查规则」核验。</div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
-       ${shareOnlyBtn}
-       <button class="pill-btn primary sm" onclick="closeModal();exportDocx('智算A轮_TermSheet_修订对照.docx')">导出 Word (.docx)</button>`
-    );
-  } else if (kind === 'gaoxin-esop') {
-    openModal(
-      '高新生物 ESOP 期权池方案测算',
-      `<div class="muse-group">
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">总期权池规模</div><div class="muse-row-sub">4 年成熟期（首年 25% 悬崖期，其后按季成熟）</div></div><span class="ac-status">12.0%</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">核心研发团队首批授予（18 人）</div><div class="muse-row-sub">含 IP 职务成果归属与离职回购条款</div></div><span class="ac-status">7.5%</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">管理层与后续引入预留池</div><div class="muse-row-sub">由董事会薪酬委员会审批授予</div></div><span class="ac-status">4.5%</span></div>
-       </div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
-    );
-  } else if (kind === 'litigation-timeline') {
-    openModal(
-      '沪民初 1082 号诉讼时间轴与证据图谱',
-      `<div class="progress-bar" style="height:6px;"><span style="width:55%"></span></div>
-       <div class="muse-group">
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">11 月 20 日 · 法院正式立案受理</div><div class="muse-row-sub">已归档起诉状、授权委托书及管辖材料</div></div><span class="ac-status">已完成</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 10 日 09:30 · 庭前质证演练</div><div class="muse-row-sub">12 份核心证据链已关联对应争议焦点</div></div><span class="ac-status">待确认</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 15 日 · 举证期限届满</div><div class="muse-row-sub">倒计时 8 天 · 需提交三栏质证意见终稿</div></div><span class="ac-status" style="color:var(--red-ink);">关键节点</span></div>
-       </div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
-    );
-  } else if (kind === 'side-cap-calc') {
-    openModal(
-      '500 万赔限与税务披露测算对比表',
-      `<div class="muse-group">
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">一般商业违约赔偿上限</div><div class="muse-row-sub">压降至人民币 500 万元（原方案 1,500 万元）</div></div><span class="ac-status">500 万元</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">税务专项保证与权属瑕疵</div><div class="muse-row-sub">独立于总赔限之外，避免税局追溯挤占商业赔付额度</div></div><span class="ac-status">单列不封顶</span></div>
-       </div>
-       <div class="ac-meta">来源：独立旁聊「星海 SPA 赔限测算」（未归属任何正式项目）。</div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
-    );
-  } else {
-    openModal(
-      '星海交割先决条件看板（5 / 7）',
-      `<div class="progress-bar" style="height:6px;"><span style="width:72%"></span></div>
-       <div class="muse-group">
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-1 ~ CP-5 · 董事会决议、核心团队竞业与 IP 核验</div></div><span class="ac-status">已完成</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-6 · SPA 第 8.2 条修订定稿</div></div><span class="ac-status">待确认发出</span></div>
-         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">CP-7 · 境外主体完税证明盖章件</div></div><span class="ac-status">跟进中</span></div>
-       </div>`,
-      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
-    );
+window._previewState = { slideIdx: 0, pdfPage: 1, rawMode: false };
+
+function getArtifactFormat(a) {
+  if (!a) return 'docx';
+  if (a.ext) return a.ext.toLowerCase();
+  if (a.kind === 'sheet') return 'xlsx';
+  if (a.kind === 'web') return 'html';
+  if (a.kind === 'ppt') return 'pptx';
+  if (a.kind === 'pdf') return 'pdf';
+  if (a.kind === 'md') return 'md';
+  return 'docx';
+}
+
+function setPreviewSlide(id, idx) {
+  window._previewState.slideIdx = idx;
+  openArtifactModal(id, true);
+}
+
+function setPreviewPdfPage(id, page) {
+  window._previewState.pdfPage = page;
+  openArtifactModal(id, true);
+}
+
+function togglePreviewRaw(id) {
+  window._previewState.rawMode = !window._previewState.rawMode;
+  openArtifactModal(id, true);
+}
+
+function openArtifactModal(id, keepState) {
+  if (!keepState) {
+    window._previewState = { slideIdx: 0, pdfPage: 1, rawMode: false };
   }
+  const a = state.artifacts.find(x => x.id === id) || state.artifacts[0];
+  const fmt = getArtifactFormat(a);
+  const shareOnlyBtn = `<button class="pill-btn secondary sm" onclick="closeModal();openShareFileModal('${a.id}')">仅分享此文件</button>`;
+  const downloadBtn = `<button class="pill-btn primary sm" onclick="closeModal();exportDocx('${escapeHtml(a.title)}.${fmt}')">下载 .${fmt}</button>`;
+
+  let bodyHtml = '';
+
+  if (fmt === 'docx') {
+    const isZhisuan = a.id === 'zhisuan-ts';
+    const isPatentEv = a.id === 'shared-patent-evidence';
+    const clauseHtml = isZhisuan ? `
+      <div style="margin-bottom:14px;"><strong>第 7.3 条 回购权触发与利率</strong></div>
+      <p>如公司未于约定日期前取得相关算力业务许可，投资方有权要求按投资本金加计<span class="diff-del">年化百分之十（10%）复利</span><span class="diff-ins">年化百分之八（8%）单利</span>回购全部或部分优先股；创始人个人不承担超出其所持股权价值之外的连带责任。</p>
+      <p style="margin-top:12px;color:var(--ink-secondary);">第 7.4 条 排他期顺延：双方同意排他期自原定届满日起顺延 45 个自然日，以便完成算力牌照前置核验。</p>
+    ` : (isPatentEv ? `
+      <div style="margin-bottom:14px;"><strong>华东专利侵权案件 · 核心证据比对摘要（共 12 项）</strong></div>
+      <p>1. <strong>证据 #03（公知技术文献）</strong>：涉案专利权利要求 1 的核心参数区间在申请日前 14 个月已于公开行业白皮书披露。</p>
+      <p style="margin-top:8px;">2. <strong>证据 #07（第三方检测报告）</strong>：被诉产品实测结构未落入涉案专利权利要求 1 保护范围，具备不侵权与现有技术双重抗辩基础。</p>
+    ` : `
+      <div style="margin-bottom:14px;"><strong>第 8.2 条 卖方赔偿责任上限（律师批注修订稿）</strong></div>
+      <p>卖方在本协议项下因违反陈述与保证所承担的累计赔偿责任总额，不得超过<span class="diff-del">交易总对价的百分之三十（30%，即人民币 1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>所导致的损失，不受上述上限限制。本条款适用<span class="diff-ins">香港特别行政区法律</span>管辖。</p>
+      <p style="margin-top:12px;color:var(--ink-secondary);">[批注 · 张明轩]：已按「跨境并购 SPA 审查红线 v3.2」补齐欺诈与权属瑕疵不封顶例外，避免税务追溯金额挤压一般违约赔付额度。</p>
+    `);
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>Word 在线预览 (.docx)</strong> · 支持修订对照与批注阅读</span>
+        <span>${escapeHtml(a.updated)} · ${escapeHtml(a.projectName || a.sessionName || '工作区')}</span>
+      </div>
+      <div class="preview-paper serif">${clauseHtml}</div>
+    `;
+  } else if (fmt === 'xlsx' || fmt === 'xls') {
+    const sheetData = a.id === 'gaoxin-esop' ? [
+      ['核心研发团队（18 人）', '7.5%', '4 年成熟期（1 年悬崖）', '已确认'],
+      ['管理层预留激励池', '4.5%', '董事会薪酬委员会审批', '预留中'],
+      ['总期权池规模合计', '12.0%', '含 IP 归属与离职回购条款', '生效中']
+    ] : (a.id === 'side-cap-calc' ? [
+      ['一般商业违约赔限', '人民币 500 万元', '较原方案压降 1,000 万', '已采纳'],
+      ['税务专项保证与权属瑕疵', '单列不封顶', '避免税局追溯挤占商业额度', '建议单列']
+    ] : (a.id === 'shared-tax-memo' ? [
+      ['香港 SPV 股息预提税', '5% 优惠税率', '需满足受益所有人实质经营', '已对齐'],
+      ['境内间接转让申报', '适用 7 号公告', '交易完成后 30 日内完成备查', '待执行']
+    ] : [
+      ['#01 境外 SPV 预提所得税口径', '李明律师', '核对 7 号公告适用边界', '进行中'],
+      ['#02 卖方核心专利质押解押证明', 'VDR 资料室', '已收到盖章扫描件', '已闭环'],
+      ['#03 境外主体完税证明盖章件', '自动任务盯梢', '等待卖方财务补传', '待补件']
+    ]));
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>Excel 在线表格预览 (.${fmt})</strong> · 只读预览模式</span>
+        <span>共 ${sheetData.length} 行 · ${escapeHtml(a.updated)}</span>
+      </div>
+      <div class="preview-xlsx-wrap">
+        <table class="preview-xlsx-table">
+          <thead><tr><th></th><th>A · 事项 / 科目</th><th>B · 数值 / 负责方</th><th>C · 口径说明</th><th>D · 状态</th></tr></thead>
+          <tbody>
+            ${sheetData.map((r, i) => `
+              <tr>
+                <td class="preview-xlsx-rownum">${i + 1}</td>
+                <td><strong>${escapeHtml(r[0])}</strong></td>
+                <td>${escapeHtml(r[1])}</td>
+                <td style="color:var(--ink-secondary);">${escapeHtml(r[2])}</td>
+                <td><span class="rule-tag" style="${r[3] === '待补件' ? 'background:var(--red-tint);color:var(--red-ink);' : (r[3] === '已闭环' || r[3] === '已对齐' || r[3] === '生效中' ? 'background:var(--green-tint);color:var(--green-ink);' : '')}">${escapeHtml(r[3])}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div class="preview-xlsx-sheets">
+          <span class="preview-sheet-tab active">Sheet1 · 主台账</span>
+          <span class="preview-sheet-tab">Sheet2 · 口径测算</span>
+        </div>
+      </div>
+    `;
+  } else if (fmt === 'pptx' || fmt === 'ppt') {
+    const slides = [
+      { title: '星海跨境并购案 · 交易架构与风控汇报', sub: 'WiseLaw 跨境并购组 · 2026 年 12 月', points: ['交易标的：星海科技香港 SPV 100% 股权收购', '适用法律：香港特别行政区法律 + HKIAC 仲裁', '目标交割日：2026 年 12 月 28 日（当前先决条件完成 72%）'] },
+      { title: 'SPA 第 8.2 条赔限谈判对比（1,500 万 → 500 万）', sub: '已通过「跨境并购 SPA 审查红线 v3.2」核验', points: ['一般商业违约累计赔偿上限压降至人民币 500 万元', '欺诈、故意不当行为、税务隐瞒与权属瑕疵单列不封顶', '高伟绅律所已原则同意口径，待发正式修订邮件'] },
+      { title: '交割前最后 3 项关键里程碑', sub: '剩余 20 天倒计时安排', points: ['12/10：确认境外主体完税证明盖章扫描件入库', '12/13：首期定金退还窗口截止日复核', '12/25：与黄律师完成全部脱敏信息终审'] }
+    ];
+    const idx = Math.max(0, Math.min(slides.length - 1, window._previewState.slideIdx || 0));
+    const cur = slides[idx];
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>PPT 在线演示预览 (.${fmt})</strong> · 第 ${idx + 1} / ${slides.length} 页</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" ${idx === 0 ? 'disabled' : ''} onclick="setPreviewSlide('${a.id}', ${idx - 1})">上一页</button>
+          <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" ${idx === slides.length - 1 ? 'disabled' : ''} onclick="setPreviewSlide('${a.id}', ${idx + 1})">下一页</button>
+        </div>
+      </div>
+      <div class="preview-ppt-stage">
+        <div>
+          <div style="font-size:11.5px;opacity:0.78;margin-bottom:6px;">${escapeHtml(cur.sub)}</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.35;">${escapeHtml(cur.title)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${cur.points.map(pt => `<div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:9px 13px;font-size:13px;">• ${escapeHtml(pt)}</div>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.7;">
+          <span>WiseLaw Lawrence 2.0 · 内部保密</span>
+          <span>Slide ${idx + 1} / ${slides.length}</span>
+        </div>
+      </div>
+      <div class="preview-ppt-thumbs">
+        ${slides.map((s, i) => `<button class="preview-ppt-thumb ${i === idx ? 'active' : ''}" onclick="setPreviewSlide('${a.id}', ${i})">${i + 1}. ${escapeHtml(s.title.slice(0, 12))}…</button>`).join('')}
+      </div>
+    `;
+  } else if (fmt === 'pdf') {
+    const pages = [
+      { heading: '一、出具意见背景与核查范围', body: '受贵司委托，本所就华东专利侵权纠纷案涉案专利（ZL20211088XXXX.X）权利要求 1–4 之稳定性及现有技术抗辩可行性，核查了涉案专利公告文本、第三方技术检测报告及 12 份公知技术证据，现出具本正式法律意见书。' },
+      { heading: '二、现有技术抗辩与不侵权比对结论', body: '经逐项特征比对，被诉产品之核心结构参数在涉案专利申请日前 14 个月已于公开行业白皮书完整披露；同时实测参数未落入权利要求 1 数值区间，依法构成《专利法》第六十七条规定的现有技术抗辩与不侵权抗辩。' }
+    ];
+    const page = Math.max(1, Math.min(pages.length, window._previewState.pdfPage || 1));
+    const cur = pages[page - 1];
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>PDF 在线阅读器 (.pdf)</strong> · 第 ${page} / ${pages.length} 页 · 100%</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" ${page === 1 ? 'disabled' : ''} onclick="setPreviewPdfPage('${a.id}', ${page - 1})">上一页</button>
+          <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" ${page === pages.length ? 'disabled' : ''} onclick="setPreviewPdfPage('${a.id}', ${page + 1})">下一页</button>
+        </div>
+      </div>
+      <div class="preview-paper serif">
+        <div class="preview-pdf-header">
+          <div>
+            <div style="font-family:var(--font-sans);font-size:11px;color:#C81E1E;font-weight:700;letter-spacing:0.06em;">WISELAW 律师事务所 · 正式法律意见书</div>
+            <div style="font-size:17px;font-weight:700;margin-top:2px;">${escapeHtml(a.title)}</div>
+          </div>
+          <span class="preview-pdf-stamp">已核验归档</span>
+        </div>
+        <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(cur.heading)}</div>
+        <p>${escapeHtml(cur.body)}</p>
+        <div style="margin-top:22px;text-align:right;font-family:var(--font-sans);font-size:12px;color:var(--ink-muted);">第 ${page} 页 / 共 ${pages.length} 页</div>
+      </div>
+    `;
+  } else if (fmt === 'md') {
+    const rawMd = `# 盛华医疗欧盟出海合规审查备忘录\n\n> 生成来源：主聊天 × 微信跨端记忆同步 · 适用欧盟 GDPR & 中国网信办数据出境新规\n\n## 1. 核心合规结论\n- **临床试验去标识化数据**：满足不可逆匿名化标准时，可豁免标准合同（SCC）备案。\n- **受试者个人健康信息**：涉及跨境传输的，需签署欧盟 SCC 并完成境内出境影响自评估。\n\n## 2. 待客户法务确认字段\n- [x] 境外接收方数据保护官（DPO）联系方式\n- [ ] 临床中心服务器存放地（法兰克福 / 都柏林）`;
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>Markdown 在线预览 (.md)</strong></span>
+        <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" onclick="togglePreviewRaw('${a.id}')">${window._previewState.rawMode ? '切换渲染视图' : '查看 Markdown 原文'}</button>
+      </div>
+      ${window._previewState.rawMode ? `<div class="preview-code-box">${escapeHtml(rawMd)}</div>` : `
+        <div class="preview-paper">
+          <h3 style="font-size:17px;margin-bottom:10px;">盛华医疗欧盟出海合规审查备忘录</h3>
+          <div style="border-left:3px solid var(--tech-blue);padding:6px 12px;background:var(--surface-soft);color:var(--ink-secondary);font-size:12.5px;margin-bottom:14px;">生成来源：主聊天 × 微信跨端记忆同步 · 适用欧盟 GDPR &amp; 中国网信办数据出境新规</div>
+          <div style="font-weight:700;margin-bottom:6px;">1. 核心合规结论</div>
+          <ul style="padding-left:18px;margin-bottom:14px;">
+            <li><strong>临床试验去标识化数据</strong>：满足不可逆匿名化标准时，可豁免标准合同（SCC）备案。</li>
+            <li><strong>受试者个人健康信息</strong>：涉及跨境传输的，需签署欧盟 SCC 并完成境内出境影响自评估。</li>
+          </ul>
+          <div style="font-weight:700;margin-bottom:6px;">2. 待客户法务确认字段</div>
+          <div>☑ 境外接收方数据保护官（DPO）联系方式<br/>☐ 临床中心服务器存放地（法兰克福 / 都柏林）</div>
+        </div>
+      `}
+    `;
+  } else {
+    const rawHtml = `<!DOCTYPE html>\n<html lang="zh-CN">\n<body>\n  <h2>${escapeHtml(a.title)}</h2>\n  <div class="progress-bar" value="${a.progress || 72}%"></div>\n  <ul>\n    ${(a.rows || []).map(r => `<li>${escapeHtml(r[0])} — ${escapeHtml(r[1])}</li>`).join('\n    ')}\n  </ul>\n</body>\n</html>`;
+    bodyHtml = `
+      <div class="preview-toolbar">
+        <span><strong>HTML 在线网页预览 (.html)</strong></span>
+        <button class="pill-btn secondary sm" style="height:26px;padding:0 10px;" onclick="togglePreviewRaw('${a.id}')">${window._previewState.rawMode ? '切换渲染页面' : '查看 HTML 源码'}</button>
+      </div>
+      ${window._previewState.rawMode ? `<div class="preview-code-box">${escapeHtml(rawHtml)}</div>` : `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="progress-bar" style="height:7px;"><span style="width:${a.progress || 72}%"></span></div>
+          <div class="muse-group">
+            ${(a.rows || []).map(r => `<div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">${escapeHtml(r[0])}</div></div><span class="ac-status">${escapeHtml(r[1])}</span></div>`).join('')}
+          </div>
+        </div>
+      `}
+    `;
+  }
+
+  openModal(
+    a.title,
+    bodyHtml,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
+     ${shareOnlyBtn}
+     ${downloadBtn}`,
+    true
+  );
 }
 
 let newProjModalSource = '此电脑';
