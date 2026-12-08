@@ -1896,6 +1896,62 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .artifact-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+  .artifact-file-list {
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .artifact-file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--hairline-soft);
+    cursor: pointer;
+    transition: background 0.13s;
+  }
+  .artifact-file-row:last-child { border-bottom: none; }
+  .artifact-file-row:hover { background: var(--surface-soft); }
+  .artifact-file-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .artifact-file-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .artifact-file-icon.doc { background: #DBEAFE; color: #1D4ED8; }
+  .artifact-file-icon.sheet { background: #DCFCE7; color: #15803D; }
+  .artifact-file-icon.web { background: #EEF2FF; color: #4338CA; }
+  .artifact-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
   .rule-tag {
     font-size: 11px;
     font-weight: 600;
@@ -2868,30 +2924,22 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 5: 成果库 (全部 / 文档 / 表格 / 网页) ==================== -->
+      <!-- ==================== VIEW 5: 成果库 (项目成果 / 会话成果卡片 -> 文件列表) ==================== -->
       <section class="view-panel" id="view-artifacts">
         <div class="page-scroll">
           <div class="page-inner wide">
-            <div class="page-head">
+            <div class="page-head" id="artifactsTopHead">
               <div>
                 <h1 class="page-h1">成果库</h1>
-                <p class="page-desc">所有会话与项目生成的交付产物，清晰区分「项目产物」与「独立会话产物」。</p>
+                <p class="page-desc">按「项目成果」与「会话成果」归集展示，点击卡片查看具体的产物文件列表。</p>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <select id="artifactSourceFilter" class="inline-select" onchange="switchArtifactSource(this.value)" title="按来源归属筛选">
-                  <option value="all">来源：全部</option>
-                  <option value="project">来源：项目产物</option>
-                  <option value="session">来源：会话产物</option>
-                </select>
-                <div class="seg-tabs" id="artifactsFilters">
-                  <button class="seg-tab active" id="atab-all" onclick="switchArtifactFilter('all')">全部</button>
-                  <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">文档</button>
-                  <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">表格</button>
-                  <button class="seg-tab" id="atab-web" onclick="switchArtifactFilter('web')">网页</button>
-                </div>
+              <div class="seg-tabs" id="artifactsSourceTabs">
+                <button class="seg-tab active" id="asrc-all" onclick="switchArtifactSource('all')">全部</button>
+                <button class="seg-tab" id="asrc-project" onclick="switchArtifactSource('project')">项目成果</button>
+                <button class="seg-tab" id="asrc-session" onclick="switchArtifactSource('session')">会话成果</button>
               </div>
             </div>
-            <div class="artifacts-grid" id="artifactsGrid"></div>
+            <div id="artifactsContent"></div>
           </div>
         </div>
       </section>
@@ -3071,6 +3119,7 @@ const state = {
   drawerTab: 'artifacts',
   artifactFilter: 'all',
   artifactSourceFilter: 'all',
+  artifactCollectionId: null,
   autoTab: 'once',
   autoStatusFilter: 'all',
   autoSort: 'recent',
@@ -4526,73 +4575,150 @@ function renderAutomations() {
 
 function switchArtifactSource(src) {
   state.artifactSourceFilter = src || 'all';
+  state.artifactCollectionId = null;
   renderArtifacts();
 }
 
-function renderArtifacts() {
-  ['all', 'doc', 'sheet', 'web'].forEach(k => {
-    document.getElementById('atab-' + k)?.classList.toggle('active', state.artifactFilter === k);
-  });
-  const srcEl = document.getElementById('artifactSourceFilter');
-  if (srcEl) srcEl.value = state.artifactSourceFilter || 'all';
+function openArtifactCollection(colKey) {
+  state.artifactCollectionId = colKey;
+  state.artifactFilter = 'all';
+  renderArtifacts();
+}
 
-  let list = state.artifacts.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
-  if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
-    list = list.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
-  }
-  const el = document.getElementById('artifactsGrid');
-  if (!list.length) {
-    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前筛选条件下暂无交付成果。</div>`;
+function backToArtifactsHome() {
+  state.artifactCollectionId = null;
+  state.artifactFilter = 'all';
+  renderArtifacts();
+}
+
+function getArtifactCollections() {
+  const map = new Map();
+  state.artifacts.forEach(a => {
+    const isSession = a.sourceType === 'session';
+    const key = isSession ? `session:${a.sessionId || 'main'}` : `project:${a.projectId}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        sourceType: isSession ? 'session' : 'project',
+        targetId: isSession ? (a.sessionId || 'main') : a.projectId,
+        title: isSession ? (a.sessionName || '独立会话') : a.projectName,
+        updated: a.updated,
+        items: []
+      });
+    }
+    map.get(key).items.push(a);
+  });
+  return Array.from(map.values());
+}
+
+function renderArtifacts() {
+  const topHead = document.getElementById('artifactsTopHead');
+  const container = document.getElementById('artifactsContent');
+  if (!container) return;
+
+  if (state.artifactCollectionId) {
+    if (topHead) topHead.style.display = 'none';
+    const cols = getArtifactCollections();
+    const col = cols.find(c => c.key === state.artifactCollectionId);
+    if (!col) {
+      state.artifactCollectionId = null;
+      renderArtifacts();
+      return;
+    }
+    const isSession = col.sourceType === 'session';
+    const files = col.items.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
+    const rowsHtml = files.map(a => {
+      const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
+      return `
+        <div class="artifact-file-row" onclick="openArtifactModal('${a.id}')">
+          <div class="artifact-file-left">
+            <div class="artifact-file-icon ${a.kind}">${badgeTxt}</div>
+            <div style="min-width:0;">
+              <div class="file-name">${escapeHtml(a.title)}</div>
+              <div class="file-meta">${escapeHtml(a.kindLabel)} · ${escapeHtml(a.sub)} · ${escapeHtml(a.updated)}</div>
+            </div>
+          </div>
+          <div class="artifact-file-actions">
+            <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
+            <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
+            ${a.kind === 'doc' ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); exportDocx('${escapeHtml(a.title)}.docx')">导出</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') || `<div class="empty-state">该筛选条件下暂无文件。</div>`;
+
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回成果库</button>
+        <div class="artifact-col-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="font-size:12px;padding:3px 10px;">${isSession ? '💬 会话成果' : '📁 项目成果'}</span>
+            <h2 style="font-size:19px;font-weight:700;color:var(--ink);margin:0;">${escapeHtml(col.title)}</h2>
+            <span class="ac-meta">共 ${col.items.length} 个产物文件</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="seg-tabs" id="artifactsFilters">
+              <button class="seg-tab ${state.artifactFilter === 'all' ? 'active' : ''}" onclick="switchArtifactFilter('all')">全部文件</button>
+              <button class="seg-tab ${state.artifactFilter === 'doc' ? 'active' : ''}" onclick="switchArtifactFilter('doc')">文档</button>
+              <button class="seg-tab ${state.artifactFilter === 'sheet' ? 'active' : ''}" onclick="switchArtifactFilter('sheet')">表格</button>
+              <button class="seg-tab ${state.artifactFilter === 'web' ? 'active' : ''}" onclick="switchArtifactFilter('web')">网页</button>
+            </div>
+            ${isSession
+              ? `<button class="pill-btn primary sm" onclick="switchView('chat','${col.targetId}')">回到会话</button>`
+              : `<button class="pill-btn primary sm" onclick="openProjectDetail('${col.targetId}')">进入项目</button>`}
+          </div>
+        </div>
+        <div class="artifact-file-list">${rowsHtml}</div>
+      </div>
+    `;
     return;
   }
-  el.innerHTML = list.map(a => {
-    let coverInner = '';
-    if (a.kind === 'doc') {
-      coverInner = `<div class="artifact-cover-preview">${escapeHtml(a.previewText)}</div>`;
-    } else if (a.kind === 'web') {
-      coverInner = `
-        <div style="display:flex;flex-direction:column;gap:7px;">
-          <div class="progress-bar" style="height:5px;"><span style="width:${a.progress || 70}%"></span></div>
-          <div class="artifact-mini-rows">
-            ${(a.rows || []).map(r => `<div class="artifact-mini-row"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
-          </div>
-        </div>`;
-    } else {
-      coverInner = `
-        <div class="artifact-mini-rows">
-          ${(a.rows || []).map(r => `<div class="artifact-mini-row"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
-        </div>`;
-    }
-    const isSession = a.sourceType === 'session';
-    const badgeHtml = isSession
-      ? `<span class="artifact-session" title="来自独立会话">💬 会话 · ${escapeHtml(a.sessionName || '独立会话')}</span>`
-      : `<span class="artifact-proj" title="来自项目">📁 项目 · ${escapeHtml(a.projectName)}</span>`;
-    const navBtnHtml = isSession
-      ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
-      : `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>`;
+
+  if (topHead) topHead.style.display = 'flex';
+  ['all', 'project', 'session'].forEach(k => {
+    document.getElementById('asrc-' + k)?.classList.toggle('active', (state.artifactSourceFilter || 'all') === k);
+  });
+
+  let cols = getArtifactCollections();
+  if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
+    cols = cols.filter(c => c.sourceType === state.artifactSourceFilter);
+  }
+
+  if (!cols.length) {
+    container.innerHTML = `<div class="empty-state">当前分类下暂无成果卡片。</div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="artifacts-grid">` + cols.map(c => {
+    const isSession = c.sourceType === 'session';
+    const previewRows = c.items.slice(0, 3).map(item => `
+      <div class="artifact-mini-row">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.title)}</span>
+        <span style="flex-shrink:0;">${escapeHtml(item.kindLabel.split(' · ')[0])}</span>
+      </div>
+    `).join('');
     return `
-      <div class="artifact-card" onclick="openArtifactModal('${a.id}')">
-        <div class="artifact-cover ${a.kind}">
+      <div class="artifact-card" onclick="openArtifactCollection('${c.key}')">
+        <div class="artifact-cover ${isSession ? 'web' : 'doc'}">
           <div class="artifact-cover-kicker">
-            <span>${escapeHtml(a.kindLabel)}</span>
-            <span style="color:var(--ink-faint);font-weight:500;">${escapeHtml(a.updated)}</span>
+            <span>${isSession ? '💬 会话成果' : '📁 项目成果'}</span>
+            <span style="color:var(--ink-faint);font-weight:500;">${c.items.length} 个文件</span>
           </div>
-          ${coverInner}
+          <div class="artifact-mini-rows">${previewRows}</div>
         </div>
         <div class="artifact-meta">
-          <div class="artifact-title">${escapeHtml(a.title)}</div>
-          <div class="artifact-sub">${escapeHtml(a.sub)}</div>
+          <div class="artifact-title">${escapeHtml(c.title)}</div>
+          <div class="artifact-sub">最近更新：${escapeHtml(c.updated)} · 点击卡片查看产物文件列表</div>
           <div class="artifact-foot">
-            ${badgeHtml}
+            <span class="${isSession ? 'artifact-session' : 'artifact-proj'}">${isSession ? '独立会话' : '项目归属'}</span>
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-              <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
-              ${navBtnHtml}
+              <span class="text-link" style="font-size:12px;">查看文件 (${c.items.length}) →</span>
             </div>
           </div>
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') + `</div>`;
 }
 
 /* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
