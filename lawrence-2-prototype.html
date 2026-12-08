@@ -3826,22 +3826,22 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const PERM_DEFS = [
-  { id: 'projects', label: '创建与共享项目' },
-  { id: 'skills_share', label: '发布组织共享 Skill' },
-  { id: 'a2a', label: '跨人协作与数据授权' },
-  { id: 'export', label: '导出正式文书与对外发送' },
-  { id: 'admin', label: '律所管理权限（管理员）' }
+const ROLE_PERMISSION_MATRIX = [
+  { module: '对话与旁聊 · 跨渠道记忆 · 任务日志', admin: true, member: true },
+  { module: '项目创建、共享与成果库管理', admin: true, member: true },
+  { module: '技能 Skills（平台技能、个人与组织共享）', admin: true, member: true },
+  { module: '自动任务 · 日程 · 待处理 · 个人设置与数据连接', admin: true, member: true },
+  { module: '律所管理（成员与权限、陌生来信分流、伦理墙）', admin: true, member: false }
 ];
 
 const state = {
   role: 'member',
   currentUserId: 'fm-1',
   firmMembers: [
-    { id: 'fm-1', name: '张明轩', account: 'mingxuan.zhang@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '主管合伙人', enabled: true, perms: ['projects', 'skills_share', 'a2a', 'export', 'admin'] },
-    { id: 'fm-2', name: '王静', account: 'jing.wang@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '合伙人律师', enabled: true, perms: ['projects', 'skills_share', 'a2a', 'export'] },
-    { id: 'fm-3', name: '李明', account: 'ming.li@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '办案律师', enabled: true, perms: ['projects', 'export'] },
-    { id: 'fm-4', name: '赵合', account: 'he.zhao@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '诉讼律师', enabled: true, perms: ['projects'] }
+    { id: 'fm-1', name: '张明轩', account: 'mingxuan.zhang@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '主管合伙人', roleType: 'admin', enabled: true },
+    { id: 'fm-2', name: '王静', account: 'jing.wang@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '合伙人律师', roleType: 'member', enabled: true },
+    { id: 'fm-3', name: '李明', account: 'ming.li@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '办案律师', roleType: 'member', enabled: true },
+    { id: 'fm-4', name: '赵合', account: 'he.zhao@wiselaw.cn', password: 'WiseLaw@2026', roleTitle: '诉讼律师', roleType: 'member', enabled: true }
   ],
   view: 'chat',
   space: 'main',
@@ -6839,28 +6839,49 @@ function renderSettings() {
         </div>
 
         <div>
+          <div class="settings-sec-label">角色权限列表（仅「管理员」与「普通成员」两类权限）</div>
+          <div class="muse-group" style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--hairline);background:rgba(255,255,255,0.6);">
+                  <th style="padding:10px 14px;text-align:left;font-weight:600;color:var(--ink-secondary);">功能模块与权限范围</th>
+                  <th style="padding:10px 14px;text-align:center;font-weight:600;color:var(--brand-purple);width:110px;">管理员</th>
+                  <th style="padding:10px 14px;text-align:center;font-weight:600;color:var(--ink);width:110px;">普通成员</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ROLE_PERMISSION_MATRIX.map(row => `
+                  <tr style="border-bottom:1px solid rgba(23,32,51,0.045);">
+                    <td style="padding:10px 14px;color:var(--ink);">${escapeHtml(row.module)}</td>
+                    <td style="padding:10px 14px;text-align:center;color:var(--green-ink);font-weight:700;">✓ 全部</td>
+                    <td style="padding:10px 14px;text-align:center;font-weight:600;color:${row.member ? 'var(--green-ink)' : 'var(--ink-faint)'};">${row.member ? '✓ 有权限' : '— 无权限'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
           <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>律所成员与权限管理</span>
+            <span>律所成员与账号管理</span>
             <span style="color:var(--ink-muted);font-weight:500;">共 ${state.firmMembers.length} 位成员</span>
           </div>
           <div class="muse-group">
             ${state.firmMembers.map(m => {
-              const permTags = (m.perms || []).map(pid => {
-                const def = PERM_DEFS.find(d => d.id === pid);
-                return def ? `<span class="rule-tag" style="${pid === 'admin' ? '' : 'background:var(--surface-subtle);color:var(--ink-secondary);'}">${escapeHtml(def.label)}</span>` : '';
-              }).join('');
+              const isAdmin = m.roleType === 'admin';
               const isCurrent = state.currentUserId === m.id;
               return `
-                <div class="muse-row" style="align-items:flex-start;">
+                <div class="muse-row" style="align-items:center;">
                   <div class="muse-row-main" style="flex:1;">
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                       <span class="muse-row-title">${escapeHtml(m.name)}</span>
                       <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(m.roleTitle)}</span>
+                      <span class="rule-tag" style="${isAdmin ? '' : 'background:var(--surface-subtle);color:var(--ink-secondary);'}">${isAdmin ? '管理员（全部权限）' : '普通成员（无律所管理）'}</span>
                       ${isCurrent ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">当前登录</span>` : ''}
                       ${!m.enabled ? `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">已停用</span>` : ''}
                     </div>
                     <div class="muse-row-sub" style="margin-top:3px;">登录账号：${escapeHtml(m.account)} · 初始密码：${escapeHtml(m.password)}</div>
-                    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;">${permTags || '<span class="ac-meta">基础只读浏览</span>'}</div>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                     <button class="pill-btn secondary sm" onclick="openEditMemberPermsModal('${m.id}')">设置权限</button>
@@ -8133,13 +8154,12 @@ function openAddFirmMemberModal() {
            <input id="newMemberName" type="text" placeholder="例如：陈思远" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
          </div>
          <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">职位角色</label>
+           <label class="ac-meta">职位名称</label>
            <select id="newMemberRole" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;">
              <option value="办案律师">办案律师</option>
              <option value="合伙人律师">合伙人律师</option>
              <option value="诉讼律师">诉讼律师</option>
              <option value="实习律师">实习律师</option>
-             <option value="律所管理员">律所管理员</option>
            </select>
          </div>
        </div>
@@ -8154,14 +8174,22 @@ function openAddFirmMemberModal() {
          </div>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">授予成员权限</label>
+         <label class="ac-meta">账号权限</label>
          <div class="share-scope-box">
-           ${PERM_DEFS.map((p, i) => `
-             <label class="share-scope-item" style="cursor:pointer;">
-               <span>${escapeHtml(p.label)}</span>
-               <input type="checkbox" class="new-member-perm" value="${p.id}" ${i < 2 ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--tech-blue);" />
-             </label>
-           `).join('')}
+           <label class="share-scope-item" style="cursor:pointer;align-items:flex-start;">
+             <div>
+               <div style="font-weight:600;color:var(--ink);">普通成员</div>
+               <div class="ac-meta">除「律所管理」外，拥有对话、项目、技能、成果库、日程与自动任务等全部权限</div>
+             </div>
+             <input type="radio" name="newMemberPermRole" value="member" checked style="margin-top:3px;width:15px;height:15px;accent-color:var(--tech-blue);flex-shrink:0;" />
+           </label>
+           <label class="share-scope-item" style="cursor:pointer;align-items:flex-start;padding-top:6px;border-top:1px solid var(--hairline-soft);">
+             <div>
+               <div style="font-weight:600;color:var(--brand-purple);">管理员</div>
+               <div class="ac-meta">拥有系统全部权限，包含「律所管理」（成员与权限配置、来信分流、伦理墙）</div>
+             </div>
+             <input type="radio" name="newMemberPermRole" value="admin" style="margin-top:3px;width:15px;height:15px;accent-color:var(--tech-blue);flex-shrink:0;" />
+           </label>
          </div>
        </div>
      </div>`,
@@ -8178,20 +8206,19 @@ function confirmAddFirmMember() {
   const password = (document.getElementById('newMemberPass')?.value || '').trim() || 'WiseLaw@2026';
   if (!name) { showToast('请填写成员姓名'); return; }
   if (!account) account = `member${state.firmMembers.length + 1}@wiselaw.cn`;
-  const perms = Array.from(document.querySelectorAll('.new-member-perm:checked')).map(el => el.value);
-  if (roleTitle === '律所管理员' && !perms.includes('admin')) perms.push('admin');
+  const roleType = document.querySelector('input[name="newMemberPermRole"]:checked')?.value === 'admin' ? 'admin' : 'member';
   const newId = 'fm-' + Date.now();
-  state.firmMembers.push({ id: newId, name, account, password, roleTitle, enabled: true, perms });
-  state.auditLogs.unshift({ time: nowHHMM(), text: `管理员已创建成员账号「${name}」（${account}），授予 ${perms.length} 项权限` });
+  state.firmMembers.push({ id: newId, name, account, password, roleTitle, roleType, enabled: true });
+  state.auditLogs.unshift({ time: nowHHMM(), text: `管理员已创建成员账号「${name}」（${account} · ${roleType === 'admin' ? '管理员' : '普通成员'}）` });
   renderSettings();
   openModal(
     '成员账号已创建',
     `<div class="muse-group">
-       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">成员姓名</div><div class="muse-row-sub">${escapeHtml(name)}（${escapeHtml(roleTitle)}）</div></div></div>
+       <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">成员姓名</div><div class="muse-row-sub">${escapeHtml(name)}（${escapeHtml(roleTitle)} · ${roleType === 'admin' ? '管理员' : '普通成员'}）</div></div></div>
        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">登录账号</div><div class="muse-row-sub">${escapeHtml(account)}</div></div></div>
        <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">初始密码</div><div class="muse-row-sub">${escapeHtml(password)}</div></div></div>
      </div>
-     <div class="ac-meta">该成员可直接使用上述账号和密码登录 Lawrence 2.0，并按所设权限使用工作台。</div>`,
+     <div class="ac-meta">该成员可直接使用上述账号和密码登录 Lawrence 2.0，${roleType === 'admin' ? '拥有全部系统权限' : '拥有除「律所管理」外的全部工作台权限'}。</div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">完成</button>
      <button class="pill-btn primary sm" onclick="closeModal();loginAsMember('${newId}')">立即用该账号登录</button>`
   );
@@ -8206,9 +8233,9 @@ function openEditMemberPermsModal(memberId) {
        <div class="ac-meta">账号：${escapeHtml(m.account)}</div>
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
          <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">职位角色</label>
+           <label class="ac-meta">职位名称</label>
            <select id="editMemberRole" style="padding:9px 11px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;">
-             ${['主管合伙人', '合伙人律师', '办案律师', '诉讼律师', '实习律师', '律所管理员'].map(r => `<option value="${r}" ${m.roleTitle === r ? 'selected' : ''}>${r}</option>`).join('')}
+             ${['主管合伙人', '合伙人律师', '办案律师', '诉讼律师', '实习律师'].map(r => `<option value="${r}" ${m.roleTitle === r ? 'selected' : ''}>${r}</option>`).join('')}
            </select>
          </div>
          <div style="display:flex;flex-direction:column;gap:5px;">
@@ -8220,14 +8247,22 @@ function openEditMemberPermsModal(memberId) {
          </div>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">功能权限配置</label>
+         <label class="ac-meta">账号权限（管理员 / 普通成员）</label>
          <div class="share-scope-box">
-           ${PERM_DEFS.map(p => `
-             <label class="share-scope-item" style="cursor:pointer;">
-               <span>${escapeHtml(p.label)}</span>
-               <input type="checkbox" class="edit-member-perm" value="${p.id}" ${m.perms.includes(p.id) ? 'checked' : ''} style="width:15px;height:15px;accent-color:var(--tech-blue);" />
-             </label>
-           `).join('')}
+           <label class="share-scope-item" style="cursor:pointer;align-items:flex-start;">
+             <div>
+               <div style="font-weight:600;color:var(--ink);">普通成员</div>
+               <div class="ac-meta">没有「律所管理」权限，其他功能权限全部拥有</div>
+             </div>
+             <input type="radio" name="editMemberPermRole" value="member" ${m.roleType !== 'admin' ? 'checked' : ''} style="margin-top:3px;width:15px;height:15px;accent-color:var(--tech-blue);flex-shrink:0;" />
+           </label>
+           <label class="share-scope-item" style="cursor:pointer;align-items:flex-start;padding-top:6px;border-top:1px solid var(--hairline-soft);">
+             <div>
+               <div style="font-weight:600;color:var(--brand-purple);">管理员</div>
+               <div class="ac-meta">拥有全部系统权限（含「律所管理」）</div>
+             </div>
+             <input type="radio" name="editMemberPermRole" value="admin" ${m.roleType === 'admin' ? 'checked' : ''} style="margin-top:3px;width:15px;height:15px;accent-color:var(--tech-blue);flex-shrink:0;" />
+           </label>
          </div>
        </div>
      </div>`,
@@ -8241,15 +8276,15 @@ function confirmEditMemberPerms(memberId) {
   if (!m) return;
   m.roleTitle = document.getElementById('editMemberRole')?.value || m.roleTitle;
   m.enabled = document.getElementById('editMemberEnabled')?.value === '1';
-  m.perms = Array.from(document.querySelectorAll('.edit-member-perm:checked')).map(el => el.value);
+  m.roleType = document.querySelector('input[name="editMemberPermRole"]:checked')?.value === 'admin' ? 'admin' : 'member';
   if (state.currentUserId === m.id) {
-    state.role = m.perms.includes('admin') ? 'admin' : 'member';
-    document.getElementById('roleRailLabel').textContent = `${m.name} · ${state.role === 'admin' ? '管理员' : m.roleTitle}`;
+    state.role = m.roleType;
+    document.getElementById('roleRailLabel').textContent = `${m.name} · ${state.role === 'admin' ? '管理员' : '普通成员'}`;
   }
-  state.auditLogs.unshift({ time: nowHHMM(), text: `管理员已更新成员「${m.name}」的权限配置（${m.enabled ? '已启用' : '已停用'}）` });
+  state.auditLogs.unshift({ time: nowHHMM(), text: `管理员已更新「${m.name}」为${m.roleType === 'admin' ? '管理员' : '普通成员'}（${m.enabled ? '已启用' : '已停用'}）` });
   closeModal();
   renderSettings();
-  showToast(`已保存「${m.name}」的权限设置`);
+  showToast(`已保存「${m.name}」的权限：${m.roleType === 'admin' ? '管理员' : '普通成员'}`);
 }
 
 function openMemberLoginModal(prefill) {
@@ -8294,13 +8329,13 @@ function loginAsMember(memberId) {
   const m = state.firmMembers.find(x => x.id === memberId);
   if (!m || !m.enabled) return;
   state.currentUserId = m.id;
-  state.role = m.perms.includes('admin') ? 'admin' : 'member';
-  document.getElementById('roleRailLabel').textContent = `${m.name} · ${state.role === 'admin' ? '管理员' : m.roleTitle}`;
-  document.getElementById('roleMenuBtn')?.setAttribute('data-tip', `${m.name} · ${m.roleTitle}`);
-  state.auditLogs.unshift({ time: nowHHMM(), text: `成员「${m.name}」（${m.account}）已登录工作台` });
+  state.role = m.roleType === 'admin' ? 'admin' : 'member';
+  const roleLabel = state.role === 'admin' ? '管理员' : '普通成员';
+  document.getElementById('roleRailLabel').textContent = `${m.name} · ${roleLabel}`;
+  document.getElementById('roleMenuBtn')?.setAttribute('data-tip', `${m.name} · ${m.roleTitle}（${roleLabel}）`);
+  state.auditLogs.unshift({ time: nowHHMM(), text: `成员「${m.name}」（${m.account} · ${roleLabel}）已登录工作台` });
   if (state.view === 'settings') renderSettings();
-  const permNames = m.perms.map(pid => PERM_DEFS.find(d => d.id === pid)?.label).filter(Boolean).join('、') || '基础只读';
-  showToast(`已登录「${m.name}」（${m.roleTitle}），当前权限：${permNames}`);
+  showToast(`已登录「${m.name}」（${roleLabel} · ${state.role === 'admin' ? '拥有全部系统权限' : '除律所管理外拥有全部工作台权限'}）`);
 }
 
 function toggleMailConnector(connect) {
