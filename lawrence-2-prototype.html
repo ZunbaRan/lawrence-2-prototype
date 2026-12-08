@@ -3112,14 +3112,19 @@
             <div class="page-head" id="artifactsTopHead">
               <div>
                 <h1 class="page-h1">成果库</h1>
-                <p class="page-desc">卡片模式按「项目 / 会话」归集展示，列表模式直接浏览所有具体文件。</p>
+                <p class="page-desc">区分「我的」与「与我分享」，支持查看与管理共享成员及访问权限。</p>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <div class="seg-tabs" id="artifactsSourceTabs">
-                  <button class="seg-tab active" id="asrc-all" onclick="switchArtifactSource('all')">全部</button>
-                  <button class="seg-tab" id="asrc-project" onclick="switchArtifactSource('project')">项目成果</button>
-                  <button class="seg-tab" id="asrc-session" onclick="switchArtifactSource('session')">会话成果</button>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="seg-tabs" id="artifactsOwnerTabs">
+                  <button class="seg-tab active" id="aown-all" onclick="switchArtifactOwner('all')">全部</button>
+                  <button class="seg-tab" id="aown-mine" onclick="switchArtifactOwner('mine')">我的</button>
+                  <button class="seg-tab" id="aown-shared" onclick="switchArtifactOwner('shared')">与我分享</button>
                 </div>
+                <select id="artifactSourceSelect" class="inline-select" onchange="switchArtifactSource(this.value)" title="按项目或会话筛选">
+                  <option value="all">全部来源</option>
+                  <option value="project">项目成果</option>
+                  <option value="session">会话成果</option>
+                </select>
                 <div class="seg-tabs" id="artifactsViewTabs">
                   <button class="seg-tab active" id="aview-cards" onclick="switchArtifactViewMode('cards')" title="卡片视图：按项目或会话展示">⊞ 卡片</button>
                   <button class="seg-tab" id="aview-list" onclick="switchArtifactViewMode('list')" title="列表视图：直接展示具体文件">☰ 列表</button>
@@ -3305,6 +3310,7 @@ const state = {
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
   drawerTab: 'artifacts',
   artifactFilter: 'all',
+  artifactOwnerFilter: 'all',
   artifactSourceFilter: 'all',
   artifactViewMode: 'cards',
   artifactCollectionId: null,
@@ -3610,6 +3616,11 @@ const state = {
       title: '星海并购_SPA_v3_律师批注版',
       sub: '4 处核心风险批注 · 香港法与 500 万赔限修订',
       sourceType: 'project',
+      ownership: 'mine',
+      sharedWith: [
+        { name: '王静合伙人', perm: '可编辑' },
+        { name: '黄律师', perm: '可读' }
+      ],
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
       updated: '今天 14:20',
@@ -3707,6 +3718,48 @@ const state = {
       rows: [
         ['一般商业违约赔限', '500 万元'],
         ['税务与权属瑕疵', '单列不封顶']
+      ]
+    },
+    {
+      id: 'shared-patent-evidence',
+      kind: 'doc',
+      kindLabel: '文档 · .docx',
+      title: '华东专利侵权证据清单与比对摘要',
+      sub: '王静合伙人分享 · 含 12 份核心证据链与现有技术抗辩要点',
+      sourceType: 'project',
+      ownership: 'shared',
+      sharedBy: '王静合伙人',
+      sharedWith: [
+        { name: '张明轩（我）', perm: '可读' },
+        { name: '赵合律师', perm: '可编辑' },
+        { name: '李明律师', perm: '可读' }
+      ],
+      projectId: 'patent',
+      projectName: '华东专利侵权案',
+      updated: '今天 10:15',
+      previewText: '证据 #03 表明涉案专利核心特征在申请日前已有公开行业标准披露；证据 #07 实测参数未落入权利要求 1 区间……'
+    },
+    {
+      id: 'shared-tax-memo',
+      kind: 'sheet',
+      kindLabel: '表格 · .xlsx',
+      title: '境外 SPV 预提所得税口径备忘表',
+      sub: '李明律师分享 · 独立会话产物，已对齐最新税务口径',
+      sourceType: 'session',
+      ownership: 'shared',
+      sharedBy: '李明律师',
+      sharedWith: [
+        { name: '张明轩（我）', perm: '可编辑' },
+        { name: '王静合伙人', perm: '可读' }
+      ],
+      sessionId: 'topic-sample-1',
+      sessionName: '旁聊 · 税务口径对齐',
+      projectId: null,
+      projectName: null,
+      updated: '昨天 19:30',
+      rows: [
+        ['香港 SPV 股息预提税', '5% 优惠税率'],
+        ['境内间接转让申报', '适用 7 号公告']
       ]
     }
   ],
@@ -4780,6 +4833,12 @@ function renderAutomations() {
   }).join('');
 }
 
+function switchArtifactOwner(owner) {
+  state.artifactOwnerFilter = owner || 'all';
+  state.artifactCollectionId = null;
+  renderArtifacts();
+}
+
 function switchArtifactSource(src) {
   state.artifactSourceFilter = src || 'all';
   state.artifactCollectionId = null;
@@ -4804,12 +4863,117 @@ function backToArtifactsHome() {
   renderArtifacts();
 }
 
+function openManageShareModal(artifactId) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a) return;
+  if (!Array.isArray(a.sharedWith)) a.sharedWith = [];
+  const isSharedToMe = a.ownership === 'shared';
+  const rowsHtml = a.sharedWith.length
+    ? a.sharedWith.map((m, idx) => `
+        <div class="muse-row">
+          <div class="muse-row-main">
+            <div class="muse-row-title">${escapeHtml(m.name)}</div>
+            <div class="muse-row-sub">当前权限：${escapeHtml(m.perm)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <select class="inline-select" style="height:28px;" onchange="updateShareMemberPerm('${a.id}', ${idx}, this.value)">
+              <option value="可读" ${m.perm === '可读' ? 'selected' : ''}>可读</option>
+              <option value="可编辑" ${m.perm === '可编辑' ? 'selected' : ''}>可编辑</option>
+            </select>
+            <button class="pill-btn subtle sm" style="color:var(--red-ink);" onclick="removeShareMember('${a.id}', ${idx})">删除</button>
+          </div>
+        </div>
+      `).join('')
+    : `<div class="muse-row"><div class="muse-row-sub">暂未分享给其他协作者，可在下方添加共享成员。</div></div>`;
+
+  openModal(
+    `共享成员与权限 · ${a.title}`,
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div class="ac-meta">
+         ${isSharedToMe ? `由 <strong>${escapeHtml(a.sharedBy || '同事')}</strong> 与我分享` : '由 <strong>张明轩（我）</strong> 创建'} · 当前共 ${a.sharedWith.length} 位共享成员
+       </div>
+       <div class="muse-group">${rowsHtml}</div>
+       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+         <select id="addShareMemberName" class="inline-select" style="flex:1;min-width:130px;height:34px;">
+           <option value="王静合伙人">王静合伙人</option>
+           <option value="李明律师">李明律师</option>
+           <option value="赵合律师">赵合律师</option>
+           <option value="黄律师">黄律师</option>
+           <option value="陈宇律师">陈宇律师</option>
+         </select>
+         <select id="addShareMemberPerm" class="inline-select" style="height:34px;">
+           <option value="可读">可读</option>
+           <option value="可编辑">可编辑</option>
+         </select>
+         <button class="pill-btn primary sm" onclick="addShareMemberFromManage('${a.id}')">+ 添加共享人</button>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">完成</button>`
+  );
+}
+
+function updateShareMemberPerm(artifactId, idx, newPerm) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a || !a.sharedWith || !a.sharedWith[idx]) return;
+  const member = a.sharedWith[idx];
+  member.perm = newPerm;
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已将「${a.title}」中 ${member.name} 的权限修改为「${newPerm}」`
+  });
+  openManageShareModal(artifactId);
+  if (state.view === 'artifacts') renderArtifacts();
+  showToast(`已将 ${member.name} 的权限修改为「${newPerm}」`);
+}
+
+function removeShareMember(artifactId, idx) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a || !a.sharedWith || !a.sharedWith[idx]) return;
+  const removed = a.sharedWith.splice(idx, 1)[0];
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已将 ${removed.name} 从「${a.title}」的共享名单中移除`
+  });
+  openManageShareModal(artifactId);
+  if (state.view === 'artifacts') renderArtifacts();
+  showToast(`已删除共享成员：${removed.name}`);
+}
+
+function addShareMemberFromManage(artifactId) {
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a) return;
+  if (!Array.isArray(a.sharedWith)) a.sharedWith = [];
+  const name = document.getElementById('addShareMemberName')?.value || '王静合伙人';
+  const perm = document.getElementById('addShareMemberPerm')?.value || '可读';
+  const existing = a.sharedWith.find(m => m.name === name);
+  if (existing) {
+    existing.perm = perm;
+  } else {
+    a.sharedWith.push({ name, perm });
+  }
+  state.auditLogs.unshift({
+    time: nowHHMM(),
+    text: `已添加 ${name}（${perm}）至「${a.title}」共享名单`
+  });
+  openManageShareModal(artifactId);
+  if (state.view === 'artifacts') renderArtifacts();
+  showToast(`已共享给 ${name}（${perm}）`);
+}
+
 function renderArtifactFileRows(files, showOriginBadge) {
   return files.map(a => {
     const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
     const isSession = a.sourceType === 'session';
+    const isSharedToMe = a.ownership === 'shared';
+    const sharedList = Array.isArray(a.sharedWith) ? a.sharedWith : [];
     const originHtml = showOriginBadge
       ? `<span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="margin-right:4px;">${isSession ? '💬 ' + escapeHtml(a.sessionName || '独立会话') : '📁 ' + escapeHtml(a.projectName)}</span>`
+      : '';
+    const ownerTagHtml = isSharedToMe
+      ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(a.sharedBy || '同事')}分享</span>`
+      : '';
+    const shareSummaryHtml = sharedList.length
+      ? `<div class="file-meta" style="margin-top:4px;color:var(--ink-secondary);">已共享给：${sharedList.map(m => `${escapeHtml(m.name)}（${escapeHtml(m.perm)}）`).join('、')}</div>`
       : '';
     return `
       <div class="artifact-file-row" onclick="openArtifactModal('${a.id}')">
@@ -4818,12 +4982,15 @@ function renderArtifactFileRows(files, showOriginBadge) {
           <div style="min-width:0;">
             <div class="file-name">${escapeHtml(a.title)}</div>
             <div class="file-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
+              ${ownerTagHtml}
               ${originHtml}
               <span>${escapeHtml(a.kindLabel)} · ${escapeHtml(a.sub)} · ${escapeHtml(a.updated)}</span>
             </div>
+            ${shareSummaryHtml}
           </div>
         </div>
         <div class="artifact-file-actions">
+          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">共享权限${sharedList.length ? ` (${sharedList.length})` : ''}</button>
           <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
           <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
           ${showOriginBadge
@@ -4837,14 +5004,18 @@ function renderArtifactFileRows(files, showOriginBadge) {
   }).join('');
 }
 
-function getArtifactCollections() {
+function getArtifactCollections(ownerFilter) {
   const map = new Map();
   state.artifacts.forEach(a => {
+    const ownership = a.ownership === 'shared' ? 'shared' : 'mine';
+    if (ownerFilter && ownerFilter !== 'all' && ownership !== ownerFilter) return;
     const isSession = a.sourceType === 'session';
-    const key = isSession ? `session:${a.sessionId || 'main'}` : `project:${a.projectId}`;
+    const key = `${ownership}:${isSession ? 'session:' + (a.sessionId || 'main') : 'project:' + a.projectId}`;
     if (!map.has(key)) {
       let desc = '';
-      if (isSession) {
+      if (ownership === 'shared') {
+        desc = `由 ${a.sharedBy || '同事'} 与我分享；可查看共享成员列表并调整或移除权限。`;
+      } else if (isSession) {
         desc = (a.sessionId || 'main') === 'main'
           ? '常驻主聊天日常办案、晨报提醒与跨渠道沟通产生的独立交付产物。'
           : '独立旁聊推演过程中生成的专项测算与分析产物，未归属正式项目。';
@@ -4854,6 +5025,8 @@ function getArtifactCollections() {
       }
       map.set(key, {
         key,
+        ownership,
+        sharedBy: a.sharedBy || '',
         sourceType: isSession ? 'session' : 'project',
         targetId: isSession ? (a.sessionId || 'main') : a.projectId,
         title: isSession ? (a.sessionName || '独立会话') : a.projectName,
@@ -4874,7 +5047,7 @@ function renderArtifacts() {
 
   if (state.artifactCollectionId) {
     if (topHead) topHead.style.display = 'none';
-    const cols = getArtifactCollections();
+    const cols = getArtifactCollections('all');
     const col = cols.find(c => c.key === state.artifactCollectionId);
     if (!col) {
       state.artifactCollectionId = null;
@@ -4882,6 +5055,7 @@ function renderArtifacts() {
       return;
     }
     const isSession = col.sourceType === 'session';
+    const isShared = col.ownership === 'shared';
     const files = col.items.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
     const rowsHtml = renderArtifactFileRows(files, false) || `<div class="empty-state">该筛选条件下暂无文件。</div>`;
 
@@ -4889,7 +5063,8 @@ function renderArtifacts() {
       <div style="display:flex;flex-direction:column;gap:16px;">
         <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回成果库</button>
         <div class="artifact-col-head">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            ${isShared ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);font-size:12px;padding:3px 10px;">🤝 ${escapeHtml(col.sharedBy)} 分享</span>` : ''}
             <span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="font-size:12px;padding:3px 10px;">${isSession ? '💬 会话成果' : '📁 项目成果'}</span>
             <h2 style="font-size:19px;font-weight:700;color:var(--ink);margin:0;">${escapeHtml(col.title)}</h2>
             <span class="ac-meta">共 ${col.items.length} 个产物文件</span>
@@ -4913,15 +5088,20 @@ function renderArtifacts() {
   }
 
   if (topHead) topHead.style.display = 'flex';
-  ['all', 'project', 'session'].forEach(k => {
-    document.getElementById('asrc-' + k)?.classList.toggle('active', (state.artifactSourceFilter || 'all') === k);
+  ['all', 'mine', 'shared'].forEach(o => {
+    document.getElementById('aown-' + o)?.classList.toggle('active', (state.artifactOwnerFilter || 'all') === o);
   });
+  const srcSelect = document.getElementById('artifactSourceSelect');
+  if (srcSelect) srcSelect.value = state.artifactSourceFilter || 'all';
   ['cards', 'list'].forEach(m => {
     document.getElementById('aview-' + m)?.classList.toggle('active', (state.artifactViewMode || 'cards') === m);
   });
 
   if (state.artifactViewMode === 'list') {
     let files = state.artifacts.slice();
+    if (state.artifactOwnerFilter && state.artifactOwnerFilter !== 'all') {
+      files = files.filter(a => (a.ownership || 'mine') === state.artifactOwnerFilter);
+    }
     if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
       files = files.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
     }
@@ -4946,7 +5126,7 @@ function renderArtifacts() {
     return;
   }
 
-  let cols = getArtifactCollections();
+  let cols = getArtifactCollections(state.artifactOwnerFilter || 'all');
   if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
     cols = cols.filter(c => c.sourceType === state.artifactSourceFilter);
   }
@@ -4961,11 +5141,15 @@ function renderArtifacts() {
 
   container.innerHTML = `<div class="artifacts-grid">` + cols.map(c => {
     const isSession = c.sourceType === 'session';
+    const isShared = c.ownership === 'shared';
     return `
       <div class="artifact-card artifact-col-card" onclick="openArtifactCollection('${c.key}')">
         <div class="artifact-col-top">
-          <div class="artifact-col-icon ${isSession ? 'session' : 'project'}" title="${isSession ? '会话成果' : '项目成果'}">
-            ${isSession ? chatIconSvg : folderIconSvg}
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="artifact-col-icon ${isSession ? 'session' : 'project'}" title="${isSession ? '会话成果' : '项目成果'}">
+              ${isSession ? chatIconSvg : folderIconSvg}
+            </div>
+            ${isShared ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(c.sharedBy)} 分享</span>` : ''}
           </div>
           <span class="ac-meta">${c.items.length} 个文件 · ${escapeHtml(c.updated)}</span>
         </div>
@@ -5802,12 +5986,20 @@ function confirmShareFile(artifactId) {
   if (!a) return;
   const target = document.getElementById('shareFileTarget')?.value || '黄律师';
   const perm = document.getElementById('shareFilePerm')?.value || '可读';
+  if (!Array.isArray(a.sharedWith)) a.sharedWith = [];
+  const existing = a.sharedWith.find(m => m.name === target);
+  if (existing) {
+    existing.perm = perm;
+  } else {
+    a.sharedWith.push({ name: target, perm });
+  }
   state.sharedFiles[artifactId] = { target, perm, time: nowHHMM() };
   state.auditLogs.unshift({
     time: nowHHMM(),
     text: `已单独分享文件「${a.title}」（${perm}）给 ${target}`
   });
   closeModal();
+  if (state.view === 'artifacts') renderArtifacts();
   showToast(`已仅分享文件「${a.title}」（${perm}）给 ${target}`);
 }
 
