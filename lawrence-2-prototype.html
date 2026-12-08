@@ -1885,6 +1885,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .artifact-session {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--tech-blue);
+    background: var(--tech-blue-tint);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .rule-tag {
     font-size: 11px;
     font-weight: 600;
@@ -2864,13 +2875,20 @@
             <div class="page-head">
               <div>
                 <h1 class="page-h1">成果库</h1>
-                <p class="page-desc">跨 Project 生成的正式交付成果，与各对话右上角「文件与交付」实时同步。</p>
+                <p class="page-desc">所有会话与项目生成的交付产物，清晰区分「项目产物」与「独立会话产物」。</p>
               </div>
-              <div class="seg-tabs" id="artifactsFilters">
-                <button class="seg-tab active" id="atab-all" onclick="switchArtifactFilter('all')">全部</button>
-                <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">文档</button>
-                <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">表格</button>
-                <button class="seg-tab" id="atab-web" onclick="switchArtifactFilter('web')">网页</button>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <select id="artifactSourceFilter" class="inline-select" onchange="switchArtifactSource(this.value)" title="按来源归属筛选">
+                  <option value="all">来源：全部</option>
+                  <option value="project">来源：项目产物</option>
+                  <option value="session">来源：会话产物</option>
+                </select>
+                <div class="seg-tabs" id="artifactsFilters">
+                  <button class="seg-tab active" id="atab-all" onclick="switchArtifactFilter('all')">全部</button>
+                  <button class="seg-tab" id="atab-doc" onclick="switchArtifactFilter('doc')">文档</button>
+                  <button class="seg-tab" id="atab-sheet" onclick="switchArtifactFilter('sheet')">表格</button>
+                  <button class="seg-tab" id="atab-web" onclick="switchArtifactFilter('web')">网页</button>
+                </div>
               </div>
             </div>
             <div class="artifacts-grid" id="artifactsGrid"></div>
@@ -3052,6 +3070,7 @@ const state = {
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
   drawerTab: 'artifacts',
   artifactFilter: 'all',
+  artifactSourceFilter: 'all',
   autoTab: 'once',
   autoStatusFilter: 'all',
   autoSort: 'recent',
@@ -3340,6 +3359,7 @@ const state = {
       kindLabel: '文档 · .docx',
       title: '星海并购_SPA_v3_律师批注版',
       sub: '4 处核心风险批注 · 香港法与 500 万赔限修订',
+      sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
       updated: '今天 14:20',
@@ -3351,6 +3371,7 @@ const state = {
       kindLabel: '表格 · .xlsx',
       title: '尽调问题与整改清单（14 项）',
       sub: '已闭环 9 / 14 项 · 追踪税务与专利解押进度',
+      sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
       updated: '今天 11:05',
@@ -3366,6 +3387,7 @@ const state = {
       kindLabel: '网页 · 交割看板',
       title: '星海交割先决条件看板',
       sub: '已完成 5 / 7 项 · 目标交割日 12 月 28 日',
+      sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
       updated: '今天 09:40',
@@ -3381,6 +3403,7 @@ const state = {
       kindLabel: '文档 · .docx',
       title: '智算 A 轮 Term Sheet 修订对照',
       sub: '已对齐 8% 单利回购与 45 日排他期延期条款',
+      sourceType: 'project',
       projectId: 'zhisuan',
       projectName: '智算 A 轮融资',
       updated: '昨天 18:15',
@@ -3392,6 +3415,7 @@ const state = {
       kindLabel: '表格 · .xlsx',
       title: '高新生物 ESOP 期权池方案测算',
       sub: '12% 期权池 · 4 年成熟期与离职回购口径',
+      sourceType: 'project',
       projectId: 'gaoxin',
       projectName: '高新生物股权激励',
       updated: '12 月 5 日',
@@ -3405,14 +3429,34 @@ const state = {
       kind: 'web',
       kindLabel: '网页 · 案件时间轴',
       title: '沪民初 1082 号诉讼时间轴与证据图谱',
-      sub: '3 个关键节点 · 12 份核心证据链可交互视图',
-      projectId: 'main',
-      projectName: '主工作区',
+      sub: '主聊天直接生成 · 3 个关键节点与 12 份证据链',
+      sourceType: 'session',
+      sessionId: 'main',
+      sessionName: '主聊天',
+      projectId: null,
+      projectName: null,
       updated: '昨天 17:50',
       progress: 55,
       rows: [
         ['12/10 09:30 庭前质证演练', '待确认'],
         ['12/15 法院举证截止日', '倒计时 8 天']
+      ]
+    },
+    {
+      id: 'side-cap-calc',
+      kind: 'sheet',
+      kindLabel: '表格 · .xlsx',
+      title: '500 万赔限与税务披露测算对比表',
+      sub: '独立旁聊推演产物 · 未归属任何正式项目',
+      sourceType: 'session',
+      sessionId: 'topic-sample-1',
+      sessionName: '旁聊 · 星海 SPA 赔限测算',
+      projectId: null,
+      projectName: null,
+      updated: '今天 15:24',
+      rows: [
+        ['一般商业违约赔限', '500 万元'],
+        ['税务与权属瑕疵', '单列不封顶']
       ]
     }
   ],
@@ -4480,14 +4524,25 @@ function renderAutomations() {
   }).join('');
 }
 
+function switchArtifactSource(src) {
+  state.artifactSourceFilter = src || 'all';
+  renderArtifacts();
+}
+
 function renderArtifacts() {
   ['all', 'doc', 'sheet', 'web'].forEach(k => {
     document.getElementById('atab-' + k)?.classList.toggle('active', state.artifactFilter === k);
   });
-  const list = state.artifacts.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
+  const srcEl = document.getElementById('artifactSourceFilter');
+  if (srcEl) srcEl.value = state.artifactSourceFilter || 'all';
+
+  let list = state.artifacts.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
+  if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
+    list = list.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
+  }
   const el = document.getElementById('artifactsGrid');
   if (!list.length) {
-    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前分类下暂无交付成果。</div>`;
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前筛选条件下暂无交付成果。</div>`;
     return;
   }
   el.innerHTML = list.map(a => {
@@ -4508,6 +4563,13 @@ function renderArtifacts() {
           ${(a.rows || []).map(r => `<div class="artifact-mini-row"><span>${escapeHtml(r[0])}</span><span>${escapeHtml(r[1])}</span></div>`).join('')}
         </div>`;
     }
+    const isSession = a.sourceType === 'session';
+    const badgeHtml = isSession
+      ? `<span class="artifact-session" title="来自独立会话">💬 会话 · ${escapeHtml(a.sessionName || '独立会话')}</span>`
+      : `<span class="artifact-proj" title="来自项目">📁 项目 · ${escapeHtml(a.projectName)}</span>`;
+    const navBtnHtml = isSession
+      ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
+      : `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>`;
     return `
       <div class="artifact-card" onclick="openArtifactModal('${a.id}')">
         <div class="artifact-cover ${a.kind}">
@@ -4521,10 +4583,10 @@ function renderArtifacts() {
           <div class="artifact-title">${escapeHtml(a.title)}</div>
           <div class="artifact-sub">${escapeHtml(a.sub)}</div>
           <div class="artifact-foot">
-            <span class="artifact-proj">${escapeHtml(a.projectName)}</span>
+            ${badgeHtml}
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
               <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
-              <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>
+              ${navBtnHtml}
             </div>
           </div>
         </div>
@@ -5218,8 +5280,8 @@ function openShareFileModal(artifactId) {
        <div class="ac-meta">单文件隔离分享：仅向接收方发送这一个文件，不暴露任何会话或项目信息。</div>
        <div class="share-scope-box">
          <div class="share-scope-item"><span>📄 ${escapeHtml(a.title)}（${escapeHtml(a.kindLabel)}）</span><span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">仅分享此文件</span></div>
-         <div class="share-scope-item" style="color:var(--ink-muted);"><span>💬 所在旁聊 / 主会话记录</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
-         <div class="share-scope-item" style="color:var(--ink-muted);"><span>📁 关联项目（${escapeHtml(a.projectName)}）及其他文件</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
+         <div class="share-scope-item" style="color:var(--ink-muted);"><span>💬 所在${a.sourceType === 'session' ? escapeHtml(a.sessionName) : '旁聊 / 主会话'}记录</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
+         <div class="share-scope-item" style="color:var(--ink-muted);"><span>📁 关联项目（${a.projectName ? escapeHtml(a.projectName) : '无，仅独立会话产物'}）及其他文件</span><span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">不分享</span></div>
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">分享给</label>
@@ -6159,6 +6221,16 @@ function openArtifactModal(kind) {
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 10 日 09:30 · 庭前质证演练</div><div class="muse-row-sub">12 份核心证据链已关联对应争议焦点</div></div><span class="ac-status">待确认</span></div>
          <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">12 月 15 日 · 举证期限届满</div><div class="muse-row-sub">倒计时 8 天 · 需提交三栏质证意见终稿</div></div><span class="ac-status" style="color:var(--red-ink);">关键节点</span></div>
        </div>`,
+      `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
+    );
+  } else if (kind === 'side-cap-calc') {
+    openModal(
+      '500 万赔限与税务披露测算对比表',
+      `<div class="muse-group">
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">一般商业违约赔偿上限</div><div class="muse-row-sub">压降至人民币 500 万元（原方案 1,500 万元）</div></div><span class="ac-status">500 万元</span></div>
+         <div class="muse-row"><div class="muse-row-main"><div class="muse-row-title">税务专项保证与权属瑕疵</div><div class="muse-row-sub">独立于总赔限之外，避免税局追溯挤占商业赔付额度</div></div><span class="ac-status">单列不封顶</span></div>
+       </div>
+       <div class="ac-meta">来源：独立旁聊「星海 SPA 赔限测算」（未归属任何正式项目）。</div>`,
       `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>${shareOnlyBtn}`
     );
   } else {
