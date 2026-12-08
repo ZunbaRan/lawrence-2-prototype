@@ -3827,11 +3827,15 @@
 
 <script>
 const ROLE_PERMISSION_MATRIX = [
-  { module: '对话与旁聊 · 跨渠道记忆 · 任务日志', admin: true, member: true },
-  { module: '项目创建、共享与成果库管理', admin: true, member: true },
-  { module: '技能 Skills（平台技能、个人与组织共享）', admin: true, member: true },
-  { module: '自动任务 · 日程 · 待处理 · 个人设置与数据连接', admin: true, member: true },
-  { module: '律所管理（成员与权限、陌生来信分流、伦理墙）', admin: true, member: false }
+  { navId: 'nav-main-chat', module: '聊天（主聊天 / 旁聊）', admin: true, member: true },
+  { navId: 'nav-inbox', module: '待处理', admin: true, member: true },
+  { navId: 'nav-ideas', module: 'Ideas 建议', admin: true, member: true },
+  { navId: 'nav-automations', module: '自动任务', admin: true, member: true },
+  { navId: 'nav-calendar', module: '日程', admin: true, member: true },
+  { navId: 'nav-skills', module: '技能 Skills', admin: true, member: true },
+  { navId: 'nav-artifacts', module: '成果库', admin: true, member: true },
+  { navId: 'nav-settings', module: '设置', admin: true, member: true },
+  { navId: 'snav-admin', module: '律所管理（用户管理 · 角色权限）', admin: true, member: false }
 ];
 
 const state = {
@@ -8099,13 +8103,24 @@ function getCurrentMember() {
   return state.firmMembers.find(m => m.id === state.currentUserId) || state.firmMembers[0];
 }
 
+function syncRoleSidebarVisibility() {
+  const roleKey = state.role === 'admin' ? 'admin' : 'member';
+  ROLE_PERMISSION_MATRIX.forEach(row => {
+    if (!row.navId) return;
+    const el = document.getElementById(row.navId);
+    if (el) el.style.display = row[roleKey] ? '' : 'none';
+  });
+}
+
 function setRole(role) {
   state.role = role;
   const cur = getCurrentMember();
   document.getElementById('rolePopover').classList.remove('open');
-  document.getElementById('roleRailLabel').textContent = `${cur.name} · ${role === 'admin' ? '管理员' : cur.roleTitle}`;
-  showToast(role === 'admin' ? '已切换为管理员视角' : `已切换为${cur.roleTitle}视角`);
+  document.getElementById('roleRailLabel').textContent = `${cur.name} · ${role === 'admin' ? '管理员' : '普通成员'}`;
+  syncRoleSidebarVisibility();
+  showToast(role === 'admin' ? '已切换为管理员视角' : '已切换为普通成员视角');
   if (state.view === 'settings') {
+    if (state.settingsTab === 'admin' && role !== 'admin') state.settingsTab = 'general';
     renderSettings();
   }
 }
@@ -8118,11 +8133,12 @@ function switchAdminTab(tab) {
 function toggleRolePerm(idx, roleKey) {
   const row = ROLE_PERMISSION_MATRIX[idx];
   if (!row) return;
-  if (roleKey === 'admin' && row.module.includes('律所管理')) {
+  if (roleKey === 'admin' && row.navId === 'snav-admin') {
     showToast('管理员必须保留「律所管理」权限');
     return;
   }
   row[roleKey] = !row[roleKey];
+  syncRoleSidebarVisibility();
   renderSettings();
   showToast(`已更新「${roleKey === 'admin' ? '管理员' : '普通成员'}」的「${row.module.split('（')[0]}」权限`);
 }
@@ -8317,7 +8333,11 @@ function loginAsMember(memberId) {
   document.getElementById('roleRailLabel').textContent = `${m.name} · ${roleLabel}`;
   document.getElementById('roleMenuBtn')?.setAttribute('data-tip', `${m.name} · ${m.roleTitle}（${roleLabel}）`);
   state.auditLogs.unshift({ time: nowHHMM(), text: `成员「${m.name}」（${m.account} · ${roleLabel}）已登录工作台` });
-  if (state.view === 'settings') renderSettings();
+  syncRoleSidebarVisibility();
+  if (state.view === 'settings') {
+    if (state.settingsTab === 'admin' && state.role !== 'admin') state.settingsTab = 'general';
+    renderSettings();
+  }
   showToast(`已登录「${m.name}」（${roleLabel} · ${state.role === 'admin' ? '拥有全部系统权限' : '除律所管理外拥有全部工作台权限'}）`);
 }
 
@@ -9656,6 +9676,7 @@ applyAgentAvatarToDom();
 renderChat();
 renderDrawer();
 updateBadges();
+syncRoleSidebarVisibility();
 </script>
 </body>
 </html>
