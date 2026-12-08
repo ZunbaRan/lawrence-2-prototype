@@ -4463,7 +4463,8 @@ function renderInbox() {
     const done = item.status !== 'pending';
     let btns = '';
     if (done) {
-      btns = `<span class="ac-meta" style="color:var(--green-ink);">✓ ${item.statusLabel}</span>`;
+      const isNeg = item.statusLabel && (item.statusLabel.includes('拒绝') || item.statusLabel.includes('退回'));
+      btns = `<span class="ac-meta" style="color:${isNeg ? 'var(--red-ink)' : 'var(--green-ink)'};">${isNeg ? '✕' : '✓'} ${item.statusLabel}</span>`;
     } else if (item.type === 'mandate') {
       btns = `
         <button class="pill-btn primary sm" onclick="resolveInbox('${item.id}','已批准发送并留存记录')">批准发送</button>
@@ -6024,7 +6025,7 @@ function buildAuthRequestCardHtml(reqId, statusState, statusLabel) {
     : (isRejected
       ? `<span class="ac-meta" style="color:var(--red-ink);">✕ 对方已拒绝查阅请求</span>`
       : `<button class="pill-btn primary sm" onclick="state.inboxFilter='a2a';switchView('inbox')">去待处理模拟对方授权</button>`);
-  return `
+  return `<!--AUTH_CARD:${reqId}-->
     <div class="action-card" data-auth-req="${reqId}">
       <div class="ac-head">
         <div class="ac-title">${titleTxt}</div>
@@ -6032,16 +6033,24 @@ function buildAuthRequestCardHtml(reqId, statusState, statusLabel) {
       </div>
       <div class="summary-box">${bodyTxt}</div>
       <div class="ac-actions">${actionsHtml}</div>
-    </div>
-  `;
+    </div><!--/AUTH_CARD:${reqId}-->`;
 }
 
 function syncAuthRequestCard(reqId, statusState, statusLabel) {
   const newCardHtml = buildAuthRequestCardHtml(reqId, statusState, statusLabel);
-  const cardRe = new RegExp(`<div class="action-card" data-auth-req="${reqId}">[\\s\\S]*?<div class="ac-actions">[\\s\\S]*?<\/div>\s*<\/div>`);
-  state.mainExtraMessages = state.mainExtraMessages.map(m => cardRe.test(m) ? m.replace(cardRe, newCardHtml) : m);
+  const startTag = `<!--AUTH_CARD:${reqId}-->`;
+  const endTag = `<!--/AUTH_CARD:${reqId}-->`;
+  const replaceMarker = (msg) => {
+    const sIdx = msg.indexOf(startTag);
+    const eIdx = msg.indexOf(endTag);
+    if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+      return msg.slice(0, sIdx) + newCardHtml + msg.slice(eIdx + endTag.length);
+    }
+    return msg;
+  };
+  state.mainExtraMessages = state.mainExtraMessages.map(replaceMarker);
   state.topics.forEach(t => {
-    t.messages = t.messages.map(m => cardRe.test(m) ? m.replace(cardRe, newCardHtml) : m);
+    t.messages = t.messages.map(replaceMarker);
   });
   const domCard = document.querySelector(`[data-auth-req="${reqId}"]`);
   if (domCard) domCard.outerHTML = newCardHtml;
@@ -6053,6 +6062,14 @@ function resolveInbox(id, label) {
   item.statusLabel = label;
   if (item && item.isIncomingDemo && label.includes('拒绝')) {
     syncAuthRequestCard(id, 'rejected', label);
+    const aiBody = `
+      <div class="ai-prose">
+        <strong style="color:var(--red-ink);">协作授权未通过</strong><br/>
+        <strong>${escapeHtml(item.owner || '王静合伙人')}</strong> 已拒绝你读取 <strong>${escapeHtml(item.resourceName || '相关文件')}</strong> 的申请，相关文件仍保持隔离状态。
+      </div>
+    `;
+    const chunk = `<div class="chat-time-divider">${nowHHMM()} · 协作授权结果</div>` + wrapAiRow(aiBody, '');
+    state.mainExtraMessages.push(chunk);
   }
   state.auditLogs.unshift({ time: nowHHMM(), text: `${item.title} → ${label}` });
   updateBadges();
