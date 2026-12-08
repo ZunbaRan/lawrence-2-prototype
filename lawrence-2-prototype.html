@@ -2968,12 +2968,18 @@
             <div class="page-head" id="artifactsTopHead">
               <div>
                 <h1 class="page-h1">成果库</h1>
-                <p class="page-desc">按「项目成果」与「会话成果」归集展示，点击卡片查看具体的产物文件列表。</p>
+                <p class="page-desc">卡片模式按「项目 / 会话」归集展示，列表模式直接浏览所有具体文件。</p>
               </div>
-              <div class="seg-tabs" id="artifactsSourceTabs">
-                <button class="seg-tab active" id="asrc-all" onclick="switchArtifactSource('all')">全部</button>
-                <button class="seg-tab" id="asrc-project" onclick="switchArtifactSource('project')">项目成果</button>
-                <button class="seg-tab" id="asrc-session" onclick="switchArtifactSource('session')">会话成果</button>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div class="seg-tabs" id="artifactsSourceTabs">
+                  <button class="seg-tab active" id="asrc-all" onclick="switchArtifactSource('all')">全部</button>
+                  <button class="seg-tab" id="asrc-project" onclick="switchArtifactSource('project')">项目成果</button>
+                  <button class="seg-tab" id="asrc-session" onclick="switchArtifactSource('session')">会话成果</button>
+                </div>
+                <div class="seg-tabs" id="artifactsViewTabs">
+                  <button class="seg-tab active" id="aview-cards" onclick="switchArtifactViewMode('cards')" title="卡片视图：按项目或会话展示">⊞ 卡片</button>
+                  <button class="seg-tab" id="aview-list" onclick="switchArtifactViewMode('list')" title="列表视图：直接展示具体文件">☰ 列表</button>
+                </div>
               </div>
             </div>
             <div id="artifactsContent"></div>
@@ -3156,6 +3162,7 @@ const state = {
   drawerTab: 'artifacts',
   artifactFilter: 'all',
   artifactSourceFilter: 'all',
+  artifactViewMode: 'cards',
   artifactCollectionId: null,
   autoTab: 'once',
   autoStatusFilter: 'all',
@@ -4616,6 +4623,12 @@ function switchArtifactSource(src) {
   renderArtifacts();
 }
 
+function switchArtifactViewMode(mode) {
+  state.artifactViewMode = mode === 'list' ? 'list' : 'cards';
+  state.artifactCollectionId = null;
+  renderArtifacts();
+}
+
 function openArtifactCollection(colKey) {
   state.artifactCollectionId = colKey;
   state.artifactFilter = 'all';
@@ -4626,6 +4639,39 @@ function backToArtifactsHome() {
   state.artifactCollectionId = null;
   state.artifactFilter = 'all';
   renderArtifacts();
+}
+
+function renderArtifactFileRows(files, showOriginBadge) {
+  return files.map(a => {
+    const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
+    const isSession = a.sourceType === 'session';
+    const originHtml = showOriginBadge
+      ? `<span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="margin-right:4px;">${isSession ? '💬 ' + escapeHtml(a.sessionName || '独立会话') : '📁 ' + escapeHtml(a.projectName)}</span>`
+      : '';
+    return `
+      <div class="artifact-file-row" onclick="openArtifactModal('${a.id}')">
+        <div class="artifact-file-left">
+          <div class="artifact-file-icon ${a.kind}">${badgeTxt}</div>
+          <div style="min-width:0;">
+            <div class="file-name">${escapeHtml(a.title)}</div>
+            <div class="file-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
+              ${originHtml}
+              <span>${escapeHtml(a.kindLabel)} · ${escapeHtml(a.sub)} · ${escapeHtml(a.updated)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="artifact-file-actions">
+          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
+          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
+          ${showOriginBadge
+            ? (isSession
+                ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
+                : `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>`)
+            : (a.kind === 'doc' ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); exportDocx('${escapeHtml(a.title)}.docx')">导出</button>` : '')}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function getArtifactCollections() {
@@ -4674,25 +4720,7 @@ function renderArtifacts() {
     }
     const isSession = col.sourceType === 'session';
     const files = col.items.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
-    const rowsHtml = files.map(a => {
-      const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
-      return `
-        <div class="artifact-file-row" onclick="openArtifactModal('${a.id}')">
-          <div class="artifact-file-left">
-            <div class="artifact-file-icon ${a.kind}">${badgeTxt}</div>
-            <div style="min-width:0;">
-              <div class="file-name">${escapeHtml(a.title)}</div>
-              <div class="file-meta">${escapeHtml(a.kindLabel)} · ${escapeHtml(a.sub)} · ${escapeHtml(a.updated)}</div>
-            </div>
-          </div>
-          <div class="artifact-file-actions">
-            <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
-            <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openShareFileModal('${a.id}')">分享文件</button>
-            ${a.kind === 'doc' ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); exportDocx('${escapeHtml(a.title)}.docx')">导出</button>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('') || `<div class="empty-state">该筛选条件下暂无文件。</div>`;
+    const rowsHtml = renderArtifactFileRows(files, false) || `<div class="empty-state">该筛选条件下暂无文件。</div>`;
 
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:16px;">
@@ -4725,6 +4753,35 @@ function renderArtifacts() {
   ['all', 'project', 'session'].forEach(k => {
     document.getElementById('asrc-' + k)?.classList.toggle('active', (state.artifactSourceFilter || 'all') === k);
   });
+  ['cards', 'list'].forEach(m => {
+    document.getElementById('aview-' + m)?.classList.toggle('active', (state.artifactViewMode || 'cards') === m);
+  });
+
+  if (state.artifactViewMode === 'list') {
+    let files = state.artifacts.slice();
+    if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
+      files = files.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
+    }
+    if (state.artifactFilter && state.artifactFilter !== 'all') {
+      files = files.filter(a => a.kind === state.artifactFilter);
+    }
+    const rowsHtml = renderArtifactFileRows(files, true) || `<div class="empty-state">当前筛选条件下暂无产物文件。</div>`;
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span class="ac-meta">共 ${files.length} 个具体产物文件</span>
+          <div class="seg-tabs" id="artifactsFilters">
+            <button class="seg-tab ${state.artifactFilter === 'all' ? 'active' : ''}" onclick="switchArtifactFilter('all')">全部文件</button>
+            <button class="seg-tab ${state.artifactFilter === 'doc' ? 'active' : ''}" onclick="switchArtifactFilter('doc')">文档</button>
+            <button class="seg-tab ${state.artifactFilter === 'sheet' ? 'active' : ''}" onclick="switchArtifactFilter('sheet')">表格</button>
+            <button class="seg-tab ${state.artifactFilter === 'web' ? 'active' : ''}" onclick="switchArtifactFilter('web')">网页</button>
+          </div>
+        </div>
+        <div class="artifact-file-list">${rowsHtml}</div>
+      </div>
+    `;
+    return;
+  }
 
   let cols = getArtifactCollections();
   if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
