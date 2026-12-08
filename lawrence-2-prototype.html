@@ -5219,6 +5219,18 @@ function renderArtifacts() {
     const files = col.items.filter(a => state.artifactFilter === 'all' || a.kind === state.artifactFilter);
     const rowsHtml = renderArtifactFileRows(files, false) || `<div class="empty-state">该筛选条件下暂无文件。</div>`;
 
+    const projObj = (!isSession && col.targetId) ? state.projects.find(x => x.id === col.targetId) : null;
+    const projInvited = projObj ? getProjectSharedMembers(projObj) : [];
+    const invitedBarHtml = (!isSession && projObj)
+      ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-soft);border:1px solid var(--hairline);border-radius:12px;">
+           <span style="font-size:12.5px;font-weight:600;color:var(--ink);">📤 我邀请的项目成员（${projInvited.length} 人）：</span>
+           ${projInvited.length
+             ? projInvited.map(m => `<span class="rule-tag" style="background:var(--bg);border:1px solid var(--hairline);color:var(--ink-secondary);">${escapeHtml(m.name)}（${escapeHtml(m.perm)}）</span>`).join('')
+             : `<span class="ac-meta">暂未邀请协作者（仅自己可见）</span>`}
+           <button class="text-link" style="font-size:12px;margin-left:auto;" onclick="openShareProjectModal('${projObj.id}')">管理共享与权限 →</button>
+         </div>`
+      : '';
+
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:16px;">
         <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回成果库</button>
@@ -5238,9 +5250,10 @@ function renderArtifacts() {
             </div>
             ${isSession
               ? `<button class="pill-btn primary sm" onclick="switchView('chat','${col.targetId}')">回到会话</button>`
-              : `<button class="pill-btn secondary sm" onclick="openShareProjectModal('${col.targetId}')">项目共享</button><button class="pill-btn primary sm" onclick="openProjectDetail('${col.targetId}')">进入项目</button>`}
+              : `<button class="pill-btn secondary sm" onclick="openShareProjectModal('${col.targetId}')">项目共享 (${projInvited.length})</button><button class="pill-btn primary sm" onclick="openProjectDetail('${col.targetId}')">进入项目</button>`}
           </div>
         </div>
+        ${invitedBarHtml}
         <div class="artifact-file-list">${rowsHtml}</div>
       </div>
     `;
@@ -5302,6 +5315,25 @@ function renderArtifacts() {
   container.innerHTML = `<div class="artifacts-grid">` + cols.map(c => {
     const isSession = c.sourceType === 'session';
     const isShared = c.ownership === 'shared';
+    const projObj = (!isSession && c.targetId) ? state.projects.find(x => x.id === c.targetId) : null;
+    const projInvited = projObj ? getProjectSharedMembers(projObj) : [];
+    const fileInvited = [];
+    c.items.forEach(item => {
+      (item.sharedWith || []).forEach(m => {
+        if (!projInvited.some(pm => pm.name === m.name) && !fileInvited.some(fm => fm.name === m.name)) {
+          fileInvited.push(m);
+        }
+      });
+    });
+    const allInvited = [...projInvited, ...fileInvited];
+    const topBadgeHtml = isShared
+      ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(c.sharedBy)} 分享</span>`
+      : (allInvited.length
+          ? `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">📤 已邀请 ${allInvited.length} 人</span>`
+          : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">仅自己</span>`);
+    const invitedLineHtml = !isShared
+      ? `<div class="ac-meta" style="margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${allInvited.length ? `已邀请：${allInvited.map(m => `${escapeHtml(m.name)}（${escapeHtml(m.perm)}）`).join('、')}` : '暂未邀请其他协作者'}</div>`
+      : '';
     return `
       <div class="artifact-card artifact-col-card" onclick="openArtifactCollection('${c.key}')">
         <div class="artifact-col-top">
@@ -5309,17 +5341,21 @@ function renderArtifacts() {
             <div class="artifact-col-icon ${isSession ? 'session' : 'project'}" title="${isSession ? '会话成果' : '项目成果'}">
               ${isSession ? chatIconSvg : folderIconSvg}
             </div>
-            ${isShared ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(c.sharedBy)} 分享</span>` : ''}
+            ${topBadgeHtml}
           </div>
           <span class="ac-meta">${c.items.length} 个文件 · ${escapeHtml(c.updated)}</span>
         </div>
         <div>
           <div class="artifact-title" style="font-size:15px;">${escapeHtml(c.title)}</div>
           <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(c.desc)}</div>
+          ${invitedLineHtml}
         </div>
         <div class="artifact-foot" style="padding-top:4px;">
           <span class="${isSession ? 'artifact-session' : 'artifact-proj'}">${isSession ? '会话成果' : '项目成果'}</span>
-          <span class="text-link" style="font-size:12px;">查看文件列表 →</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${(!isShared && !isSession && projObj) ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openShareProjectModal('${projObj.id}')">管理共享</button>` : ''}
+            <span class="text-link" style="font-size:12px;">查看文件列表 →</span>
+          </div>
         </div>
       </div>
     `;
