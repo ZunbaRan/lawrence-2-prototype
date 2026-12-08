@@ -5551,7 +5551,15 @@ function openShareFileModal(artifactId) {
            <option value="高伟绅并购组（加密链接）">外部协作者 · 加密单文件链接</option>
          </select>
        </div>
-       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已单独分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.time)}）</div>` : ''}
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">访问权限</label>
+         <select id="shareFilePerm" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
+           <option value="仅在线只读预览">仅在线只读预览（禁止下载）</option>
+           <option value="允许下载副本">允许查看并下载副本</option>
+           <option value="允许协同批注与编辑">允许协同批注与编辑</option>
+         </select>
+       </div>
+       ${shareRec ? `<div class="ac-meta" style="color:var(--green-ink);">✓ 最近已单独分享给：${escapeHtml(shareRec.target)}（${escapeHtml(shareRec.perm || '只读预览')} · ${escapeHtml(shareRec.time)}）</div>` : ''}
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
      <button class="pill-btn primary sm" onclick="confirmShareFile('${a.id}')">仅分享此文件</button>`
@@ -5562,13 +5570,14 @@ function confirmShareFile(artifactId) {
   const a = state.artifacts.find(x => x.id === artifactId);
   if (!a) return;
   const target = document.getElementById('shareFileTarget')?.value || '黄律师（飞书）';
-  state.sharedFiles[artifactId] = { target, time: nowHHMM() };
+  const perm = document.getElementById('shareFilePerm')?.value || '仅在线只读预览';
+  state.sharedFiles[artifactId] = { target, perm, time: nowHHMM() };
   state.auditLogs.unshift({
     time: nowHHMM(),
-    text: `已单独分享文件「${a.title}」给 ${target}（未分享所在会话与关联项目）`
+    text: `已单独分享文件「${a.title}」（${perm}）给 ${target}`
   });
   closeModal();
-  showToast(`已仅分享文件「${a.title}」给 ${target}（会话与项目均已隔离）`);
+  showToast(`已仅分享文件「${a.title}」（${perm}）给 ${target}`);
 }
 
 function toggleRail() { document.getElementById('leftRail').classList.toggle('expanded'); }
