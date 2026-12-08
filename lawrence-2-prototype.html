@@ -536,7 +536,7 @@
     align-items: center;
     padding: 12px 10px 12px;
     transition: width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-    overflow: hidden;
+    overflow: visible;
     z-index: 30;
   }
   .left-rail.expanded {
@@ -548,14 +548,15 @@
     flex: 1;
     min-height: 0;
     width: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
   .left-rail.expanded .rail-scroll {
     align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .brand-row {
@@ -2977,14 +2978,14 @@
           <span class="rail-count" id="calendarCount">3</span>
         </button>
 
-        <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-          <span class="rail-label">成果库</span>
-        </button>
-
         <button class="rail-btn" id="nav-skills" data-tip="技能 Skills" onclick="switchView('skills')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
           <span class="rail-label">技能 Skills</span>
+        </button>
+
+        <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+          <span class="rail-label">成果库</span>
         </button>
       </div>
     </div>
@@ -6249,10 +6250,6 @@ function renderSkills() {
   const q = (state.skillsSearchQuery || '').trim().toLowerCase();
   const matches = sk => !q || sk.name.toLowerCase().includes(q) || sk.desc.toLowerCase().includes(q);
 
-  const installed = state.skillsCatalog.filter(sk => sk.enabled && matches(sk));
-  const installedHtml = installed.slice(0, 6).map(sk => renderSkillItemRow(sk, false)).join('')
-    || `<div class="ac-meta" style="padding:12px 0;">暂无匹配的已安装技能</div>`;
-
   let tabItems = [];
   if (state.skillsTab === 'personal') {
     tabItems = state.skillsCatalog.filter(sk => sk.category === 'personal' && matches(sk));
@@ -6270,15 +6267,6 @@ function renderSkills() {
   const systemCount = state.skillsCatalog.filter(sk => sk.category === 'system').length;
 
   container.innerHTML = `
-    <div>
-      <div class="skills-sec-title">
-        <span>已安装</span>
-        <span class="ac-meta">共启用 ${installed.length} 项法律技能</span>
-      </div>
-      <div class="skills-grid" style="margin-top:10px;">${installedHtml}</div>
-      <div class="ac-meta" style="margin-top:10px;">已接入跨境并购、数据合规、涉外投资及商事诉讼等 142 项 WiseSkill 法律能力包</div>
-    </div>
-
     <div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <div class="seg-tabs">
