@@ -1648,7 +1648,7 @@
 
   /* ==================== RIGHT ARTIFACTS DRAWER (Default Closed!) ==================== */
   .right-drawer {
-    width: 320px;
+    width: 344px;
     flex-shrink: 0;
     border-left: 1px solid var(--hairline-soft);
     background: var(--bg);
@@ -1661,16 +1661,107 @@
 
   .drawer-tabs {
     display: flex;
-    padding: 8px 16px 0;
-    gap: 14px;
+    padding: 8px 12px 0;
+    gap: 11px;
     border-bottom: 1px solid var(--hairline-soft);
+    overflow-x: auto;
+    flex-shrink: 0;
   }
   .mem-channel-card {
+    flex-shrink: 0;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--bg);
+    overflow: visible;
+    margin-bottom: 10px;
+  }
+  .tasklog-list {
     border: 1px solid var(--hairline);
     border-radius: 12px;
     background: var(--bg);
     overflow: hidden;
-    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+  .tasklog-card {
+    padding: 12px 13px;
+    border-bottom: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tasklog-card:last-child { border-bottom: none; }
+  .tasklog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tasklog-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .tasklog-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16A34A;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  @keyframes taskPulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:0.45; transform:scale(1.25); } }
+  .tasklog-dot.running {
+    background: #22C55E;
+    animation: taskPulse 1.4s ease-in-out infinite;
+  }
+  .tasklog-dot.stopped { background: var(--ink-faint); }
+  .tasklog-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .tasklog-status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .tasklog-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tasklog-pill.running { background: var(--surface-subtle); color: var(--ink-secondary); }
+  .tasklog-pill.delivered { background: var(--green-tint); color: var(--green-ink); border: 1px solid #BBF7D0; }
+  .tasklog-pill.stopped { background: var(--surface-subtle); color: var(--ink-muted); }
+  .tasklog-stop-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .tasklog-stop-btn:hover { color: var(--red-ink); }
+  .tasklog-channel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 15px;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+  .tasklog-summary {
+    padding-left: 15px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
   }
   .mem-channel-head {
     display: flex;
@@ -1730,10 +1821,12 @@
   .drawer-tab {
     border: none; background: transparent;
     padding: 8px 0 10px;
-    font-size: 13px; font-weight: 500;
+    font-size: 12.5px; font-weight: 500;
     color: var(--ink-muted);
     border-bottom: 2px solid transparent;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .drawer-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand-purple); }
 
@@ -3184,6 +3277,7 @@
             <button class="drawer-tab" id="dtab-inputs" onclick="switchDrawerTab('inputs')">原始文件</button>
             <button class="drawer-tab" id="dtab-sources" onclick="switchDrawerTab('sources')">引用依据</button>
             <button class="drawer-tab" id="dtab-memory" onclick="switchDrawerTab('memory')">记忆</button>
+            <button class="drawer-tab" id="dtab-tasklog" onclick="switchDrawerTab('tasklog')">任务日志</button>
           </div>
           <div class="drawer-list" id="drawerContent"></div>
         </aside>
@@ -3568,6 +3662,40 @@ const state = {
   activeProjectId: 'xinghai',
   projectDetailTab: 'all',
   skillsTab: 'personal',
+  taskLogs: [
+    {
+      id: 'tl-1',
+      title: '细化盛华医疗出海合规与标准合同待确认清单',
+      channelId: 'wechat',
+      channelLabel: '私聊',
+      status: 'running',
+      summary: '已整理欧盟 SCC 条款对照，正在核对临床试验去标识化豁免边界并标出待法务确认字段…'
+    },
+    {
+      id: 'tl-2',
+      title: '整理盛华医疗出海合规与 GDPR 备忘录',
+      channelId: 'wechat',
+      channelLabel: '私聊',
+      status: 'delivered',
+      summary: '已完成盛华医疗出海合规备忘录 Word 版。已同步至成果库与微信私聊。'
+    },
+    {
+      id: 'tl-3',
+      title: '修订《星海并购 SPA》第 8.2 条香港法与 500 万赔限',
+      channelId: 'desktop',
+      channelLabel: '这台电脑',
+      status: 'delivered',
+      summary: '已完成批注版修订并提交高伟绅律所待确认邮件至「待处理」。'
+    },
+    {
+      id: 'tl-4',
+      title: '创建 12/25 与黄律师确认脱敏信息日程并开启飞书提醒',
+      channelId: 'feishu',
+      channelLabel: '张明轩',
+      status: 'delivered',
+      summary: '已记入工作日程并开启飞书主动通知，到期前将自动提醒黄律师。'
+    }
+  ],
   memoryChannels: [
     {
       id: 'wechat',
@@ -4915,14 +5043,60 @@ function getMemoryChannelIcon(channelId) {
   return `<span class="channel-icon-badge" style="width:22px;height:22px;border-radius:6px;background:#EEF2FF;color:#4338CA;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>`;
 }
 
+function stopTaskLog(id) {
+  const t = state.taskLogs.find(x => x.id === id);
+  if (!t) return;
+  t.status = 'stopped';
+  t.summary = '已手动停止该后台任务。';
+  renderDrawer();
+  showToast(`已停止任务「${t.title}」`);
+}
+
 function renderDrawer() {
-  ['artifacts', 'inputs', 'sources', 'memory'].forEach(t => {
+  ['artifacts', 'inputs', 'sources', 'memory', 'tasklog'].forEach(t => {
     document.getElementById('dtab-' + t)?.classList.toggle('active', state.drawerTab === t);
   });
   const el = document.getElementById('drawerContent');
   const docIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
   const gridIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`;
   const calIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+
+  if (state.drawerTab === 'tasklog') {
+    el.innerHTML = `
+      <div style="padding:2px 2px 8px;font-size:11.5px;color:var(--ink-muted);flex-shrink:0;">
+        跨渠道实时任务日志（运行中可随时停下，完成后显示已交付）
+      </div>
+      <div class="tasklog-list">
+        ${state.taskLogs.map(t => {
+          const isRunning = t.status === 'running';
+          const isStopped = t.status === 'stopped';
+          const pillTxt = isRunning ? '进行中' : (isStopped ? '已停止' : '已交付');
+          const pillCls = isRunning ? 'running' : (isStopped ? 'stopped' : 'delivered');
+          const dotCls = isRunning ? 'running' : (isStopped ? 'stopped' : '');
+          return `
+            <div class="tasklog-card">
+              <div class="tasklog-head">
+                <div class="tasklog-title-wrap">
+                  <span class="tasklog-dot ${dotCls}"></span>
+                  <span class="tasklog-title">${escapeHtml(t.title)}</span>
+                </div>
+                <div class="tasklog-status-wrap">
+                  <span class="tasklog-pill ${pillCls}">${pillTxt}</span>
+                  ${isRunning ? `<button class="tasklog-stop-btn" onclick="stopTaskLog('${t.id}')">停下</button>` : ''}
+                </div>
+              </div>
+              <div class="tasklog-channel">
+                ${getMemoryChannelIcon(t.channelId)}
+                <span>${escapeHtml(t.channelLabel)}</span>
+              </div>
+              <div class="tasklog-summary">${escapeHtml(t.summary)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    return;
+  }
 
   if (state.drawerTab === 'memory') {
     el.innerHTML = `
