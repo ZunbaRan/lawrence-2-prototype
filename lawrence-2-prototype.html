@@ -3359,6 +3359,7 @@ const state = {
   autoStatusFilter: 'all',
   autoSort: 'recent',
   activeProjectId: 'xinghai',
+  projectDetailTab: 'all',
   sharedTopics: {},
   sharedFiles: {},
   grantedAuthResources: {},
@@ -5994,7 +5995,13 @@ function getProjectDetailObj(pid) {
 
 function openProjectDetail(projectId) {
   state.activeProjectId = projectId || 'xinghai';
+  state.projectDetailTab = 'all';
   switchView('project');
+}
+
+function switchProjectDetailTab(tab) {
+  state.projectDetailTab = tab || 'all';
+  renderProjectDetail();
 }
 
 function renderProjectDetail() {
@@ -6002,27 +6009,117 @@ function renderProjectDetail() {
   if (!el) return;
   const proj = getProjectDetailObj(state.activeProjectId);
   document.getElementById('headerTitle').textContent = proj.name;
-  document.getElementById('headerSub').textContent = `${proj.kind} · ${proj.members.length > 1 ? '共享 ' + proj.members.length + ' 位成员' : '独享'}${proj.ethicalWall ? ' · 冲突隔离' : ''}`;
+  document.getElementById('headerSub').textContent = `${proj.kind} · ${proj.members.length > 1 ? '共享 ' + proj.members.length + ' 位成员' : '独享'}${proj.ethicalWall ? ' · 冲突隔离' : ''} · 归档卷宗`;
 
   const projTopics = state.topics.filter(t => t.projectId === proj.id);
   const projArtifacts = state.artifacts.filter(a => a.projectId === proj.id);
   const projAutos = state.automations.filter(a => a.projectId === proj.id);
+  const projSchedules = state.calendarSchedules.filter(s => s.project === proj.name || (proj.id === 'main' && s.project === '沪民初 1082 号诉讼案'));
   const connectedCount = state.connectors.filter(c => c.connected).length;
+  const tab = state.projectDetailTab || 'all';
 
   const recentHtml = [
     ...projTopics.map(t => `
       <button class="project-recent-row" onclick="switchView('chat','${t.id}')">
-        <span class="project-recent-title">${escapeHtml(t.title)}（旁聊）</span>
+        <span class="project-recent-title">💬 ${escapeHtml(t.title)}（旁聊）</span>
         <span class="project-recent-date">${escapeHtml(t.time)}</span>
       </button>
     `),
     ...proj.recent.map(r => `
       <button class="project-recent-row" onclick="enterProjectSideChat('${proj.id}')">
-        <span class="project-recent-title">${escapeHtml(r.title)}</span>
+        <span class="project-recent-title">📄 ${escapeHtml(r.title)}</span>
         <span class="project-recent-date">${escapeHtml(r.date)}</span>
       </button>
     `)
   ].join('');
+
+  const artifactsSectionHtml = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="section-caption" style="margin-bottom:2px;">
+        <span>📁 交付产物（${projArtifacts.length}）</span>
+        <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在成果库查看 →</button>
+      </div>
+      ${projArtifacts.length
+        ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false)}</div>`
+        : `<div class="empty-state" style="padding:18px;">本项目暂无已归档交付产物。</div>`}
+    </div>
+  `;
+
+  const autosSectionHtml = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="section-caption" style="margin-bottom:2px;">
+        <span>⏱️ 定时任务（${projAutos.length}）</span>
+        <button class="text-link" style="font-size:12px;" onclick="openNewAutomationModal('once')">+ 新建任务</button>
+      </div>
+      ${projAutos.length
+        ? `<div class="stack" style="gap:10px;">${projAutos.map(a => {
+            const eff = getAutomationEffectiveStatus(a);
+            const stTag = eff === 'completed'
+              ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">已完成</span>`
+              : (eff === 'paused'
+                  ? `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">已暂停</span>`
+                  : `<span class="rule-tag">进行中</span>`);
+            return `
+              <div class="soft-card" style="padding:12px 14px;gap:6px;">
+                <div class="ac-head">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    <span class="ac-title" style="font-size:13.5px;">${escapeHtml(a.title)}</span>
+                    ${stTag}
+                  </div>
+                  <button class="text-link" style="font-size:12px;flex-shrink:0;" onclick="state.autoTab='${a.kind}';switchView('automations')">去管理 →</button>
+                </div>
+                <div class="ac-meta">${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
+              </div>
+            `;
+          }).join('')}</div>`
+        : `<div class="empty-state" style="padding:18px;">本项目暂无关联定时任务。</div>`}
+    </div>
+  `;
+
+  const schedulesSectionHtml = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="section-caption" style="margin-bottom:2px;">
+        <span>📅 项目日程（${projSchedules.length}）</span>
+        <button class="text-link" style="font-size:12px;" onclick="openNewScheduleModal('2026-12-25')">+ 新建日程</button>
+      </div>
+      ${projSchedules.length
+        ? `<div class="stack" style="gap:10px;">${projSchedules.map(s => {
+            const isDone = s.status === 'done';
+            return `
+              <div class="soft-card" style="padding:12px 14px;gap:6px;${isDone ? 'opacity:0.74;' : ''}">
+                <div class="ac-head">
+                  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0;">
+                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleScheduleDone('${s.id}');renderProjectDetail()" style="width:15px;height:15px;accent-color:var(--tech-blue);cursor:pointer;" />
+                    <span class="ac-title" style="font-size:13.5px;${isDone ? 'text-decoration:line-through;color:var(--ink-muted);' : ''}">${escapeHtml(s.title)}</span>
+                  </label>
+                  <span class="rule-tag" style="${isDone ? 'background:var(--green-tint);color:var(--green-ink);' : ''}">${isDone ? '已完成' : '待完成'}</span>
+                </div>
+                <div class="ac-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span>🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)} · 👤 ${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
+                  <button class="text-link" style="font-size:12px;" onclick="jumpToCalendarDate('${s.date}')">去日历查看 →</button>
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`
+        : `<div class="empty-state" style="padding:18px;">本项目暂无关联日程提醒。</div>`}
+    </div>
+  `;
+
+  const recentSectionHtml = `
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="section-caption" style="margin-bottom:2px;">
+        <span>💬 相关会话与办案记录（${projTopics.length + proj.recent.length}）</span>
+      </div>
+      <div class="project-recent-list">${recentHtml}</div>
+    </div>
+  `;
+
+  let archiveBodyHtml = '';
+  if (tab === 'artifacts') archiveBodyHtml = artifactsSectionHtml;
+  else if (tab === 'automations') archiveBodyHtml = autosSectionHtml;
+  else if (tab === 'schedules') archiveBodyHtml = schedulesSectionHtml;
+  else if (tab === 'recent') archiveBodyHtml = recentSectionHtml;
+  else archiveBodyHtml = `<div style="display:flex;flex-direction:column;gap:20px;">${artifactsSectionHtml}${autosSectionHtml}${schedulesSectionHtml}${recentSectionHtml}</div>`;
 
   const resHtml = projArtifacts.map(a => {
     const badgeTxt = a.kind === 'doc' ? 'W' : (a.kind === 'sheet' ? 'X' : 'G');
@@ -6035,12 +6132,12 @@ function renderProjectDetail() {
         <button class="text-link" style="font-size:11.5px;flex-shrink:0;" onclick="event.stopPropagation();openShareFileModal('${a.id}')">分享</button>
       </div>
     `;
-  }).join('') || `<div class="ac-meta">暂无关联文件，可点击下方上传或新建。</div>`;
+  }).join('') || `<div class="ac-meta">暂无关联文件，可点击下方上传。</div>`;
 
   el.innerHTML = `
     <div class="project-main-col">
       <button class="project-back-link" onclick="switchView('artifacts')">← 返回成果库</button>
-      <div class="project-head-row" style="justify-content:space-between;">
+      <div class="project-head-row" style="justify-content:space-between;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="project-folder-badge">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
@@ -6053,8 +6150,17 @@ function renderProjectDetail() {
         ${proj.id !== 'main' ? `<button class="pill-btn secondary sm" style="flex-shrink:0;" onclick="openShareProjectModal('${proj.id}')">项目共享 (${getProjectSharedMembers(proj).length})</button>` : ''}
       </div>
 
-      <div class="project-recent-label">最近</div>
-      <div class="project-recent-list">${recentHtml}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="seg-tabs">
+          <button class="seg-tab ${tab === 'all' ? 'active' : ''}" onclick="switchProjectDetailTab('all')">全部卷宗</button>
+          <button class="seg-tab ${tab === 'artifacts' ? 'active' : ''}" onclick="switchProjectDetailTab('artifacts')">产物 (${projArtifacts.length})</button>
+          <button class="seg-tab ${tab === 'automations' ? 'active' : ''}" onclick="switchProjectDetailTab('automations')">定时任务 (${projAutos.length})</button>
+          <button class="seg-tab ${tab === 'schedules' ? 'active' : ''}" onclick="switchProjectDetailTab('schedules')">日程 (${projSchedules.length})</button>
+          <button class="seg-tab ${tab === 'recent' ? 'active' : ''}" onclick="switchProjectDetailTab('recent')">会话 (${projTopics.length + proj.recent.length})</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px;">${archiveBodyHtml}</div>
 
       <div class="project-composer-wrap">
         <div class="composer-proj-wrap" style="max-width:100%;">
@@ -6097,7 +6203,7 @@ function renderProjectDetail() {
 
       <div class="proj-side-card">
         <div class="proj-side-head">
-          <button class="proj-side-link" onclick="switchView('artifacts')">文件和资源 ›</button>
+          <button class="proj-side-link" onclick="switchProjectDetailTab('artifacts')">文件和资源 (${projArtifacts.length}) ›</button>
         </div>
         <div class="proj-res-list">${resHtml}</div>
         <div class="proj-side-btn-row" style="grid-template-columns:1fr;">
@@ -6116,12 +6222,26 @@ function renderProjectDetail() {
       </div>
 
       <div class="proj-side-card">
-        <div class="proj-side-head"><span>触发任务</span></div>
-        <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;">
-          ${projAutos.length ? `当前有 ${projAutos.length} 个关联自动任务运行中` : '按计划或在事件发生时运行此项目中的任务'}
+        <div class="proj-side-head">
+          <button class="proj-side-link" onclick="switchProjectDetailTab('automations')">定时任务 (${projAutos.length}) ›</button>
+          <button class="rail-add-btn" onclick="openNewAutomationModal('once')" title="添加定时任务">+</button>
         </div>
-        <div>
-          <button class="proj-side-btn" style="padding:0 12px;width:auto;" onclick="openNewAutomationModal('once')">+ 添加</button>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${projAutos.length
+            ? projAutos.map(a => `<div style="font-size:12px;color:var(--ink-secondary);line-height:1.45;">• ${escapeHtml(a.title)}</div>`).join('')
+            : `<div style="font-size:12px;color:var(--ink-muted);">暂无关联定时任务</div>`}
+        </div>
+      </div>
+
+      <div class="proj-side-card">
+        <div class="proj-side-head">
+          <button class="proj-side-link" onclick="switchProjectDetailTab('schedules')">项目日程 (${projSchedules.length}) ›</button>
+          <button class="rail-add-btn" onclick="openNewScheduleModal('2026-12-25')" title="新建日程">+</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${projSchedules.length
+            ? projSchedules.map(s => `<div style="font-size:12px;color:var(--ink-secondary);line-height:1.45;">• ${escapeHtml(s.date)} ${escapeHtml(s.title)}</div>`).join('')
+            : `<div style="font-size:12px;color:var(--ink-muted);">暂无关联日程</div>`}
         </div>
       </div>
     </aside>
