@@ -5158,50 +5158,46 @@ function renderSettings() {
           <div class="muse-group">
             <div class="muse-row">
               <div class="muse-row-main">
-                <div class="muse-row-title">已绑定账号：${escapeHtml(ch.account || 'mingxuan.zhang@wiselaw.cn')}</div>
+                <div class="muse-row-title">已连接成功 · ${escapeHtml(ch.account || 'mingxuan.zhang@wiselaw.cn')}</div>
                 <div class="muse-row-sub">已同步至主聊天工作区 · 消息将自动汇总并原路回复</div>
               </div>
-              <span class="ac-status" style="color:var(--green-ink);">✓ 已连接</span>
+              <span class="ac-status" style="color:var(--green-ink);font-weight:600;">✓ 已连接成功</span>
             </div>
           </div>
-        ` : ''}
-
-        <div class="ch-step-list">
-          <div class="ch-step-row">
-            <span class="ch-step-num ${ch.connected ? 'done' : 'active'}">${ch.connected ? '✓' : '1'}</span>
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:14px;font-weight:600;color:var(--ink);">${ch.id === 'email' ? '用工作邮箱授权登录。' : `用手机${escapeHtml(ch.name)}扫码。`}</div>
-              <div class="ch-qr-wrap">
-                <div class="ch-qr-box">${getChannelQrSvg()}</div>
-                <div class="ch-qr-side">
-                  <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
-                    ${ch.connected
-                      ? `已接入 ${ch.count} 个${escapeHtml(ch.name)}账号；用另一个账号扫码可再接入一个，已接入的不会断开。`
-                      : `用${escapeHtml(ch.name)}扫描左侧二维码完成身份验证，即可同步消息到主聊天。`}
-                  </div>
-                  <div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-muted);">
-                    ${ch.connected
-                      ? `<span style="color:var(--green-ink);font-weight:600;">✓ 验证成功，当前状态：已连接</span>`
-                      : `<span class="ch-spinner"></span><span>等待扫码，二维码 8 分钟内有效。</span>`}
-                  </div>
-                  <div style="display:flex;gap:8px;margin-top:4px;">
-                    <button class="pill-btn primary sm" onclick="verifyChannelConnect('${ch.id}')">${ch.connected ? '再接入一个账号（模拟验证）' : '模拟扫码验证成功'}</button>
+        ` : `
+          <div class="ch-step-list">
+            <div class="ch-step-row">
+              <span class="ch-step-num active">1</span>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:600;color:var(--ink);">${ch.id === 'email' ? '用工作邮箱授权登录。' : `用手机${escapeHtml(ch.name)}扫码。`}</div>
+                <div class="ch-qr-wrap">
+                  <div class="ch-qr-box">${getChannelQrSvg()}</div>
+                  <div class="ch-qr-side">
+                    <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.6;">
+                      用${escapeHtml(ch.name)}扫描左侧二维码完成身份验证，即可同步消息到主聊天。
+                    </div>
+                    <div style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-muted);">
+                      <span class="ch-spinner"></span><span>等待扫码，二维码 8 分钟内有效。</span>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:4px;">
+                      <button class="pill-btn primary sm" onclick="verifyChannelConnect('${ch.id}')">模拟扫码验证成功</button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="ch-step-row">
-            <span class="ch-step-num ${ch.connected ? 'done' : ''}">${ch.connected ? '✓' : '2'}</span>
-            <div style="font-size:13.5px;color:${ch.connected ? 'var(--ink)' : 'var(--ink-faint)'};">在${escapeHtml(ch.name)}里确认。如果显示数字，在这里输入。</div>
-          </div>
+            <div class="ch-step-row">
+              <span class="ch-step-num">2</span>
+              <div style="font-size:13.5px;color:var(--ink-faint);">在${escapeHtml(ch.name)}里确认。如果显示数字，在这里输入。</div>
+            </div>
 
-          <div class="ch-step-row">
-            <span class="ch-step-num ${ch.connected ? 'done' : ''}">${ch.connected ? '✓' : '3'}</span>
-            <div style="font-size:13.5px;color:${ch.connected ? 'var(--ink)' : 'var(--ink-faint)'};">等待管理员审核（如需要）</div>
+            <div class="ch-step-row">
+              <span class="ch-step-num">3</span>
+              <div style="font-size:13.5px;color:var(--ink-faint);">等待管理员审核（如需要）</div>
+            </div>
           </div>
-        </div>
+        `}
       `;
     } else {
       el.innerHTML = `
