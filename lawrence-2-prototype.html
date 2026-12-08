@@ -6036,12 +6036,12 @@ function renderProjectDetail() {
   const artifactsSectionHtml = `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="section-caption" style="margin-bottom:2px;">
-        <span>📁 交付产物（${projArtifacts.length}）</span>
+        <span>📁 项目成果（${projArtifacts.length}）</span>
         <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在成果库查看 →</button>
       </div>
       ${projArtifacts.length
         ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false)}</div>`
-        : `<div class="empty-state" style="padding:18px;">本项目暂无已归档交付产物。</div>`}
+        : `<div class="empty-state" style="padding:18px;">本项目暂无已归档成果。</div>`}
     </div>
   `;
 
@@ -6153,7 +6153,7 @@ function renderProjectDetail() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
         <div class="seg-tabs">
           <button class="seg-tab ${tab === 'all' ? 'active' : ''}" onclick="switchProjectDetailTab('all')">全部卷宗</button>
-          <button class="seg-tab ${tab === 'artifacts' ? 'active' : ''}" onclick="switchProjectDetailTab('artifacts')">产物 (${projArtifacts.length})</button>
+          <button class="seg-tab ${tab === 'artifacts' ? 'active' : ''}" onclick="switchProjectDetailTab('artifacts')">成果 (${projArtifacts.length})</button>
           <button class="seg-tab ${tab === 'automations' ? 'active' : ''}" onclick="switchProjectDetailTab('automations')">定时任务 (${projAutos.length})</button>
           <button class="seg-tab ${tab === 'schedules' ? 'active' : ''}" onclick="switchProjectDetailTab('schedules')">日程 (${projSchedules.length})</button>
           <button class="seg-tab ${tab === 'recent' ? 'active' : ''}" onclick="switchProjectDetailTab('recent')">会话 (${projTopics.length + proj.recent.length})</button>
@@ -6218,30 +6218,6 @@ function renderProjectDetail() {
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${proj.skills.map(sk => `<div style="font-size:12.5px;color:var(--ink-secondary);display:flex;align-items:center;gap:7px;"><span style="color:var(--ink-faint);">🛠</span><span>${escapeHtml(sk)}</span></div>`).join('')}
-        </div>
-      </div>
-
-      <div class="proj-side-card">
-        <div class="proj-side-head">
-          <button class="proj-side-link" onclick="switchProjectDetailTab('automations')">定时任务 (${projAutos.length}) ›</button>
-          <button class="rail-add-btn" onclick="openNewAutomationModal('once')" title="添加定时任务">+</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          ${projAutos.length
-            ? projAutos.map(a => `<div style="font-size:12px;color:var(--ink-secondary);line-height:1.45;">• ${escapeHtml(a.title)}</div>`).join('')
-            : `<div style="font-size:12px;color:var(--ink-muted);">暂无关联定时任务</div>`}
-        </div>
-      </div>
-
-      <div class="proj-side-card">
-        <div class="proj-side-head">
-          <button class="proj-side-link" onclick="switchProjectDetailTab('schedules')">项目日程 (${projSchedules.length}) ›</button>
-          <button class="rail-add-btn" onclick="openNewScheduleModal('2026-12-25')" title="新建日程">+</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          ${projSchedules.length
-            ? projSchedules.map(s => `<div style="font-size:12px;color:var(--ink-secondary);line-height:1.45;">• ${escapeHtml(s.date)} ${escapeHtml(s.title)}</div>`).join('')
-            : `<div style="font-size:12px;color:var(--ink-muted);">暂无关联日程</div>`}
         </div>
       </div>
     </aside>
