@@ -3230,7 +3230,6 @@
     <header class="top-bar">
       <div class="top-left">
         <span class="top-title" id="headerTitle">张明轩 · 主工作区</span>
-        <span class="top-sub" id="headerSub">飞书 · WhatsApp · 邮件已同步</span>
       </div>
       <div class="top-right">
         <button class="ghost-action" id="shareTopicBtn" style="display:none;" onclick="openShareTopicModal(state.space)">
@@ -4840,7 +4839,6 @@ function enterProjectSideChat(projectId) {
 function renderChat() {
   const m = getSpaceMeta(state.space);
   document.getElementById('headerTitle').textContent = m.title;
-  document.getElementById('headerSub').textContent = m.sub;
   renderTopicRail();
   renderProjectRail();
   renderMountedBar();
@@ -6708,7 +6706,6 @@ function switchView(view, space) {
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
     document.getElementById('headerTitle').textContent = hdr[0];
-    document.getElementById('headerSub').textContent = hdr[1];
 
     if (view === 'inbox') renderInbox();
     if (view === 'ideas') renderIdeas();
@@ -6946,7 +6943,6 @@ function renderProjectDetail() {
   if (!el) return;
   const proj = getProjectDetailObj(state.activeProjectId);
   document.getElementById('headerTitle').textContent = proj.name;
-  document.getElementById('headerSub').textContent = `${proj.kind} · ${proj.members.length > 1 ? '共享 ' + proj.members.length + ' 位成员' : '独享'}${proj.ethicalWall ? ' · 冲突隔离' : ''} · 归档卷宗`;
 
   const projTopics = state.topics.filter(t => t.projectId === proj.id);
   const projArtifacts = state.artifacts.filter(a => a.projectId === proj.id);
@@ -7822,7 +7818,6 @@ function setRole(role) {
   document.getElementById('roleRailLabel').textContent = role === 'admin' ? '张明轩 · 管理员' : '张明轩 · 律师';
   showToast(role === 'admin' ? '已切换为管理员视角' : '已切换为办案律师视角');
   if (state.view === 'settings') {
-    document.getElementById('headerSub').textContent = role === 'admin' ? '管理员视角' : '张明轩律师';
     renderSettings();
   }
 }
