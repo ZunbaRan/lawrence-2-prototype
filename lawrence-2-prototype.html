@@ -5453,21 +5453,19 @@ function openShareTopicModal(topicId) {
              <input type="checkbox" id="shareIncChat" checked style="width:15px;height:15px;accent-color:var(--tech-blue);cursor:pointer;" />
              <span>💬 旁聊全部聊天记录</span>
            </span>
-           <span class="rule-tag">默认包含</span>
          </label>
          <label class="share-scope-item" style="cursor:pointer;">
            <span style="display:flex;align-items:center;gap:9px;">
              <input type="checkbox" id="shareIncArtifacts" checked style="width:15px;height:15px;accent-color:var(--tech-blue);cursor:pointer;" />
              <span>📦 会话内所有交付产物（${topicArtifacts.length} 项）</span>
            </span>
-           <span class="rule-tag">默认包含</span>
          </label>
          <label class="share-scope-item" style="cursor:${proj ? 'pointer' : 'not-allowed'};${proj ? '' : 'opacity:0.6;'}">
            <span style="display:flex;align-items:center;gap:9px;">
              <input type="checkbox" id="shareIncProject" ${proj ? 'checked' : 'disabled'} style="width:15px;height:15px;accent-color:var(--tech-blue);cursor:${proj ? 'pointer' : 'not-allowed'};" />
              <span>📁 关联项目：${proj ? escapeHtml(proj.name) : '未关联项目'}</span>
            </span>
-           <span class="rule-tag" style="${proj ? '' : 'background:var(--surface-subtle);color:var(--ink-muted);'}">${proj ? '默认包含' : '无'}</span>
+           ${proj ? '' : '<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">无</span>'}
          </label>
        </div>
        ${isEthical ? `<div class="ac-meta" style="color:var(--red-ink);">⚠️ 「${escapeHtml(proj.name)}」受伦理墙隔离保护，仅限本案已授权成员接收。</div>` : ''}
