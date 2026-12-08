@@ -2764,6 +2764,7 @@
     <button class="demo-try-pill" onclick="demoQuick('问一下李明律师税务尽调最新口径')">模糊待澄清</button>
     <button class="demo-try-pill" onclick="demoQuick('把星海案目标设为 12/28 前完成交割，下周一上午十点跟客户开会')">建日程备忘</button>
     <button class="demo-try-pill" onclick="demoQuick('我发现王静合伙人的《华东专利侵权证据清单》对当前案件很有帮助，申请读取相关数据来起草抗辩要点')">授权申请</button>
+    <button class="demo-try-pill" onclick="demoProjectSharePermission()">项目分享权限</button>
     <span style="width:1px;height:12px;background:rgba(23,32,51,0.14);margin:0 2px;"></span>
     <button class="demo-try-pill" onclick="openAgentAvatarPicker()">更换头像</button>
   </div>
@@ -4877,6 +4878,17 @@ function syncProjectMembersFromShares(proj) {
   if (!proj) return;
   const list = getProjectSharedMembers(proj);
   proj.members = ['张明轩', ...list.map(m => m.name)];
+}
+
+function demoProjectSharePermission() {
+  if (clientMode === 'companion' || clientMode === 'minimized') setClientMode('window');
+  const xinghaiCol = getArtifactCollections('all').find(c => c.targetId === 'xinghai');
+  state.artifactOwnerFilter = 'all';
+  state.artifactSourceFilter = 'all';
+  state.artifactCollectionId = xinghaiCol ? xinghaiCol.key : null;
+  switchView('artifacts');
+  openShareProjectModal('xinghai');
+  showToast('已打开「星海跨境并购案」项目共享权限，可修改成员权限或邀请/删除成员');
 }
 
 function openShareProjectModal(projectId) {
