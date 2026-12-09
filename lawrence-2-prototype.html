@@ -1393,16 +1393,16 @@
     z-index: 2;
     max-width: 680px;
     margin: 0 auto;
-    min-height: 92px;
-    border-radius: 18px;
+    min-height: 66px;
+    border-radius: 20px;
     background: var(--bg);
     border: 1px solid var(--hairline);
     box-shadow: var(--shadow-float);
-    padding: 12px 14px 10px;
+    padding: 10px 14px 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .composer-shell:focus-within {
@@ -1411,7 +1411,7 @@
   }
 
   .plus-btn {
-    width: 32px; height: 32px;
+    width: 30px; height: 30px;
     border-radius: 50%;
     border: none;
     background: transparent;
@@ -1427,11 +1427,11 @@
     width: 100%;
     border: none; outline: none;
     background: transparent;
-    font-size: 14.5px;
-    line-height: 1.75;
+    font-size: 14px;
+    line-height: 1.5;
     color: var(--ink);
     resize: none;
-    min-height: 46px;
+    min-height: 24px;
     max-height: 140px;
     overflow-y: auto;
   }
@@ -1500,21 +1500,16 @@
   }
   .at-popover.open { display: flex; }
 
-  /* Composer Project Selector Bar & Popover (Unified Two-Tier Card) */
+  /* Composer Project Selector Pill & Popover (Inline inside bottom toolbar) */
   .composer-proj-wrap {
     position: relative;
-    z-index: 1;
-    max-width: 680px;
-    margin: 0 auto -12px;
-    padding: 8px 16px 18px;
-    background: var(--surface-soft);
-    border: 1px solid var(--hairline);
-    border-bottom: none;
-    border-radius: 16px 16px 0 0;
-    display: flex;
+    z-index: 3;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
   }
   .proj-host-chip {
     display: inline-flex;
@@ -1563,8 +1558,8 @@
   .proj-clear-x:hover { opacity: 1; }
   .project-picker-popover {
     position: absolute;
-    bottom: calc(100% - 6px);
-    left: 10px;
+    bottom: calc(100% + 10px);
+    left: 0;
     width: 276px;
     background: var(--bg);
     border: 1px solid var(--hairline);
@@ -3573,14 +3568,14 @@
           </div>
 
           <div class="composer-area">
-            <div class="composer-proj-wrap" id="composerProjWrap"></div>
             <div class="composer-shell">
-              <textarea id="chatInput" class="composer-field" rows="2" placeholder="交代建案/定时任务/日程备忘，或直接向小衡提问、让它生成文书…"></textarea>
+              <textarea id="chatInput" class="composer-field" rows="1" placeholder="交代建案/定时任务/日程备忘，或直接向小衡提问、让它生成文书…"></textarea>
               <div class="composer-bottom-row">
                 <div class="composer-tools-left">
                   <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="添加文件或快捷指令">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   </button>
+                  <div class="composer-proj-wrap" id="composerProjWrap"></div>
                   <button class="plus-btn" id="atBtn" onclick="toggleAtPopover(event)" title="主动挂载 Project 上下文" style="font-size:14px;font-weight:600;">@</button>
                 </div>
                 <div class="composer-tools-right">
