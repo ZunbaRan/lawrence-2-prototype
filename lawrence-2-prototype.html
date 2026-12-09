@@ -2504,6 +2504,96 @@
     border-radius: 999px;
     white-space: nowrap;
   }
+  .rule-md-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: var(--surface-subtle);
+    border: 1px solid var(--hairline);
+    padding: 1px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .rule-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline);
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .rule-md-preview {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .rule-md-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline);
+    background: var(--surface-soft);
+    border-radius: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    outline: none;
+    resize: vertical;
+  }
+  .rule-md-textarea:focus { border-color: var(--tech-blue); background: var(--bg); }
+  .rules-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1080px) { .rules-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rule-card {
+    min-height: 196px;
+  }
+  .rule-card.is-off {
+    background: var(--surface-soft);
+    border-color: var(--hairline-soft);
+  }
+  .rule-card.is-off .artifact-title {
+    color: var(--ink-secondary);
+  }
+  .rule-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rule-card-icon.firm {
+    background: var(--brand-purple-tint);
+    color: var(--brand-purple);
+  }
+  .rule-card-icon.personal {
+    background: var(--tech-blue-tint);
+    color: var(--tech-blue);
+  }
+  .rule-card.is-off .rule-card-icon.personal {
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+  }
   .inline-select {
     height: 30px;
     padding: 0 10px;
@@ -3009,6 +3099,9 @@
   .settings-inner {
     max-width: 680px;
     display: flex; flex-direction: column; gap: 22px;
+  }
+  .settings-inner.wide-grid {
+    max-width: 960px;
   }
   .channels-grid {
     display: grid;
@@ -3652,7 +3745,7 @@
       <button class="menubar-btn" onclick="toggleTopMenu('menu-window', this)">窗口</button>
     </div>
     <div class="menubar-right">
-      <button class="menubar-btn" title="WiseLaw 桌面伴随状态" onclick="restoreFromDock()">
+      <button class="menubar-btn" title="Lawrence 2.0 桌面端" onclick="restoreFromDock()">
         <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--brand-gradient);color:#FFFFFF;font-size:10px;font-weight:700;">W</span>
         <span style="font-size:12px;color:var(--ink-secondary);">本地目录已同步</span>
       </button>
@@ -3671,7 +3764,7 @@
     <button class="menu-item" onclick="closeTopMenus(); setRole(state.role === 'admin' ? 'member' : 'admin')"><span>切换律师 / 管理员视角</span></button>
   </div>
   <div class="menubar-dropdown" id="menu-file" onclick="event.stopPropagation()">
-    <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); openFeedModal()"><span>资讯监控推送</span><span class="menu-kbd">⌘B</span></button>
+    <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); openFeedModal()"><span>动态推送</span><span class="menu-kbd">⌘B</span></button>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); if(!state.drawerOpen) toggleDrawer()"><span>显示文件与交付抽屉</span><span class="menu-kbd">⌘D</span></button>
     <div class="menu-sep"></div>
     <button class="menu-item" onclick="closeTopMenus(); exportDocx('星海并购_SPA_v3_律师批注版.docx')"><span>导出批注版 Word (.docx)</span><span class="menu-kbd">⌘E</span></button>
@@ -3680,7 +3773,6 @@
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window'); toggleRail()"><span>展开 / 收起左侧栏</span><span class="menu-kbd">⌘\</span></button>
     <div class="menu-sep"></div>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('window')"><span>桌面主窗口</span><span class="menu-kbd">⌘1</span></button>
-    <button class="menu-item" onclick="closeTopMenus(); setClientMode('companion')"><span>合同伴随浮窗</span><span class="menu-kbd">⌘⇧F</span></button>
     <button class="menu-item" onclick="closeTopMenus(); setClientMode('fullscreen')"><span>全屏专注模式</span><span class="menu-kbd">⌃⌘F</span></button>
   </div>
   <div class="menubar-dropdown" id="menu-window" onclick="event.stopPropagation()">
@@ -3703,7 +3795,6 @@
   <!-- Subtle Top-Right Client Mode Switcher -->
   <div class="client-mode-bar">
     <button class="mode-pill active" id="modeBtn-window" onclick="setClientMode('window')">主窗口</button>
-    <button class="mode-pill" id="modeBtn-companion" onclick="setClientMode('companion')">合同伴随浮窗</button>
     <button class="mode-pill" id="modeBtn-fullscreen" onclick="setClientMode('fullscreen')">全屏</button>
     <span class="mode-bar-sep"></span>
     <button class="mode-pill" id="sizeBtn-1024" onclick="setWindowSize('1024')">1024×640</button>
@@ -3744,15 +3835,15 @@
           <span class="rail-count" id="inboxCount">3</span>
         </button>
 
-        <button class="rail-btn" id="nav-ideas" data-tip="Ideas 建议" onclick="switchView('ideas')">
+        <button class="rail-btn" id="nav-ideas" data-tip="点子" onclick="switchView('ideas')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
-          <span class="rail-label">Ideas</span>
+          <span class="rail-label">点子</span>
           <span class="rail-count" id="ideasCount">3</span>
         </button>
 
-        <button class="rail-btn" id="nav-automations" data-tip="自动任务" onclick="switchView('automations')">
+        <button class="rail-btn" id="nav-automations" data-tip="任务" onclick="switchView('automations')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-          <span class="rail-label">自动任务</span>
+          <span class="rail-label">任务</span>
         </button>
 
         <button class="rail-btn" id="nav-calendar" data-tip="日程" onclick="switchView('calendar')">
@@ -3762,14 +3853,14 @@
           <span class="rail-count" id="calendarCount">3</span>
         </button>
 
-        <button class="rail-btn" id="nav-skills" data-tip="技能 Skills" onclick="switchView('skills')">
+        <button class="rail-btn" id="nav-skills" data-tip="技能" onclick="switchView('skills')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
-          <span class="rail-label">技能 Skills</span>
+          <span class="rail-label">技能</span>
         </button>
 
-        <button class="rail-btn" id="nav-artifacts" data-tip="成果库" onclick="switchView('artifacts')">
+        <button class="rail-btn" id="nav-artifacts" data-tip="资源库" onclick="switchView('artifacts')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
-          <span class="rail-label">成果库</span>
+          <span class="rail-label">资源库</span>
         </button>
       </div>
     </div>
@@ -3832,7 +3923,7 @@
       <div class="top-right">
         <button class="ghost-action" onclick="openFeedModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2"/></svg>
-          <span>资讯监控</span>
+          <span>动态</span>
         </button>
         <button class="ghost-action" id="drawerToggleBtn" onclick="toggleDrawer()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
@@ -3950,7 +4041,7 @@
           <div class="page-inner">
             <div class="page-head">
               <div>
-                <h1 class="page-h1">Ideas</h1>
+                <h1 class="page-h1">点子</h1>
                 <p class="page-desc">结合案卷、日程与最新法规为你起草的建议，仅在你点击后才会执行。</p>
               </div>
               <button class="pill-btn secondary sm" onclick="refreshIdeas()">检查新动态</button>
@@ -3966,10 +4057,10 @@
           <div class="page-inner" style="max-width:780px;">
             <div class="page-head" style="align-items:flex-start;flex-wrap:nowrap;">
               <div style="min-width:0;">
-                <h1 class="page-h1">自动任务</h1>
+                <h1 class="page-h1">任务</h1>
                 <p class="page-desc">交给 Lawrence 在后台自动执行的一次性任务与周期任务，无事零打扰、有结果再通知。</p>
               </div>
-              <button class="pill-btn primary sm" style="flex-shrink:0;margin-top:4px;" onclick="openNewAutomationModal()">+ 新建自动任务</button>
+              <button class="pill-btn primary sm" style="flex-shrink:0;margin-top:4px;" onclick="openNewAutomationModal()">+ 新建任务</button>
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:-6px;">
@@ -4070,7 +4161,7 @@
           <div class="page-inner wide">
             <div class="page-head" id="artifactsTopHead">
               <div>
-                <h1 class="page-h1">成果库</h1>
+                <h1 class="page-h1">资源库</h1>
                 <p class="page-desc">区分「我的」与「与我分享」，支持查看与管理共享成员及访问权限。</p>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -4150,7 +4241,7 @@
           <nav class="settings-nav">
             <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规</button>
             <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则</button>
-            <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">资讯监控</button>
+            <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">动态</button>
             <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">个人数据连接</button>
             <button class="s-nav-btn" id="snav-channels" onclick="switchSettingsTab('channels')">消息渠道</button>
             <button class="s-nav-btn" id="snav-a2a" onclick="switchSettingsTab('a2a')">协作白名单</button>
@@ -4194,97 +4285,6 @@
   </div>
 </div>
 
-  <!-- ==================== COMPANION OVERLAY STAGE (Side-by-Side over Word Contract) ==================== -->
-  <div class="companion-stage" id="companionStage">
-    <div class="doc-host-win">
-      <div class="doc-host-bar">
-        <div class="doc-host-left">
-          <div class="traffic-lights">
-            <span class="tl red" onclick="setClientMode('window')"></span>
-            <span class="tl yellow" onclick="minimizeToDock()"></span>
-            <span class="tl green" onclick="setClientMode('window')"></span>
-          </div>
-          <span class="doc-host-title">星海跨境并购案_SPA_v2_对方返修稿.docx</span>
-          <span class="doc-host-meta">Microsoft Word · 本地同步目录 / 星海跨境并购案</span>
-        </div>
-        <span class="doc-host-meta" id="wordDocStatus">修订模式已开启</span>
-      </div>
-      <div class="doc-canvas">
-        <div class="doc-paper">
-          <h2>股权转让协议（修订稿）</h2>
-          <div class="doc-sub">SHARE PURCHASE AGREEMENT · 星海跨境并购案 · 适用香港法律</div>
-          <div class="doc-clause">
-            <strong>第 8.1 条 卖方赔偿义务</strong><br/>
-            如卖方违反本协议第 5 条项下任何陈述与保证，且导致买方或目标公司遭受实际直接损失，卖方应按本协议约定承担赔偿责任。
-          </div>
-          <div class="doc-clause doc-clause-focus" id="wordClause82">
-            <div class="doc-clause-label">
-              <span id="wordClauseTag">Lawrence 正在对照审阅 · 第 8.2 条</span>
-              <span id="wordClauseBadge">待应用修订</span>
-            </div>
-            <div id="wordClauseBody">
-              <strong>第 8.2 条 卖方赔偿责任上限</strong><br/>
-              卖方在本协议项下因违反陈述与保证所承担的累计赔偿责任总额，不得超过交易总对价的百分之三十（30%，即人民币 1,500 万元）。
-            </div>
-          </div>
-          <div class="doc-clause">
-            <strong>第 8.3 条 索赔通知期限</strong><br/>
-            买方就一般商业保证提出的书面索赔通知，应于交割日后十八（18）个月内送达卖方；就税务及标的股权权属保证提出的索赔，不受上述十八个月期限限制。
-          </div>
-          <div class="doc-clause">
-            <strong>第 12.1 条 管辖法律与争议解决</strong><br/>
-            本协议的订立、效力、解释与履行适用香港特别行政区法律；因本协议引起的任何争议，提交香港国际仲裁中心（HKIAC）按其届时有效的仲裁规则进行仲裁。
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Compact Lawrence Companion Card -->
-    <div class="companion-card">
-      <div class="comp-head">
-        <div class="comp-head-left">
-          <div class="brand-mark" style="width:24px;height:24px;border-radius:7px;font-size:11.5px;">W</div>
-          <div style="min-width:0;">
-            <div class="comp-head-title">Lawrence</div>
-            <div class="comp-head-sub">伴随审阅 · 星海跨境并购案</div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:2px;">
-          <button class="comp-icon-btn" title="展开为完整主窗口" onclick="setClientMode('window')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          </button>
-          <button class="comp-icon-btn" title="收起到程序坞" onclick="minimizeToDock()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="comp-body" id="compMsgs">
-        <div class="comp-msg-user">按我们刚才定的香港法 + 500 万赔限，帮我直接改一下第 8.2 条。</div>
-        <div class="comp-msg-ai">已识别当前 Word 选中段落，按已启用的跨境并购全局规则补齐了欺诈与权属瑕疵不封顶例外：</div>
-        <div class="summary-box serif" style="font-size:12.5px;padding:11px 13px;">
-          累计赔偿责任总额不得超过<span class="diff-del">交易总对价的 30%（1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>导致的损失不受上限限制。
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="compActionRow">
-          <button class="pill-btn primary sm" id="applyRedlineBtn" onclick="applyCompanionRedline()">应用修订到 Word</button>
-          <button class="pill-btn secondary sm" onclick="setClientMode('window'); switchView('inbox')">去审批对外邮件</button>
-        </div>
-      </div>
-
-      <div class="comp-quick-row">
-        <button class="comp-chip" onclick="sendCompanionQuick('检查第 8.3 条索赔期限是否符合已启用的审查规则')">核对第 8.3 条期限</button>
-        <button class="comp-chip" onclick="sendCompanionQuick('把赔限调整为人民币 800 万元再出一版')">改 800 万试算</button>
-      </div>
-
-      <div class="comp-composer">
-        <input id="compInput" type="text" placeholder="就当前合同条款向 Lawrence 提问…" />
-        <button class="comp-send" onclick="handleCompanionSend()" title="发送">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Minimized to Dock Hint -->
   <div class="dock-restore-hint" id="dockRestoreHint">
     <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;">Lawrence 2.0 已收起到程序坞</div>
@@ -4297,7 +4297,6 @@
     <button class="dock-app finder" data-tip="访达 · 本地案卷目录" onclick="setClientMode('window'); switchView('chat','xinghai'); if(!state.drawerOpen) toggleDrawer(); switchDrawerTab('inputs'); showToast('已打开星海并购案已绑定本地目录')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
     </button>
-    <button class="dock-app word active-dot" data-tip="Word · 合同伴随浮窗" onclick="setClientMode('companion')">W</button>
     <button class="dock-app mail" data-tip="业务邮箱 · 待审批草稿" onclick="setClientMode('window'); switchView('inbox')">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
     </button>
@@ -4332,11 +4331,11 @@
 const ROLE_PERMISSION_MATRIX = [
   { navId: 'nav-main-chat', module: '聊天（主聊天 / 旁聊）', admin: true, member: true },
   { navId: 'nav-inbox', module: '待处理', admin: true, member: true },
-  { navId: 'nav-ideas', module: 'Ideas 建议', admin: true, member: true },
-  { navId: 'nav-automations', module: '自动任务', admin: true, member: true },
+  { navId: 'nav-ideas', module: '点子', admin: true, member: true },
+  { navId: 'nav-automations', module: '任务', admin: true, member: true },
   { navId: 'nav-calendar', module: '日程', admin: true, member: true },
-  { navId: 'nav-skills', module: '技能 Skills', admin: true, member: true },
-  { navId: 'nav-artifacts', module: '成果库', admin: true, member: true },
+  { navId: 'nav-skills', module: '技能', admin: true, member: true },
+  { navId: 'nav-artifacts', module: '资源库', admin: true, member: true },
   { navId: 'nav-settings', module: '设置', admin: true, member: true },
   { navId: 'snav-admin', module: '律所管理（用户管理 · 角色权限）', admin: true, member: false }
 ];
@@ -4747,7 +4746,7 @@ const state = {
       id: 'auto-4',
       kind: 'recurring',
       title: '每日行业与监管资讯抓取推送',
-      project: '资讯监控',
+      project: '动态',
       projectId: 'main',
       schedule: '每个工作日 08:30 · 浏览已配置信源并按「摘要 + 链接」推送',
       lastRun: '今早 08:30 已推送 3 条',
@@ -5015,63 +5014,64 @@ const state = {
     global: [
       {
         id: 'gr-1',
+        filename: 'org/spa-redlines.md',
         name: '跨境并购 SPA 审查红线 v3.2',
         desc: '赔偿上限底线、欺诈与权属瑕疵不封顶例外、先决条件与香港法仲裁口径',
+        content: `# 跨境并购 SPA 审查红线 v3.2\n\n## 1. 赔偿责任上限\n- 卖方累计赔偿责任上限原则上不得高于交易总对价的 15%，或客户明确批准的固定金额。\n- 遇到超过底线的对方修订稿，必须优先标红并给出替代条款草稿。\n\n## 2. 不封顶例外（必查项）\n- 以下情形不得受一般赔偿上限约束：\n  1. 欺诈或故意不当行为；\n  2. 隐瞒重大税务负债；\n  3. 标的股权权属瑕疵。\n\n## 3. 适用法与争议解决\n- 跨境股权交易优先建议适用香港特别行政区法律，提交 HKIAC 仲裁。`,
+        updatedAt: '管理员 · 2026-12-01',
         enabled: true,
         locked: true
       },
       {
         id: 'gr-2',
+        filename: 'org/delivery-disclaimer.md',
         name: '对外交付保密与适用法声明',
-        desc: '导出 Word 交付文档时自动附带律所标准保密页脚与审阅前提声明',
+        desc: '导出对外 Word / PDF 交付件或起草对外邮件时，必须附带律所标准保密声明与合规边界',
+        content: `# 对外交付保密与适用法声明\n\n## 强制规则\n- 凡导出对外 Word / PDF 交付件，文末必须自动附带律所标准保密页脚与审阅前提声明。\n- 未经律师书面确认，严禁在对外邮件或草稿中对客户或对方律所作出具有约束力的商业承诺。\n- 涉及利益冲突项目或保密客户，不得跨项目引用未公开事实或附件。`,
+        updatedAt: '管理员 · 2026-11-18',
         enabled: true,
         locked: true
-      },
-      {
-        id: 'gr-3',
-        name: '投融资 SHA / Term Sheet 审查规则',
-        desc: '自动核查回购利率口径、反稀释保护机制、领售权门槛与创始人连带责任隔离',
-        enabled: true,
-        locked: false
-      },
-      {
-        id: 'gr-4',
-        name: '诉讼质证与证据清单三栏体例',
-        desc: '输出诉讼证据目录与质证意见时，统一采用「证据名称 / 证明目的 / 三性质证」结构',
-        enabled: false,
-        locked: false
-      },
-      {
-        id: 'gr-5',
-        name: '律所专业技能按需路由（142 项 WiseSkill）',
-        desc: '按案件类型与当前条款静默按需加载专业能力包，不占用常驻上下文',
-        enabled: true,
-        locked: false
       }
     ],
     personal: [
       {
         id: 'pr-1',
+        filename: 'rules/writing-style.md',
         name: '结论先行并附准确条款号',
         desc: '所有审阅与回复先给 2–3 条核心结论，再附对应的合同条款编号与原文摘录',
+        content: `# 写作与回复体例\n\n- 每次合同审阅或法律问答，先用 2–3 条要点给出明确结论，再展开分析。\n- 凡引用合同义务、金额或截止日期，必须写明准确条款编号（如「第 8.2 条」）并附关键原文。\n- 语气保持克制、直接，避免空泛套话。`,
         enabled: true
       },
       {
         id: 'pr-2',
-        name: '跨境交易默认双法域口径对照',
-        desc: '涉及境外主体或并购交易时，自动对照香港法与内地法常见实务差异',
+        filename: 'rules/hk-crossborder-spa.md',
+        name: '跨境交易双法域口径对照',
+        desc: '涉及境外主体或跨境并购时，自动对照香港法与内地法常见实务差异',
+        content: `# 跨境并购双法域对照习惯\n\n- 涉及香港或境外交易主体时，主动比对香港法与内地法在陈述保证、交割先决条件及违约救济上的实务差异。\n- 涉及税务追征期限时，提醒核对目标法域法定核税周期。`,
         enabled: true
       },
       {
         id: 'pr-3',
-        name: '对外邮件先展示红绿修订对照',
+        filename: 'rules/email-redline-habit.md',
+        name: '对外邮件先附红绿修订对照',
         desc: '拟发往对方律所的邮件草稿，必须附带原文删除与新增标记供我确认',
+        content: `# 对外邮件拟稿偏好\n\n- 起草发往对方律所或客户法务的条款回复邮件时，先附核心修订对照（删除/新增高亮），再给可直接复制发送的邮件正文。\n- 英文邮件使用简明商业律所风格，避免冗长从句。`,
         enabled: true
       },
       {
         id: 'pr-4',
-        name: '临时草稿沙盒采用要点简报风',
-        desc: '在临时草稿推演谈判底线时，用短要点替代正式法律意见书段落',
+        filename: 'rules/vc-term-sheet.md',
+        name: '投融资 TS / SHA 审查要点',
+        desc: '按需启用：核查回购利率口径、反稀释保护机制、领售权门槛与创始人连带责任隔离',
+        content: `# 投融资 TS / SHA 审查清单\n\n- 核查回购触发条件、单利/复利口径及创始人个人连带责任上限（是否以所持股权价值为限）。\n- 核查反稀释条款采用广义加权平均还是棘轮条款。\n- 核查领售权触发估值门槛与清算优先权倍数。`,
+        enabled: false
+      },
+      {
+        id: 'pr-5',
+        filename: 'rules/litigation-evidence.md',
+        name: '诉讼质证与证据清单三栏体例',
+        desc: '按需启用：输出诉讼证据目录与质证意见时，统一采用「证据名称 / 证明目的 / 三性质证」结构',
+        content: `# 诉讼质证体例规范\n\n- 输出证据目录或质证意见时，统一按三栏表格呈现：\n  1. 证据名称与来源；\n  2. 对方证明目的；\n  3. 真实性 / 合法性 / 关联性（三性）及证明力意见。`,
         enabled: false
       }
     ]
@@ -6369,7 +6369,7 @@ function renderDrawer() {
           <div class="file-icon">${docIcon}</div>
           <div class="file-info">
             <div class="file-name">已启用法律技能与审查红线</div>
-            <div class="file-meta">点击查看与管理技能 Skills</div>
+            <div class="file-meta">点击查看与管理技能</div>
           </div>
         </div>
       `;
@@ -6483,7 +6483,7 @@ function renderIdeas() {
       <div class="summary-box">${idea.desc}</div>
       <div class="ac-actions">
         <button class="pill-btn primary sm" onclick="actIdea('${idea.id}','exec')">${idea.cta}</button>
-        <button class="pill-btn secondary sm" onclick="actIdea('${idea.id}','once')">转为自动任务</button>
+        <button class="pill-btn secondary sm" onclick="actIdea('${idea.id}','once')">转为任务</button>
         <button class="pill-btn subtle sm" onclick="actIdea('${idea.id}','ignore')">忽略</button>
       </div>
     </div>
@@ -7131,7 +7131,7 @@ function renderArtifacts() {
 
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:16px;">
-        <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回成果库</button>
+        <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回资源库</button>
         <div class="artifact-col-head">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             ${isShared ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);font-size:12px;padding:3px 10px;">🤝 ${escapeHtml(col.sharedBy)} 分享</span>` : ''}
@@ -7274,6 +7274,7 @@ function renderSettings() {
   });
 
   const el = document.getElementById('settingsContent');
+  el.classList.toggle('wide-grid', state.settingsTab === 'rules');
 
   if (state.settingsTab === 'general') {
     el.innerHTML = `
@@ -7290,7 +7291,7 @@ function renderSettings() {
           </div>
           <div class="muse-row">
             <div class="muse-row-main">
-              <div class="muse-row-title">资讯监控默认推送方式</div>
+              <div class="muse-row-title">动态默认推送方式</div>
               <div class="muse-row-sub">新抓取的新闻与监管动态优先送达渠道</div>
             </div>
             <select class="muse-select" onchange="showToast('已更新默认推送渠道')">
@@ -7307,7 +7308,7 @@ function renderSettings() {
     el.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div>
-          <h1 class="settings-h1">资讯监控</h1>
+          <h1 class="settings-h1">动态</h1>
           <div class="settings-note" style="margin-top:4px;">配置需持续关注的新闻、监管与行业信息源，由周期任务定时抓取并按「摘要 + 链接」推送。</div>
         </div>
         <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewFeedModal()">+ 添加监控源</button>
@@ -7335,63 +7336,94 @@ function renderSettings() {
             </div>
           `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未配置监控源，点击右上角添加需要定时浏览抓取的新闻或监管网站。</div></div>`}
         </div>
-        <p class="settings-note">底层由「<button class="text-link" style="font-size:12.5px;padding:0;" onclick="state.autoTab='recurring';switchView('automations')">自动任务 → 周期任务</button>」驱动执行；关闭全部监控源后将暂停定时抓取。</p>
+        <p class="settings-note">底层由「<button class="text-link" style="font-size:12.5px;padding:0;" onclick="state.autoTab='recurring';switchView('automations')">任务 → 周期任务</button>」驱动执行；关闭全部监控源后将暂停定时抓取。</p>
       </div>
     `;
   } else if (state.settingsTab === 'rules') {
+    const isAdmin = state.role === 'admin';
     const gOn = state.rules.global.filter(r => r.enabled).length;
     const pOn = state.rules.personal.filter(r => r.enabled).length;
+    const shieldIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>`;
+    const mdDocIconSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`;
     el.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
         <div>
           <h1 class="settings-h1">规则</h1>
-          <div class="settings-note" style="margin-top:4px;">按需启用全局与个人规则，控制 Lawrence 的审阅红线、引用体例与表达习惯。</div>
+          <div class="settings-note" style="margin-top:4px;">每条规则均为独立 .md 文档，可按需启用；全局规则仅管理员可修改。</div>
         </div>
-        <button class="pill-btn primary sm" onclick="openNewRuleModal()">+ 新建个人规则</button>
+        <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewRuleModal('personal')">+ 新建个人规则</button>
       </div>
 
       <div>
-        <div class="settings-sec-label" style="display:flex;justify-content:space-between;">
-          <span>全局规则 · 律所统一维护</span>
-          <span style="color:var(--ink-muted);font-weight:500;">已启用 ${gOn} / ${state.rules.global.length} 条</span>
+        <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span>全局规则</span>
+          <span style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span style="color:var(--ink-muted);font-weight:500;">生效 ${gOn} / ${state.rules.global.length}</span>
+            ${isAdmin ? `<button class="pill-btn secondary sm" onclick="openNewRuleModal('global')">+ 新建全局规则</button>` : ''}
+          </span>
         </div>
-        <div class="muse-group">
+        <div class="rules-card-grid">
           ${state.rules.global.map(r => `
-            <div class="muse-row">
-              <div class="muse-row-main">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span class="muse-row-title">${escapeHtml(r.name)}</span>
-                  ${r.locked ? `<span class="rule-tag">律所强制</span>` : ''}
+            <div class="artifact-card artifact-col-card rule-card ${r.enabled ? '' : 'is-off'}" onclick="openRuleDocModal('global','${r.id}')">
+              <div class="artifact-col-top">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <div class="rule-card-icon firm" title="全局规则">${shieldIconSvg}</div>
+                  <span class="rule-tag">律所强制</span>
                 </div>
-                <div class="muse-row-sub">${escapeHtml(r.desc)}</div>
+                ${isAdmin
+                  ? `<button class="toggle ${r.enabled ? 'on' : ''}" title="调整全局规则启停" onclick="event.stopPropagation();toggleRule('global','${r.id}')"></button>`
+                  : `<button class="toggle on" style="opacity:0.5;cursor:not-allowed;" title="全局规则仅管理员可修改" onclick="event.stopPropagation();showToast('全局规则仅管理员可修改或调整')"></button>`}
               </div>
-              ${r.locked
-                ? `<button class="toggle on" style="opacity:0.65;cursor:not-allowed;" title="律所强制合规红线，由管理员统一维护" onclick="showToast('该条为律所强制全局规则，不可关闭')"></button>`
-                : `<button class="toggle ${r.enabled ? 'on' : ''}" onclick="toggleRule('global','${r.id}')"></button>`}
+              <div style="min-width:0;">
+                <div class="artifact-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
+                <div style="margin-top:5px;"><span class="rule-md-pill">${escapeHtml(r.filename)}</span></div>
+                <div class="artifact-col-desc" style="margin-top:8px;">${escapeHtml(r.desc)}</div>
+              </div>
+              <div class="artifact-foot" style="padding-top:8px;border-top:1px solid var(--hairline-soft);">
+                <span style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;">${escapeHtml(r.updatedAt || '管理员维护')}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  ${isAdmin
+                    ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openRuleDocModal('global','${r.id}')">编辑</button>
+                       <button class="text-link" style="font-size:12px;color:var(--red-ink);" onclick="event.stopPropagation();deleteRule('global','${r.id}')">删除</button>`
+                    : `<span style="font-size:12px;color:var(--tech-blue);font-weight:500;">查看</span>`}
+                </div>
+              </div>
             </div>
-          `).join('')}
+          `).join('') || `<div class="empty-state" style="grid-column:1/-1;padding:28px;">暂无全局规则。</div>`}
         </div>
-        <p class="settings-note">全局规则由律所管理员统一发布，强制红线自动常驻生效；其余业务线规则可按你当前办理的案件类型自由开关。</p>
       </div>
 
       <div>
-        <div class="settings-sec-label" style="display:flex;justify-content:space-between;">
-          <span>个人规则 · 仅对你本人对话生效</span>
-          <span style="color:var(--ink-muted);font-weight:500;">已启用 ${pOn} / ${state.rules.personal.length} 条</span>
+        <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>个人规则</span>
+          <span style="color:var(--ink-muted);font-weight:500;">已启用 ${pOn} / ${state.rules.personal.length}</span>
         </div>
-        <div class="muse-group">
+        <div class="rules-card-grid">
           ${state.rules.personal.map(r => `
-            <div class="muse-row">
-              <div class="muse-row-main">
-                <div class="muse-row-title">${escapeHtml(r.name)}</div>
-                <div class="muse-row-sub">${escapeHtml(r.desc)}</div>
+            <div class="artifact-card artifact-col-card rule-card ${r.enabled ? '' : 'is-off'}" onclick="openRuleDocModal('personal','${r.id}')">
+              <div class="artifact-col-top">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  <div class="rule-card-icon personal" title="个人规则">${mdDocIconSvg}</div>
+                  ${r.enabled
+                    ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">已启用</span>`
+                    : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">未启用</span>`}
+                </div>
+                <button class="toggle ${r.enabled ? 'on' : ''}" onclick="event.stopPropagation();toggleRule('personal','${r.id}')"></button>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-                <button class="pill-btn subtle sm" onclick="deletePersonalRule('${r.id}')">删除</button>
-                <button class="toggle ${r.enabled ? 'on' : ''}" onclick="toggleRule('personal','${r.id}')"></button>
+              <div style="min-width:0;">
+                <div class="artifact-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
+                <div style="margin-top:5px;"><span class="rule-md-pill">${escapeHtml(r.filename)}</span></div>
+                <div class="artifact-col-desc" style="margin-top:8px;">${escapeHtml(r.desc)}</div>
+              </div>
+              <div class="artifact-foot" style="padding-top:8px;border-top:1px solid var(--hairline-soft);">
+                <span style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;">.md 片段</span>
+                <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                  <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openRuleDocModal('personal','${r.id}')">编辑</button>
+                  <button class="text-link" style="font-size:12px;color:var(--ink-muted);" onclick="event.stopPropagation();deleteRule('personal','${r.id}')">删除</button>
+                </div>
               </div>
             </div>
-          `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未添加个人规则，点击右上角「+ 新建个人规则」定制你的专属执业偏好。</div></div>`}
+          `).join('') || `<div class="empty-state" style="grid-column:1/-1;padding:28px;">暂无个人规则，点击右上角「+ 新建个人规则」添加。</div>`}
         </div>
       </div>
     `;
@@ -7752,13 +7784,13 @@ function switchView(view, space) {
     syncChatSubrail();
     const hdr = {
       inbox: ['待处理', '需你确认的事项'],
-      ideas: ['Ideas', '零打扰主动建议'],
-      automations: ['自动任务', '一次性任务与周期任务'],
+      ideas: ['点子', '零打扰主动建议'],
+      automations: ['任务', '一次性任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
-      artifacts: ['成果库', '跨 Project 正式交付成果总览'],
+      artifacts: ['资源库', '跨 Project 正式交付资源总览'],
       projects: ['项目', '按项目维度集中管理案件与交易'],
       project: ['项目工作区', '按项目维度归档的电子卷宗'],
-      skills: ['技能 Skills', '平台法律技能、组织共享与个人私有技能'],
+      skills: ['技能', '平台法律技能、组织共享与个人私有技能'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
     }[view];
     document.getElementById('headerTitle').textContent = hdr[0];
@@ -8139,7 +8171,7 @@ function renderProjectDetail() {
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div class="section-caption" style="margin-bottom:2px;">
         <span>📁 项目成果（${projArtifacts.length}）</span>
-        <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在成果库查看 →</button>
+        <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在资源库查看 →</button>
       </div>
       ${projArtifacts.length
         ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false, true)}</div>`
@@ -8238,7 +8270,7 @@ function renderProjectDetail() {
 
   el.innerHTML = `
     <div class="project-main-col">
-      <button class="project-back-link" onclick="switchView('${state.projectBackView === 'artifacts' ? 'artifacts' : 'projects'}')">← 返回${state.projectBackView === 'artifacts' ? '成果库' : '项目列表'}</button>
+      <button class="project-back-link" onclick="switchView('${state.projectBackView === 'artifacts' ? 'artifacts' : 'projects'}')">← 返回${state.projectBackView === 'artifacts' ? '资源库' : '项目列表'}</button>
       <div class="project-head-row" style="justify-content:space-between;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="project-folder-badge">
@@ -8903,53 +8935,179 @@ function confirmNewSchedule() {
   showToast(`已新建日程：${date} 与 ${person}${title}`);
 }
 
+function normalizeRuleFilename(raw, scope) {
+  const prefix = scope === 'global' ? 'org/' : 'rules/';
+  let s = (raw || '').trim().replace(/^\/+/, '');
+  if (!s) s = `${prefix}rule-${String(Date.now()).slice(-4)}.md`;
+  if (!s.includes('/')) s = prefix + s;
+  if (!s.toLowerCase().endsWith('.md')) s += '.md';
+  return s;
+}
+
 function toggleRule(scope, id) {
+  if (scope === 'global' && state.role !== 'admin') {
+    showToast('律所最高级规则仅管理员可修改或调整');
+    return;
+  }
   const list = state.rules[scope];
   const r = list.find(x => x.id === id);
-  if (!r || r.locked) return;
+  if (!r) return;
   r.enabled = !r.enabled;
   renderSettings();
-  showToast(`${r.enabled ? '已启用' : '已停用'}规则「${r.name}」`);
+  showToast(`${r.enabled ? '已启用' : '已停用'}规则片段「${r.filename}」`);
+}
+
+function deleteRule(scope, id) {
+  if (scope === 'global' && state.role !== 'admin') {
+    showToast('律所最高级规则仅管理员可删除');
+    return;
+  }
+  const r = state.rules[scope].find(x => x.id === id);
+  state.rules[scope] = state.rules[scope].filter(x => x.id !== id);
+  renderSettings();
+  if (r) showToast(`已删除${scope === 'global' ? '律所' : '个人'}规则「${r.filename}」`);
 }
 
 function deletePersonalRule(id) {
-  const r = state.rules.personal.find(x => x.id === id);
-  state.rules.personal = state.rules.personal.filter(x => x.id !== id);
-  renderSettings();
-  if (r) showToast(`已删除个人规则「${r.name}」`);
+  deleteRule('personal', id);
 }
 
-function openNewRuleModal() {
+function openRuleDocModal(scope, id) {
+  const r = (state.rules[scope] || []).find(x => x.id === id);
+  if (!r) return;
+  const canEdit = scope === 'personal' || state.role === 'admin';
+  if (!canEdit) {
+    openModal(
+      r.name,
+      `<div style="display:flex;flex-direction:column;gap:12px;">
+         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+           <span class="rule-md-pill">${escapeHtml(r.filename)}</span>
+           <span class="rule-tag">律所强制 · 最高级</span>
+           <span class="ac-meta" style="margin-left:auto;">仅管理员可修改 · 当前只读</span>
+         </div>
+         <div class="ac-meta">${escapeHtml(r.desc)}</div>
+         <pre class="rule-md-preview">${escapeHtml(r.content || '')}</pre>
+       </div>`,
+      `<button class="pill-btn primary sm" onclick="closeModal()">关闭</button>`,
+      true
+    );
+    return;
+  }
   openModal(
-    '新建个人规则',
-    `<div style="display:flex;flex-direction:column;gap:14px;">
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">规则名称</label>
-         <input id="newRuleName" type="text" placeholder="例如：跨境并购优先检查税务披露例外" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+    `编辑${scope === 'global' ? '律所最高级' : '个人'}规则 (.md)`,
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+         <div style="display:flex;flex-direction:column;gap:5px;">
+           <label class="ac-meta">规则名称</label>
+           <input id="editRuleName" type="text" value="${escapeHtml(r.name)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+         </div>
+         <div style="display:flex;flex-direction:column;gap:5px;">
+           <label class="ac-meta">Markdown 文件路径（.md）</label>
+           <input id="editRuleFile" type="text" value="${escapeHtml(r.filename)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;outline:none;" />
+         </div>
        </div>
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">规则指令（启用后将在你的对话与审阅中自动生效）</label>
-         <textarea id="newRuleDesc" rows="3" placeholder="告诉 Lawrence 在处理相关业务时应遵循的审查口径、输出结构或用语习惯…" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;resize:vertical;line-height:1.6;"></textarea>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">简要说明</label>
+         <input id="editRuleDesc" type="text" value="${escapeHtml(r.desc)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">规则文档正文（Markdown）</label>
+         <textarea id="editRuleContent" rows="11" class="rule-md-textarea">${escapeHtml(r.content || '')}</textarea>
        </div>
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
-     <button class="pill-btn primary sm" onclick="confirmNewRule()">保存并启用</button>`
+     <button class="pill-btn primary sm" onclick="saveRuleDoc('${scope}','${r.id}')">保存 .md</button>`,
+    true
   );
 }
 
-function confirmNewRule() {
-  const name = (document.getElementById('newRuleName').value || '').trim();
-  const desc = (document.getElementById('newRuleDesc').value || '').trim();
+function saveRuleDoc(scope, id) {
+  if (scope === 'global' && state.role !== 'admin') {
+    showToast('律所最高级规则仅管理员可修改');
+    return;
+  }
+  const r = (state.rules[scope] || []).find(x => x.id === id);
+  if (!r) return;
+  const name = (document.getElementById('editRuleName')?.value || '').trim();
+  const filename = normalizeRuleFilename(document.getElementById('editRuleFile')?.value, scope);
+  const desc = (document.getElementById('editRuleDesc')?.value || '').trim();
+  const content = (document.getElementById('editRuleContent')?.value || '').trim();
   if (!name) { showToast('请填写规则名称'); return; }
-  state.rules.personal.unshift({
-    id: 'pr-' + Date.now(),
-    name,
-    desc: desc || '自定义个人执业规则，将在你的对话与审阅中自动遵循。',
-    enabled: true
-  });
+  r.name = name;
+  r.filename = filename;
+  r.desc = desc || 'Markdown 规则片段，启用后在对话与审阅中自动遵循。';
+  r.content = content || `# ${name}\n\n- ${r.desc}`;
+  if (scope === 'global') r.updatedAt = '管理员 · 刚刚更新';
   closeModal();
   renderSettings();
-  showToast(`已新增并启用个人规则「${name}」`);
+  showToast(`已保存规则文档「${r.filename}」`);
+}
+
+function openNewRuleModal(scope = 'personal') {
+  if (scope === 'global' && state.role !== 'admin') {
+    showToast('仅律所管理员可新建律所最高级规则');
+    return;
+  }
+  const isGlobal = scope === 'global';
+  const filePlaceholder = isGlobal ? 'org/conflict-check-policy.md' : 'rules/tax-due-diligence.md';
+  const namePlaceholder = isGlobal ? '例如：利益冲突核查与保密红线' : '例如：跨境并购税务尽调核查清单';
+  const mdPlaceholder = `# 规则标题\n\n## 核心要求\n- 写明 Lawrence 在相关业务场景中必须遵循的审查口径、引用规范或输出格式\n- 可拆分为多个独立 .md 片段，按需开关启用`;
+  openModal(
+    isGlobal ? '新建律所最高级规则 (.md)' : '新建个人规则片段 (.md)',
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+         <div style="display:flex;flex-direction:column;gap:5px;">
+           <label class="ac-meta">规则名称</label>
+           <input id="newRuleName" type="text" placeholder="${namePlaceholder}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+         </div>
+         <div style="display:flex;flex-direction:column;gap:5px;">
+           <label class="ac-meta">Markdown 文件名（.md）</label>
+           <input id="newRuleFile" type="text" placeholder="${filePlaceholder}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;outline:none;" />
+         </div>
+       </div>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">一句话摘要</label>
+         <input id="newRuleDesc" type="text" placeholder="用于列表中快速识别该规则片段的适用场景" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">规则正文（Markdown）</label>
+         <textarea id="newRuleContent" rows="9" class="rule-md-textarea" placeholder="${mdPlaceholder}"></textarea>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmNewRule('${scope}')">保存并启用</button>`,
+    true
+  );
+}
+
+function confirmNewRule(scope = 'personal') {
+  if (scope === 'global' && state.role !== 'admin') {
+    showToast('仅律所管理员可新建律所最高级规则');
+    return;
+  }
+  const name = (document.getElementById('newRuleName')?.value || '').trim();
+  const filename = normalizeRuleFilename(document.getElementById('newRuleFile')?.value, scope);
+  const desc = (document.getElementById('newRuleDesc')?.value || '').trim();
+  const content = (document.getElementById('newRuleContent')?.value || '').trim();
+  if (!name) { showToast('请填写规则名称'); return; }
+  const item = {
+    id: (scope === 'global' ? 'gr-' : 'pr-') + Date.now(),
+    filename,
+    name,
+    desc: desc || '自定义 Markdown 规则片段，启用后在对话与审阅中自动遵循。',
+    content: content || `# ${name}\n\n- ${desc || '在此编写具体规则内容。'}`,
+    enabled: true
+  };
+  if (scope === 'global') {
+    item.locked = true;
+    item.updatedAt = '管理员 · 刚刚新建';
+    state.rules.global.push(item);
+  } else {
+    state.rules.personal.unshift(item);
+  }
+  closeModal();
+  renderSettings();
+  showToast(`已新建并启用${scope === 'global' ? '律所' : '个人'}规则「${filename}」`);
 }
 
 function toggleRolePopover(e) {
@@ -9611,7 +9769,7 @@ function deleteFeedSource(id) {
 
 function openNewFeedModal() {
   openModal(
-    '添加资讯监控源',
+    '添加动态监控源',
     `<div style="display:flex;flex-direction:column;gap:14px;">
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">监控名称</label>
@@ -9649,7 +9807,7 @@ function confirmNewFeed() {
   });
   closeModal();
   renderSettings();
-  showToast(`已添加资讯监控源「${name}」`);
+  showToast(`已添加动态监控源「${name}」`);
 }
 
 function actIdea(id, mode) {
@@ -9675,7 +9833,7 @@ function actIdea(id, mode) {
       enabled: true,
       status: 'running'
     });
-    showToast('已转为「自动任务 · 一次性任务」');
+    showToast('已转为「任务 · 一次性任务」');
   } else {
     showToast('已忽略该建议');
   }
@@ -9759,7 +9917,7 @@ function sendQuick(text) {
 }
 
 function demoQuick(text) {
-  if (clientMode === 'companion' || clientMode === 'minimized') setClientMode('window');
+  if (clientMode === 'minimized') setClientMode('window');
   if (state.view !== 'chat') switchView('chat', state.space);
   sendQuick(text);
 }
@@ -10066,7 +10224,7 @@ function closeModal() {
 function openFeedModal() {
   const activeSrc = state.feedSources.filter(f => f.enabled).length;
   openModal(
-    '资讯监控推送 · 12 月 7 日 08:30',
+    '动态 · 12 月 7 日 08:30',
     `
       <div class="ac-meta">由「自动任务 → 周期任务」定时浏览 ${activeSrc} 个已启用监控源抓取，按「摘要 + 原文链接」整理推送：</div>
       <div class="muse-group">
@@ -10635,8 +10793,8 @@ function escapeHtml(s) {
   return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
 
-/* ==================== DESKTOP CLIENT SHELL & COMPANION OVERLAY ==================== */
-let clientMode = 'window'; // 'window' | 'companion' | 'fullscreen' | 'minimized'
+/* ==================== DESKTOP CLIENT SHELL ==================== */
+let clientMode = 'window'; // 'window' | 'fullscreen' | 'minimized'
 let lastActiveMode = 'window';
 
 let currentWindowSize = '1280';
@@ -10657,19 +10815,18 @@ function setWindowSize(sizeKey) {
 }
 
 function setClientMode(mode) {
+  if (mode !== 'window' && mode !== 'fullscreen' && mode !== 'minimized') mode = 'window';
   clientMode = mode;
   if (mode !== 'minimized') lastActiveMode = mode;
   const desktop = document.getElementById('macosDesktop');
   const win = document.getElementById('appWindow');
-  const comp = document.getElementById('companionStage');
   const hint = document.getElementById('dockRestoreHint');
 
   desktop.classList.toggle('fullscreen-mode', mode === 'fullscreen');
-  win.classList.toggle('hidden', mode === 'companion' || mode === 'minimized');
-  comp.classList.toggle('active', mode === 'companion');
+  win.classList.toggle('hidden', mode === 'minimized');
   hint.classList.toggle('show', mode === 'minimized');
 
-  ['window', 'companion', 'fullscreen'].forEach(m => {
+  ['window', 'fullscreen'].forEach(m => {
     const btn = document.getElementById('modeBtn-' + m);
     if (btn) btn.classList.toggle('active', mode === m);
   });
@@ -10687,7 +10844,7 @@ function minimizeToDock() {
 }
 
 function restoreFromDock() {
-  setClientMode(lastActiveMode === 'companion' ? 'window' : lastActiveMode || 'window');
+  setClientMode(lastActiveMode || 'window');
 }
 
 function toggleTopMenu(menuId, btnEl) {
@@ -10707,74 +10864,10 @@ function closeTopMenus() {
   document.querySelectorAll('.menubar-btn.open').forEach(el => el.classList.remove('open'));
 }
 
-function applyCompanionRedline() {
-  const clause = document.getElementById('wordClause82');
-  const body = document.getElementById('wordClauseBody');
-  const tag = document.getElementById('wordClauseTag');
-  const badge = document.getElementById('wordClauseBadge');
-  const btn = document.getElementById('applyRedlineBtn');
-  clause.classList.add('applied');
-  tag.textContent = '已应用修订（保留 Word 批注痕迹）· 第 8.2 条';
-  badge.textContent = '已同步';
-  body.innerHTML = `<strong>第 8.2 条 卖方赔偿责任上限</strong><br/>卖方在本协议项下因违反陈述与保证所承担的累计赔偿责任总额，不得超过<span class="diff-del">交易总对价的百分之三十（30%，即人民币 1,500 万元）</span><span class="diff-ins">人民币伍佰万元整（RMB 5,000,000）</span>；但因<span class="diff-ins">欺诈、故意不当行为、隐瞒重大税务负债或标的股权权属瑕疵</span>所导致的损失，不受上述上限限制。`;
-  if (btn) {
-    btn.textContent = '已应用到 Word';
-    btn.classList.remove('primary');
-    btn.classList.add('secondary');
-  }
-  document.getElementById('wordDocStatus').textContent = '已写入修订 · 刚刚同步至星海跨境并购案';
-  showToast('已以 Word 修订痕迹写入第 8.2 条，并同步归档到星海跨境并购案');
-}
-
-function sendCompanionQuick(text) {
-  const inp = document.getElementById('compInput');
-  inp.value = text;
-  handleCompanionSend();
-}
-
-function handleCompanionSend() {
-  const inp = document.getElementById('compInput');
-  const text = inp.value.trim();
-  if (!text) return;
-  inp.value = '';
-  const list = document.getElementById('compMsgs');
-  const u = document.createElement('div');
-  u.className = 'comp-msg-user';
-  u.textContent = text;
-  list.appendChild(u);
-
-  const a = document.createElement('div');
-  a.className = 'comp-msg-ai';
-  if (text.includes('8.3') || text.includes('期限')) {
-    a.innerHTML = '对照已启用的「跨境并购 SPA 审查红线」规则：第 8.3 条一般商业保证 <strong>18 个月</strong> 符合口径，但建议将税务保证明确写为「<strong>直至相关税务追征期届满后 6 个月</strong>」，避免与香港税局核税周期错配。';
-  } else if (text.includes('800')) {
-    a.textContent = '已备好 800 万版本草稿，欺诈与权属瑕疵例外保持不变：';
-    list.appendChild(a);
-    const diffBox = document.createElement('div');
-    diffBox.className = 'summary-box serif';
-    diffBox.style.cssText = 'font-size:12.5px;padding:10px 12px;';
-    diffBox.innerHTML = '累计赔偿责任总额不得超过<span class="diff-ins">人民币捌佰万元整（RMB 8,000,000）</span>，欺诈与权属瑕疵例外保持不变。';
-    list.appendChild(diffBox);
-    list.scrollTop = list.scrollHeight;
-    return;
-  } else {
-    a.textContent = '已结合当前打开的《SPA 修订稿》全文与星海跨境并购案历史谈判记录核对完毕，需要我直接生成 Word 批注或对外邮件草稿吗？';
-  }
-  list.appendChild(a);
-  list.scrollTop = list.scrollHeight;
-}
-
-document.getElementById('compInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); handleCompanionSend(); }
-});
-
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
     e.preventDefault();
-    if (clientMode !== 'companion') toggleRail();
-  } else if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f') {
-    e.preventDefault();
-    setClientMode(clientMode === 'companion' ? 'window' : 'companion');
+    toggleRail();
   } else if ((e.metaKey || e.ctrlKey) && e.key === ',') {
     e.preventDefault();
     setClientMode('window');
