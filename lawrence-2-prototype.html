@@ -2498,6 +2498,75 @@
   }
   .schedule-card.done { opacity: 0.76; }
 
+  /* ==================== PROJECTS LIST VIEW (Card Grid) ==================== */
+  .projects-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .project-list-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.16s, box-shadow 0.16s, transform 0.14s;
+    text-align: left;
+  }
+  .project-list-card:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 22px rgba(23, 32, 51, 0.06);
+    transform: translateY(-1px);
+  }
+  .project-list-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .project-list-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tech-blue-tint);
+    color: var(--tech-blue);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .project-list-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .project-list-summary {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+  .project-list-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline-soft);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
   /* ==================== PROJECT DETAIL VIEW (Reference Workspace) ==================== */
   .project-detail-layout {
     display: flex;
@@ -3364,6 +3433,10 @@
       <span class="subrail-item-txt">主聊天</span>
     </button>
 
+    <button class="subrail-item" id="subnav-projects" onclick="switchView('projects')">
+      <span class="subrail-item-txt">项目</span>
+    </button>
+
     <div class="subrail-sec-head">
       <span>旁聊</span>
       <button class="rail-add-btn" title="新建旁聊" onclick="startNewTopic()">+</button>
@@ -3635,6 +3708,24 @@
               </div>
             </div>
             <div id="artifactsContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5.4: 项目列表 (Projects Cards) ==================== -->
+      <section class="view-panel" id="view-projects">
+        <div class="page-scroll">
+          <div class="page-inner wide">
+            <div class="page-head">
+              <div>
+                <h1 class="page-h1">项目</h1>
+                <p class="page-desc">点击任意项目卡片进入项目详情工作区，查看关联会话、成果、自动任务与日程。</p>
+              </div>
+              <div class="page-head-actions">
+                <button class="pill-btn primary sm" onclick="openNewProjectModal()">+ 新建项目</button>
+              </div>
+            </div>
+            <div id="projectsListContent"></div>
           </div>
         </div>
       </section>
@@ -6932,10 +7023,13 @@ function onAgentAvatarClick() {
 function syncChatSubrail() {
   const sub = document.getElementById('chatSubrail');
   if (!sub) return;
-  const shouldOpen = state.view === 'chat' && state.chatSubrailOpen;
+  const isSubrailView = state.view === 'chat' || state.view === 'projects' || state.view === 'project';
+  const shouldOpen = isSubrailView && state.chatSubrailOpen;
   sub.classList.toggle('open', shouldOpen);
   const mainBtn = document.getElementById('subnav-main');
   if (mainBtn) mainBtn.classList.toggle('active', state.view === 'chat' && state.space === 'main');
+  const projBtn = document.getElementById('subnav-projects');
+  if (projBtn) projBtn.classList.toggle('active', state.view === 'projects' || state.view === 'project');
 }
 
 function onChatBubbleClick() {
@@ -6979,7 +7073,7 @@ function switchView(view, space) {
     renderChat();
     renderDrawer();
   } else {
-    const navTarget = view === 'project' ? 'nav-artifacts' : ('nav-' + view);
+    const navTarget = (view === 'projects' || view === 'project') ? 'nav-main-chat' : ('nav-' + view);
     document.getElementById(navTarget)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'none';
     syncChatSubrail();
@@ -6989,6 +7083,7 @@ function switchView(view, space) {
       automations: ['自动任务', '一次性任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
+      projects: ['项目', '按项目维度集中管理案件与交易'],
       project: ['项目工作区', '按项目维度归档的电子卷宗'],
       skills: ['技能 Skills', '平台法律技能、组织共享与个人私有技能'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
@@ -7000,6 +7095,7 @@ function switchView(view, space) {
     if (view === 'automations') renderAutomations();
     if (view === 'calendar') renderCalendar();
     if (view === 'artifacts') renderArtifacts();
+    if (view === 'projects') renderProjectsList();
     if (view === 'project') renderProjectDetail();
     if (view === 'skills') renderSkills();
     if (view === 'settings') renderSettings();
@@ -7215,9 +7311,55 @@ function getProjectDetailObj(pid) {
   };
 }
 
-function openProjectDetail(projectId) {
+function renderProjectsList() {
+  const el = document.getElementById('projectsListContent');
+  if (!el) return;
+  const list = state.projects || [];
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:36px;">暂无项目，点击右上角「+ 新建项目」创建第一个项目。</div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="projects-card-grid">
+      ${list.map(p => {
+        const artCount = state.artifacts.filter(a => a.projectId === p.id).length;
+        const autoCount = state.automations.filter(a => a.projectId === p.id).length;
+        const topicCount = state.topics.filter(t => t.projectId === p.id).length;
+        const members = Array.isArray(p.members) ? p.members : ['张明轩'];
+        const isShared = members.length > 1;
+        const statusTag = p.ethicalWall
+          ? `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">防火墙隔离</span>`
+          : (isShared
+              ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">共享 · ${members.length}人</span>`
+              : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">独享</span>`);
+        return `
+          <button type="button" class="project-list-card" onclick="openProjectDetail('${p.id}', 'projects')">
+            <div class="project-list-card-head">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="project-list-badge">${escapeHtml(p.short || p.name.slice(0, 1))}</div>
+                <div style="min-width:0;">
+                  <div class="project-list-title">${escapeHtml(p.name)}</div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(p.kind || '法律项目')}</div>
+                </div>
+              </div>
+              ${statusTag}
+            </div>
+            <div class="project-list-summary">${escapeHtml(p.summary || '暂无项目摘要')}</div>
+            <div class="project-list-foot">
+              <span>成果 ${artCount} · 任务 ${autoCount} · 旁聊 ${topicCount}</span>
+              <span style="color:var(--tech-blue);font-weight:600;">进入详情 →</span>
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function openProjectDetail(projectId, fromView) {
   state.activeProjectId = projectId || 'xinghai';
   state.projectDetailTab = 'all';
+  state.projectBackView = fromView || (state.view === 'artifacts' ? 'artifacts' : 'projects');
   switchView('project');
 }
 
@@ -7357,7 +7499,7 @@ function renderProjectDetail() {
 
   el.innerHTML = `
     <div class="project-main-col">
-      <button class="project-back-link" onclick="switchView('artifacts')">← 返回成果库</button>
+      <button class="project-back-link" onclick="switchView('${state.projectBackView === 'artifacts' ? 'artifacts' : 'projects'}')">← 返回${state.projectBackView === 'artifacts' ? '成果库' : '项目列表'}</button>
       <div class="project-head-row" style="justify-content:space-between;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="project-folder-badge">
