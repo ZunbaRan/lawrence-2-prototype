@@ -2144,6 +2144,80 @@
     gap: 8px;
     flex-shrink: 0;
   }
+  .artifact-file-more-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s, color 0.14s;
+  }
+  .artifact-file-more-btn:hover,
+  .artifact-file-more-btn.open {
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+  .artifact-file-more-btn::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(2px);
+    transition: opacity 0.13s, transform 0.13s;
+    z-index: 120;
+  }
+  .artifact-file-more-btn:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .artifact-file-more-btn.open::after {
+    opacity: 0;
+  }
+  .artifact-more-menu {
+    position: fixed;
+    min-width: 172px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 220;
+  }
+  .artifact-more-menu.open { display: flex; }
+  .artifact-more-item {
+    border: none;
+    background: transparent;
+    padding: 9px 12px;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.12s;
+  }
+  .artifact-more-item:hover { background: var(--surface-soft); }
+  .artifact-more-item svg { width: 15px; height: 15px; color: var(--ink-secondary); flex-shrink: 0; }
   .artifact-col-card {
     padding: 18px 18px 15px;
     gap: 12px;
@@ -6318,18 +6392,81 @@ function renderArtifactFileRows(files, showOriginBadge) {
           </div>
         </div>
         <div class="artifact-file-actions">
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}</button>
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
-          ${showOriginBadge
-            ? (isSession
-                ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
-                : `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>`)
-            : (a.kind === 'doc' ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); exportDocx('${escapeHtml(a.title)}.docx')">导出</button>` : '')}
+          <button type="button" class="artifact-file-more-btn" data-tip="更多选项" aria-label="更多选项" onclick="event.stopPropagation(); openArtifactMoreMenu(event, '${a.id}', ${!!showOriginBadge})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
         </div>
       </div>
     `;
   }).join('');
 }
+
+let activeArtifactMoreBtn = null;
+function closeArtifactMoreMenu() {
+  const menu = document.getElementById('artifactMoreMenu');
+  if (menu) menu.classList.remove('open');
+  if (activeArtifactMoreBtn) {
+    activeArtifactMoreBtn.classList.remove('open');
+    activeArtifactMoreBtn = null;
+  }
+}
+
+function openArtifactMoreMenu(e, artifactId, showOriginBadge) {
+  const btn = e.currentTarget;
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a || !btn) return;
+
+  let menu = document.getElementById('artifactMoreMenu');
+  if (!menu) {
+    menu = document.createElement('div');
+    menu.id = 'artifactMoreMenu';
+    menu.className = 'artifact-more-menu';
+    menu.addEventListener('click', ev => ev.stopPropagation());
+    document.body.appendChild(menu);
+  }
+
+  if (activeArtifactMoreBtn === btn && menu.classList.contains('open')) {
+    closeArtifactMoreMenu();
+    return;
+  }
+  closeArtifactMoreMenu();
+
+  const isSession = a.sourceType === 'session';
+  const isSharedToMe = a.ownership === 'shared';
+  const projObj = (!isSession && a.projectId) ? state.projects.find(p => p.id === a.projectId) : null;
+  const totalShareCount = (projObj ? getProjectSharedMembers(projObj).length : 0) + (a.sharedWith || []).length;
+  const shareLabel = `${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}`;
+
+  const shareIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+  const jumpIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+  const exportIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+  const originActionHtml = showOriginBadge
+    ? (isSession
+        ? `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${a.sessionId || 'main'}')">${jumpIcon}<span>回到会话</span></button>`
+        : `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openProjectDetail('${a.projectId}')">${jumpIcon}<span>进入项目</span></button>`)
+    : (a.kind === 'doc'
+        ? `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); exportDocx('${escapeHtml(a.title)}.docx')">${exportIcon}<span>导出 Word</span></button>`
+        : '');
+
+  menu.innerHTML = `
+    <button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openManageShareModal('${a.id}')">${shareIcon}<span>${shareLabel}</span></button>
+    ${originActionHtml}
+  `;
+
+  menu.classList.add('open');
+  btn.classList.add('open');
+  activeArtifactMoreBtn = btn;
+
+  const rect = btn.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  const top = Math.min(rect.bottom + 6, window.innerHeight - menuRect.height - 12);
+  const left = Math.max(12, rect.right - menuRect.width);
+  menu.style.top = top + 'px';
+  menu.style.left = left + 'px';
+}
+
+document.addEventListener('click', closeArtifactMoreMenu);
 
 function getArtifactCollections(ownerFilter) {
   const map = new Map();
