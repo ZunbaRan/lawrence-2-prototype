@@ -7335,47 +7335,51 @@ function switchProjectsFilter(filter) {
 
 function renderProjectCardHtml(p) {
   const artCount = state.artifacts.filter(a => a.projectId === p.id).length;
-  const autoCount = state.automations.filter(a => a.projectId === p.id).length;
-  const topicCount = state.topics.filter(t => t.projectId === p.id).length;
-  const members = Array.isArray(p.members) ? p.members : ['张明轩'];
   const cat = getProjectShareCategory(p);
+  const projInvited = getProjectSharedMembers(p);
+  const folderIconSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
 
-  let shareBadge = '';
-  let shareDesc = '';
-  if (p.ethicalWall) {
-    shareBadge = `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">防火墙隔离</span>`;
-    shareDesc = `共享给 ${escapeHtml(members.filter(m => m !== '张明轩').join('、') || '指定成员')}`;
-  } else if (cat === 'sharedWithMe') {
+  let topBadgeHtml = '';
+  if (cat === 'sharedWithMe') {
     const sharer = p.sharedBy || p.owner || '同事';
-    shareBadge = `<span class="rule-tag" style="background:var(--brand-purple-tint);color:var(--brand-purple);">别人分享我的</span>`;
-    shareDesc = `由 ${escapeHtml(sharer)} 分享 · ${members.length}人协作`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(sharer)} 分享</span>`;
   } else if (cat === 'sharedByMe') {
-    const others = members.filter(m => m !== '张明轩');
-    shareBadge = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">我分享别人的</span>`;
-    shareDesc = `已分享给 ${escapeHtml(others.join('、'))}`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的</span>`;
   } else {
-    shareBadge = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">我的 · 独享</span>`;
-    shareDesc = '仅自己可见';
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">仅自己</span>`;
   }
 
+  const avatarStackHtml = projInvited.length
+    ? renderAvatarStackHtml(projInvited, `openShareProjectModal('${p.id}')`)
+    : (cat !== 'sharedWithMe'
+        ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openShareProjectModal('${p.id}')">+ 分享</button>`
+        : '');
+
+  const updatedText = p.updated || (p.id === 'xinghai' ? '今天 14:20' : p.id === 'zhisuan' ? '昨天 18:15' : p.id === 'gaoxin' ? '12 月 5 日' : '昨天 15:40');
+
   return `
-    <button type="button" class="project-list-card" onclick="openProjectDetail('${p.id}', 'projects')">
-      <div class="project-list-card-head">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <div class="project-list-badge">${escapeHtml(p.short || p.name.slice(0, 1))}</div>
-          <div style="min-width:0;">
-            <div class="project-list-title">${escapeHtml(p.name)}</div>
-            <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(p.kind || '法律项目')} · ${shareDesc}</div>
+    <div class="artifact-card artifact-col-card" onclick="openProjectDetail('${p.id}', 'projects')">
+      <div class="artifact-col-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="artifact-col-icon project" title="${escapeHtml(p.kind || '项目')}">
+            ${folderIconSvg}
           </div>
+          ${topBadgeHtml}
         </div>
-        ${shareBadge}
+        <span class="ac-meta">${artCount} 个文件 · ${escapeHtml(updatedText)}</span>
       </div>
-      <div class="project-list-summary">${escapeHtml(p.summary || '暂无项目摘要')}</div>
-      <div class="project-list-foot">
-        <span>成果 ${artCount} · 任务 ${autoCount} · 旁聊 ${topicCount}</span>
-        <span style="color:var(--tech-blue);font-weight:600;">进入详情 →</span>
+      <div>
+        <div class="artifact-title" style="font-size:15px;">${escapeHtml(p.name)}</div>
+        <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(p.summary || '暂无项目摘要')}</div>
       </div>
-    </button>
+      <div class="artifact-foot" style="padding-top:6px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span class="artifact-proj">项目</span>
+          ${avatarStackHtml}
+        </div>
+        <span class="text-link" style="font-size:12px;flex-shrink:0;">进入项目 →</span>
+      </div>
+    </div>
   `;
 }
 
@@ -7416,7 +7420,7 @@ function renderProjectsList() {
     ? list
     : (filter === 'mine' ? mineList : (filter === 'sharedByMe' ? sharedByMeList : sharedWithMeList));
   el.innerHTML = filtered.length
-    ? `<div class="projects-card-grid">${filtered.map(renderProjectCardHtml).join('')}</div>`
+    ? `<div class="artifacts-grid">${filtered.map(renderProjectCardHtml).join('')}</div>`
     : `<div class="empty-state" style="padding:36px;">该分类下暂无项目。</div>`;
 }
 
