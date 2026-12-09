@@ -4467,6 +4467,8 @@ const state = {
       ],
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      sessionId: 'xinghai',
+      sessionName: 'SPA 第8.2条修订讨论',
       updated: '今天 14:20',
       previewText: '第 8.2 条：卖方累计赔偿责任上限修订为人民币 500 万元，补齐欺诈、重大税务隐瞒与权属瑕疵不封顶例外……'
     },
@@ -4479,6 +4481,8 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      sessionId: 'xinghai',
+      sessionName: '尽调清单核验会话',
       updated: '今天 11:05',
       rows: [
         ['#01 SPV 预提所得税', '跟进中'],
@@ -4495,6 +4499,8 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      sessionId: 'xinghai',
+      sessionName: '交割先决条件跟踪',
       updated: '今天 09:40',
       progress: 72,
       rows: [
@@ -4511,6 +4517,8 @@ const state = {
       sourceType: 'project',
       projectId: 'zhisuan',
       projectName: '智算 A 轮融资',
+      sessionId: 'zhisuan',
+      sessionName: 'Term Sheet 条款审阅',
       updated: '昨天 18:15',
       previewText: '第 7.3 条（回购权）：如公司未于约定日期前取得算力牌照，投资方有权按年化 8% 单利主张回购……'
     },
@@ -4523,6 +4531,8 @@ const state = {
       sourceType: 'project',
       projectId: 'gaoxin',
       projectName: '高新生物股权激励',
+      sessionId: 'gaoxin',
+      sessionName: 'ESOP 期权池测算',
       updated: '12 月 5 日',
       rows: [
         ['核心研发团队（18 人）', '7.5%'],
@@ -4580,6 +4590,8 @@ const state = {
       ],
       projectId: 'patent',
       projectName: '华东专利侵权案',
+      sessionId: 'patent',
+      sessionName: '专利侵权证据比对',
       updated: '今天 10:15',
       previewText: '证据 #03 表明涉案专利核心特征在申请日前已有公开行业标准披露；证据 #07 实测参数未落入权利要求 1 区间……'
     },
@@ -4617,6 +4629,8 @@ const state = {
       ownership: 'mine',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      sessionId: 'xinghai',
+      sessionName: '交易架构汇报沟通',
       updated: '今天 16:10',
       previewText: '交易结构总览、第 8.2 条 500 万赔限风控对比及 12/28 交割里程碑……'
     },
@@ -4631,6 +4645,8 @@ const state = {
       ownership: 'mine',
       projectId: 'patent',
       projectName: '华东专利侵权案',
+      sessionId: 'patent',
+      sessionName: '法律意见书定稿审阅',
       updated: '昨天 15:40',
       previewText: '经比对涉案专利权利要求 1-4，目标产品技术特征落入现有技术公知范围，具备充分抗辩基础……'
     },
@@ -6478,17 +6494,23 @@ function openArtifactMoreMenu(e, artifactId, showOriginBadge) {
   const jumpIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
   const exportIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 
-  const originActionHtml = showOriginBadge
-    ? (isSession
-        ? `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${a.sessionId || 'main'}')">${jumpIcon}<span>回到会话</span></button>`
-        : `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openProjectDetail('${a.projectId}')">${jumpIcon}<span>进入项目</span></button>`)
-    : (a.kind === 'doc'
-        ? `<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); exportDocx('${escapeHtml(a.title)}.docx')">${exportIcon}<span>导出 Word</span></button>`
-        : '');
+  const chatIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>`;
+  const sessionTarget = a.sessionId || (a.projectId ? a.projectId : 'main');
+  const originActions = [];
+  if (showOriginBadge) {
+    if (a.sessionId || a.sessionName || isSession) {
+      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${sessionTarget}')">${chatIcon}<span>进入会话</span></button>`);
+    }
+    if (a.projectId && a.projectName) {
+      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openProjectDetail('${a.projectId}')">${jumpIcon}<span>进入项目</span></button>`);
+    }
+  } else if (a.kind === 'doc') {
+    originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); exportDocx('${escapeHtml(a.title)}.docx')">${exportIcon}<span>导出 Word</span></button>`);
+  }
 
   menu.innerHTML = `
     <button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openManageShareModal('${a.id}')">${shareIcon}<span>${shareLabel}</span></button>
-    ${originActionHtml}
+    ${originActions.join('')}
   `;
 
   menu.classList.add('open');
