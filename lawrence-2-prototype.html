@@ -3723,6 +3723,12 @@
                 <p class="page-desc">点击任意项目卡片进入项目详情工作区，查看关联会话、成果、自动任务与日程。</p>
               </div>
               <div class="page-head-actions">
+                <div class="seg-tabs" id="projectsFilterTabs">
+                  <button class="seg-tab active" id="pfilt-all" onclick="switchProjectsFilter('all')">全部</button>
+                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">我的</button>
+                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">我分享别人的</button>
+                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">别人分享我的</button>
+                </div>
                 <button class="pill-btn primary sm" onclick="openNewProjectModal()">+ 新建项目</button>
               </div>
             </div>
@@ -4156,6 +4162,7 @@ const state = {
   ],
   settingsTab: 'general',
   inboxFilter: 'all',
+  projectsFilter: 'all',
   mountedProjects: [],
   topics: [
     {
@@ -4188,6 +4195,8 @@ const state = {
       short: '智',
       name: '智算 A 轮融资',
       kind: '非诉项目',
+      owner: '周合伙人',
+      sharedBy: '周合伙人',
       members: ['张明轩', '陈宇', '林可', '周合伙人'],
       folders: ['本地目录 / 智算融资交易文件'],
       ethicalWall: false,
@@ -7309,49 +7318,124 @@ function getProjectDetailObj(pid) {
   };
 }
 
+function getProjectShareCategory(p) {
+  const members = Array.isArray(p.members) ? p.members : ['张明轩'];
+  if ((p.owner && p.owner !== '张明轩') || (p.sharedBy && p.sharedBy !== '张明轩')) {
+    return 'sharedWithMe';
+  }
+  if (members.length > 1) return 'sharedByMe';
+  return 'mine';
+}
+
+function switchProjectsFilter(filter) {
+  state.projectsFilter = filter || 'all';
+  renderProjectsList();
+}
+
+function renderProjectCardHtml(p) {
+  const artCount = state.artifacts.filter(a => a.projectId === p.id).length;
+  const autoCount = state.automations.filter(a => a.projectId === p.id).length;
+  const topicCount = state.topics.filter(t => t.projectId === p.id).length;
+  const members = Array.isArray(p.members) ? p.members : ['张明轩'];
+  const cat = getProjectShareCategory(p);
+
+  let shareBadge = '';
+  let shareDesc = '';
+  if (p.ethicalWall) {
+    shareBadge = `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">防火墙隔离</span>`;
+    shareDesc = `共享给 ${escapeHtml(members.filter(m => m !== '张明轩').join('、') || '指定成员')}`;
+  } else if (cat === 'sharedWithMe') {
+    const sharer = p.sharedBy || p.owner || '同事';
+    shareBadge = `<span class="rule-tag" style="background:var(--brand-purple-tint);color:var(--brand-purple);">别人分享我的</span>`;
+    shareDesc = `由 ${escapeHtml(sharer)} 分享 · ${members.length}人协作`;
+  } else if (cat === 'sharedByMe') {
+    const others = members.filter(m => m !== '张明轩');
+    shareBadge = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">我分享别人的</span>`;
+    shareDesc = `已分享给 ${escapeHtml(others.join('、'))}`;
+  } else {
+    shareBadge = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">我的 · 独享</span>`;
+    shareDesc = '仅自己可见';
+  }
+
+  return `
+    <button type="button" class="project-list-card" onclick="openProjectDetail('${p.id}', 'projects')">
+      <div class="project-list-card-head">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="project-list-badge">${escapeHtml(p.short || p.name.slice(0, 1))}</div>
+          <div style="min-width:0;">
+            <div class="project-list-title">${escapeHtml(p.name)}</div>
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(p.kind || '法律项目')} · ${shareDesc}</div>
+          </div>
+        </div>
+        ${shareBadge}
+      </div>
+      <div class="project-list-summary">${escapeHtml(p.summary || '暂无项目摘要')}</div>
+      <div class="project-list-foot">
+        <span>成果 ${artCount} · 任务 ${autoCount} · 旁聊 ${topicCount}</span>
+        <span style="color:var(--tech-blue);font-weight:600;">进入详情 →</span>
+      </div>
+    </button>
+  `;
+}
+
 function renderProjectsList() {
   const el = document.getElementById('projectsListContent');
   if (!el) return;
   const list = state.projects || [];
+  const filter = state.projectsFilter || 'all';
+
+  const mineList = list.filter(p => getProjectShareCategory(p) === 'mine');
+  const sharedByMeList = list.filter(p => getProjectShareCategory(p) === 'sharedByMe');
+  const sharedWithMeList = list.filter(p => getProjectShareCategory(p) === 'sharedWithMe');
+
+  const tabMap = {
+    'pfilt-all': `全部 (${list.length})`,
+    'pfilt-mine': `我的 (${mineList.length})`,
+    'pfilt-shared-by-me': `我分享别人的 (${sharedByMeList.length})`,
+    'pfilt-shared-with-me': `别人分享我的 (${sharedWithMeList.length})`
+  };
+  Object.entries(tabMap).forEach(([id, label]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.textContent = label;
+    btn.classList.toggle('active',
+      (id === 'pfilt-all' && filter === 'all') ||
+      (id === 'pfilt-mine' && filter === 'mine') ||
+      (id === 'pfilt-shared-by-me' && filter === 'sharedByMe') ||
+      (id === 'pfilt-shared-with-me' && filter === 'sharedWithMe')
+    );
+  });
+
   if (!list.length) {
     el.innerHTML = `<div class="empty-state" style="padding:36px;">暂无项目，点击右上角「+ 新建项目」创建第一个项目。</div>`;
     return;
   }
-  el.innerHTML = `
-    <div class="projects-card-grid">
-      ${list.map(p => {
-        const artCount = state.artifacts.filter(a => a.projectId === p.id).length;
-        const autoCount = state.automations.filter(a => a.projectId === p.id).length;
-        const topicCount = state.topics.filter(t => t.projectId === p.id).length;
-        const members = Array.isArray(p.members) ? p.members : ['张明轩'];
-        const isShared = members.length > 1;
-        const statusTag = p.ethicalWall
-          ? `<span class="rule-tag" style="background:var(--red-tint);color:var(--red-ink);">防火墙隔离</span>`
-          : (isShared
-              ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">共享 · ${members.length}人</span>`
-              : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">独享</span>`);
-        return `
-          <button type="button" class="project-list-card" onclick="openProjectDetail('${p.id}', 'projects')">
-            <div class="project-list-card-head">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                <div class="project-list-badge">${escapeHtml(p.short || p.name.slice(0, 1))}</div>
-                <div style="min-width:0;">
-                  <div class="project-list-title">${escapeHtml(p.name)}</div>
-                  <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(p.kind || '法律项目')}</div>
-                </div>
-              </div>
-              ${statusTag}
-            </div>
-            <div class="project-list-summary">${escapeHtml(p.summary || '暂无项目摘要')}</div>
-            <div class="project-list-foot">
-              <span>成果 ${artCount} · 任务 ${autoCount} · 旁聊 ${topicCount}</span>
-              <span style="color:var(--tech-blue);font-weight:600;">进入详情 →</span>
-            </div>
-          </button>
-        `;
-      }).join('')}
-    </div>
-  `;
+
+  if (filter === 'all') {
+    const groups = [
+      { title: '我的', sub: '个人独享项目，仅自己可见', items: mineList },
+      { title: '我分享别人的', sub: '由我创建并共享给同事协同办案', items: sharedByMeList },
+      { title: '别人分享我的', sub: '由同事创建并邀请我参与的项目', items: sharedWithMeList }
+    ];
+    el.innerHTML = `<div style="display:flex;flex-direction:column;gap:24px;">
+      ${groups.map(g => `
+        <div>
+          <div class="section-caption" style="margin-bottom:10px;">
+            <span><strong>${g.title}</strong>（${g.items.length}）· ${g.sub}</span>
+          </div>
+          ${g.items.length
+            ? `<div class="projects-card-grid">${g.items.map(renderProjectCardHtml).join('')}</div>`
+            : `<div class="empty-state" style="padding:18px;">暂无「${g.title}」项目</div>`}
+        </div>
+      `).join('')}
+    </div>`;
+    return;
+  }
+
+  const filtered = filter === 'mine' ? mineList : (filter === 'sharedByMe' ? sharedByMeList : sharedWithMeList);
+  el.innerHTML = filtered.length
+    ? `<div class="projects-card-grid">${filtered.map(renderProjectCardHtml).join('')}</div>`
+    : `<div class="empty-state" style="padding:36px;">该分类下暂无项目。</div>`;
 }
 
 function openProjectDetail(projectId, fromView) {
