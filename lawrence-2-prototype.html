@@ -3726,9 +3726,9 @@
               <div class="page-head-actions">
                 <div class="seg-tabs" id="projectsFilterTabs">
                   <button class="seg-tab active" id="pfilt-all" onclick="switchProjectsFilter('all')">全部</button>
-                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">我的</button>
-                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">我分享别人的</button>
-                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">别人分享我的</button>
+                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">我的独享</button>
+                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">我的共享</button>
+                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">组织共享</button>
                 </div>
                 <button class="pill-btn primary sm" onclick="openNewProjectModal()">+ 新建项目</button>
               </div>
@@ -7394,9 +7394,9 @@ function renderProjectsList() {
 
   const tabMap = {
     'pfilt-all': `全部 (${list.length})`,
-    'pfilt-mine': `我的 (${mineList.length})`,
-    'pfilt-shared-by-me': `我分享别人的 (${sharedByMeList.length})`,
-    'pfilt-shared-with-me': `别人分享我的 (${sharedWithMeList.length})`
+    'pfilt-mine': `我的独享 (${mineList.length})`,
+    'pfilt-shared-by-me': `我的共享 (${sharedByMeList.length})`,
+    'pfilt-shared-with-me': `组织共享 (${sharedWithMeList.length})`
   };
   Object.entries(tabMap).forEach(([id, label]) => {
     const btn = document.getElementById(id);
