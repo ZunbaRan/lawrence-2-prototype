@@ -1487,14 +1487,19 @@
     width: 34px; height: 34px;
     border-radius: 12px;
     border: none;
-    background: #DCFCE7;
-    color: #15803D;
+    background: #EFEFEF;
+    color: #9CA3AF;
     display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
+    cursor: default;
     flex-shrink: 0;
     transition: background 0.14s, color 0.14s;
   }
-  .send-circle:hover { background: var(--tech-blue); color: #FFFFFF; }
+  .send-circle.ready {
+    background: var(--tech-blue);
+    color: #FFFFFF;
+    cursor: pointer;
+  }
+  .send-circle.ready:hover { filter: brightness(0.95); }
 
   /* Two-level `+` Popover Menu */
   .plus-popover {
@@ -3647,7 +3652,7 @@
                   <button class="mic-btn" onclick="showToast('语音输入已就绪（原型演示）')" title="语音输入">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                   </button>
-                  <button class="send-circle" onclick="handleSend()" title="发送">
+                  <button id="chatSendBtn" class="send-circle" onclick="handleSend()" title="发送">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                   </button>
                 </div>
@@ -5007,6 +5012,7 @@ function renderMountedBar() {
 
   wrap.innerHTML = chips.join('');
   wrap.classList.toggle('has-items', chips.length > 0);
+  if (typeof updateChatSendBtnState === 'function') updateChatSendBtnState();
 }
 
 function renderAtPopover() {
@@ -7819,7 +7825,7 @@ function renderProjectDetail() {
           </span>
         </div>
         <div class="composer-shell" style="max-width:100%;">
-          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务"></textarea>
+          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务" oninput="this.closest('.composer-shell')?.querySelector('.send-circle')?.classList.toggle('ready', this.value.trim().length > 0)"></textarea>
           <div class="composer-bottom-row">
             <div class="composer-tools-left">
               <button class="plus-btn" onclick="showToast('支持上传本地案件材料到「${escapeHtml(proj.name)}」')" title="添加文件">
@@ -9574,6 +9580,15 @@ function resolveClarifyDemo(cardId, choice) {
   if (sc) sc.scrollTop = sc.scrollHeight;
 }
 
+function updateChatSendBtnState() {
+  const btn = document.getElementById('chatSendBtn');
+  const inp = document.getElementById('chatInput');
+  if (!btn || !inp) return;
+  const hasText = inp.value.trim().length > 0;
+  const hasFiles = Array.isArray(state.attachedFiles) && state.attachedFiles.length > 0;
+  btn.classList.toggle('ready', hasText || hasFiles);
+}
+
 const chatInputEl = document.getElementById('chatInput');
 chatInputEl.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSend(); }
@@ -9581,6 +9596,7 @@ chatInputEl.addEventListener('keydown', e => {
 chatInputEl.addEventListener('input', () => {
   chatInputEl.style.height = 'auto';
   chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 140) + 'px';
+  updateChatSendBtnState();
 });
 
 /* ==================== MODALS ==================== */
