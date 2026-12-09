@@ -7496,11 +7496,10 @@ function renderProjectCardHtml(p) {
         <div class="artifact-title" style="font-size:15px;">${escapeHtml(p.name)}</div>
         <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(p.summary || '暂无项目摘要')}</div>
       </div>
-      <div class="artifact-foot" style="padding-top:6px;">
+      <div class="artifact-foot" style="padding-top:6px;justify-content:flex-end;">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           ${avatarStackHtml}
         </div>
-        <span class="text-link" style="font-size:12px;flex-shrink:0;">进入项目 →</span>
       </div>
     </div>
   `;
