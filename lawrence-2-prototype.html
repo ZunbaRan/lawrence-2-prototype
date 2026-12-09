@@ -3364,6 +3364,11 @@
           <span class="rail-label">聊天</span>
         </button>
 
+        <button class="rail-btn" id="nav-projects" data-tip="项目" onclick="switchView('projects')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+          <span class="rail-label">项目</span>
+        </button>
+
         <button class="rail-btn" id="nav-inbox" data-tip="待处理" onclick="switchView('inbox')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
           <span class="rail-label">待处理</span>
@@ -3431,10 +3436,6 @@
 
     <button class="subrail-item active" id="subnav-main" onclick="switchView('chat','main')">
       <span class="subrail-item-txt">主聊天</span>
-    </button>
-
-    <button class="subrail-item" id="subnav-projects" onclick="switchView('projects')">
-      <span class="subrail-item-txt">项目</span>
     </button>
 
     <div class="subrail-sec-head">
@@ -7023,13 +7024,10 @@ function onAgentAvatarClick() {
 function syncChatSubrail() {
   const sub = document.getElementById('chatSubrail');
   if (!sub) return;
-  const isSubrailView = state.view === 'chat' || state.view === 'projects' || state.view === 'project';
-  const shouldOpen = isSubrailView && state.chatSubrailOpen;
+  const shouldOpen = state.view === 'chat' && state.chatSubrailOpen;
   sub.classList.toggle('open', shouldOpen);
   const mainBtn = document.getElementById('subnav-main');
   if (mainBtn) mainBtn.classList.toggle('active', state.view === 'chat' && state.space === 'main');
-  const projBtn = document.getElementById('subnav-projects');
-  if (projBtn) projBtn.classList.toggle('active', state.view === 'projects' || state.view === 'project');
 }
 
 function onChatBubbleClick() {
@@ -7073,7 +7071,7 @@ function switchView(view, space) {
     renderChat();
     renderDrawer();
   } else {
-    const navTarget = (view === 'projects' || view === 'project') ? 'nav-main-chat' : ('nav-' + view);
+    const navTarget = view === 'project' ? 'nav-projects' : ('nav-' + view);
     document.getElementById(navTarget)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'none';
     syncChatSubrail();
