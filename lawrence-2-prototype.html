@@ -6986,7 +6986,7 @@ function renderArtifactFileRows(files, showOriginBadge, showCreator = false) {
     }
     const originHtml = originPills.join('');
     const ownerTagHtml = isSharedToMe
-      ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(a.sharedBy || '同事')}分享</span>`
+      ? `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);font-weight:500;">🤝 ${escapeHtml(a.sharedBy || '同事')}分享</span>`
       : '';
     const displayTitle = getArtifactDisplayTitle(a);
     return `
@@ -7178,7 +7178,7 @@ function renderArtifacts() {
         <button class="project-back-link" style="margin-bottom:0;" onclick="backToArtifactsHome()">← 返回资源库</button>
         <div class="artifact-col-head">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${isShared ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);font-size:12px;padding:3px 10px;">🤝 ${escapeHtml(col.sharedBy)} 分享</span>` : ''}
+            ${isShared ? `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);font-weight:500;font-size:12px;padding:3px 10px;">🤝 ${escapeHtml(col.sharedBy)} 分享</span>` : ''}
             <span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="font-size:12px;padding:3px 10px;">${isSession ? '💬 会话成果' : '📁 项目成果'}</span>
             <h2 style="font-size:19px;font-weight:700;color:var(--ink);margin:0;">${escapeHtml(col.title)}</h2>
             <span class="ac-meta">共 ${col.items.length} 个产物文件</span>
