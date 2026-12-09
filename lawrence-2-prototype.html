@@ -3230,6 +3230,212 @@
     z-index: 90;
   }
   .modal-backdrop.open { display: flex; }
+
+  /* Digital Human Selector Overlay */
+  .digital-human-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 95;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 72% 45%, #FBF8F5 0%, #FFFFFF 55%, #FAF7F4 100%);
+    padding: 36px 48px;
+  }
+  .digital-human-overlay.open { display: flex; }
+  .dh-close-btn {
+    position: absolute;
+    top: 18px; right: 20px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink-muted);
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .dh-close-btn:hover { background: #FFFFFF; color: var(--ink); }
+  .dh-layout {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .dh-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .dh-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1F2937;
+    letter-spacing: -0.01em;
+    margin-bottom: 26px;
+  }
+  .dh-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(92px, 114px));
+    gap: 18px 16px;
+    justify-content: center;
+  }
+  .dh-card {
+    position: relative;
+    border: 1.5px solid transparent;
+    background: transparent;
+    border-radius: 16px;
+    padding: 14px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, transform 0.14s;
+  }
+  .dh-card:hover {
+    border-color: #DECFC7;
+    background: rgba(255, 255, 255, 0.72);
+    transform: translateY(-1px);
+  }
+  .dh-card.selected {
+    border-color: #9D7A6E;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .dh-check {
+    position: absolute;
+    top: -7px; right: -7px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #9D7A6E;
+    color: #FFFFFF;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(157, 122, 110, 0.35);
+  }
+  .dh-avatar-circle {
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dh-avatar-circle svg { width: 100%; height: 100%; display: block; }
+  .dh-card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+  }
+  .dh-esc-hint {
+    margin-top: 26px;
+    font-size: 12.5px;
+    color: #9CA3AF;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .dh-esc-hint kbd {
+    font-family: inherit;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #6B7280;
+    cursor: pointer;
+  }
+  .dh-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .dh-stage {
+    width: 240px;
+    height: 410px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+  }
+  .dh-stage-body {
+    width: 220px;
+    height: 410px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+  }
+  .dh-stage-body.walking {
+    animation: digitalHumanWalkIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .dh-fullbody-svg {
+    width: 215px;
+    height: 405px;
+    display: block;
+    overflow: visible;
+  }
+  .dh-wave-arm {
+    transform-origin: 142px 104px;
+    animation: digitalHumanWave 2.4s ease-in-out 0.7s infinite;
+  }
+  @keyframes digitalHumanWalkIn {
+    0% {
+      opacity: 0;
+      transform: translateX(130px) translateY(0) scale(0.92) rotate(1.5deg);
+    }
+    25% {
+      opacity: 0.7;
+      transform: translateX(85px) translateY(-7px) scale(0.95) rotate(-1.2deg);
+    }
+    50% {
+      opacity: 0.92;
+      transform: translateX(46px) translateY(0) scale(0.97) rotate(1deg);
+    }
+    75% {
+      opacity: 1;
+      transform: translateX(16px) translateY(-5px) scale(0.99) rotate(-0.8deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    }
+  }
+  @keyframes digitalHumanWave {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-6deg); }
+    30% { transform: rotate(4deg); }
+    45% { transform: rotate(-5deg); }
+    60% { transform: rotate(0deg); }
+  }
+  .dh-name-btn {
+    margin-top: 8px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1F2937;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .dh-name-btn:hover { background: rgba(23, 32, 51, 0.05); }
+  .dh-upload-btn {
+    margin-top: 6px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #9CA3AF;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .dh-upload-btn:hover { color: var(--ink); background: rgba(23, 32, 51, 0.04); }
   .modal-box {
     width: min(600px, 94vw);
     max-height: 84vh;
@@ -3959,6 +4165,31 @@
           </div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- Digital Human Avatar Picker Overlay -->
+  <div class="digital-human-overlay" id="digitalHumanOverlay">
+    <button type="button" class="dh-close-btn" onclick="closeAgentAvatarPicker()" title="关闭 (ESC)">×</button>
+    <div class="dh-layout">
+      <div class="dh-left">
+        <div class="dh-title">选择你的数字形象</div>
+        <div class="dh-grid" id="dhGrid"></div>
+        <div class="dh-esc-hint">点击选择，按 <kbd onclick="closeAgentAvatarPicker()">ESC</kbd> 关闭。</div>
+      </div>
+      <div class="dh-right">
+        <div class="dh-stage">
+          <div class="dh-stage-body" id="dhStageBody"></div>
+        </div>
+        <button type="button" class="dh-name-btn" onclick="renameSelectedDigitalHuman()" title="点击重命名">
+          <span id="dhSelectedName">颖诗</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--ink-muted);"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button type="button" class="dh-upload-btn" onclick="document.getElementById('agentAvatarFileInput')?.click()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>上传自定义头像</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -5146,9 +5377,185 @@ function handleMiniAvatarError(img) {
   if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
 }
 
-function openAgentAvatarPicker() {
-  document.getElementById('agentAvatarFileInput')?.click();
+const DIGITAL_HUMANS = [
+  { id: 'yingshi', name: '颖诗', gender: 'f', bg: '#EFE2EE', skin: '#F7D7C4', hair: '#18181B', hairStyle: 'long-sleek', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#C96D6D' },
+  { id: 'emma', name: '艾玛', gender: 'f', bg: '#EFE2EE', skin: '#FBE2D0', hair: '#D9B675', hairStyle: 'long-wave', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#CC7373' },
+  { id: 'amara', name: '阿玛拉', gender: 'f', bg: '#EFE2EE', skin: '#8A5A3C', hair: '#1A1617', hairStyle: 'curly-bob', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#9E4B4B' },
+  { id: 'sophia', name: '索菲亚', gender: 'f', bg: '#EFE2EE', skin: '#F2C9B0', hair: '#4A2C1D', hairStyle: 'voluminous', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#B85D5D' },
+  { id: 'jiahao', name: '家豪', gender: 'm', bg: '#DCE2FA', skin: '#F4CEB4', hair: '#18181B', hairStyle: 'short-part', suit: '#262B38', shirt: '#7CA8E8', tie: '#3B65B5', lip: '#B87A6A' },
+  { id: 'ethan', name: '伊桑', gender: 'm', bg: '#DCE2FA', skin: '#F9D8C4', hair: '#6A4E3A', hairStyle: 'short-crop', suit: '#262B38', shirt: '#82AFE8', tie: '#335B9E', lip: '#C28072' },
+  { id: 'jabari', name: '贾巴里', gender: 'm', bg: '#DCE2FA', skin: '#7D4E33', hair: '#161414', hairStyle: 'fade', suit: '#262B38', shirt: '#74A3E6', tie: '#2F5699', lip: '#8A5244' },
+  { id: 'marco', name: '马可', gender: 'm', bg: '#DCE2FA', skin: '#EBC2A6', hair: '#27201C', hairStyle: 'textured', suit: '#262B38', shirt: '#7CA8E8', tie: '#365FA8', lip: '#B57464', beard: true }
+];
+
+let selectedDigitalHumanId = (() => {
+  try { return localStorage.getItem('lawrence_digital_human_id') || 'yingshi'; } catch (e) { return 'yingshi'; }
+})();
+
+function getDigitalHumanById(id) {
+  return DIGITAL_HUMANS.find(h => h.id === id) || DIGITAL_HUMANS[0];
 }
+
+function buildDigitalHumanPortraitSvg(ch) {
+  const isF = ch.gender === 'f';
+  const hairBack = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<circle cx="48" cy="40" r="22" fill="${ch.hair}"/><circle cx="32" cy="46" r="10" fill="${ch.hair}"/><circle cx="64" cy="46" r="10" fill="${ch.hair}"/>`
+        : `<path d="M26 42 C26 18 70 18 70 42 L72 78 L24 78 Z" fill="${ch.hair}"/>`)
+    : '';
+  const hairTop = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<path d="M29 38 C30 22 66 22 67 38 C60 28 36 28 29 38 Z" fill="${ch.hair}"/>`
+        : `<path d="M30 40 C30 20 66 20 66 40 C60 28 50 26 48 31 C44 26 35 28 30 40 Z" fill="${ch.hair}"/>`)
+    : `<path d="M32 39 C32 21 64 21 64 39 C61 29 54 27 48 27 C42 27 35 29 32 39 Z" fill="${ch.hair}"/>`;
+  const beard = ch.beard ? `<path d="M36 48 C37 59 59 59 60 48 C56 54 40 54 36 48 Z" fill="${ch.hair}" opacity="0.55"/>` : '';
+  const collar = isF
+    ? `<path d="M36 70 L48 86 L60 70 Z" fill="${ch.shirt}"/><path d="M20 96 C23 76 34 70 40 70 L48 86 L56 70 C62 70 73 76 76 96 Z" fill="${ch.suit}"/>`
+    : `<path d="M37 70 L48 88 L59 70 Z" fill="${ch.shirt}"/><path d="M46 74 L50 74 L49.5 89 L46.5 89 Z" fill="${ch.tie}"/><path d="M20 96 C23 76 34 70 40 70 L48 88 L56 70 C62 70 73 76 76 96 Z" fill="${ch.suit}"/>`;
+  return `
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="48" cy="48" r="48" fill="${ch.bg}"/>
+      <g>
+        ${hairBack}
+        <rect x="42" y="56" width="12" height="16" rx="5" fill="${ch.skin}"/>
+        ${collar}
+        <ellipse cx="48" cy="42" rx="15" ry="18" fill="${ch.skin}"/>
+        ${beard}
+        ${hairTop}
+        <circle cx="42.5" cy="41.5" r="1.7" fill="#1F2937"/>
+        <circle cx="53.5" cy="41.5" r="1.7" fill="#1F2937"/>
+        <path d="M39.5 37.5 Q42.5 36 45 37.5" stroke="#1F2937" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M51 37.5 Q53.5 36 56.5 37.5" stroke="#1F2937" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M43.5 49.5 Q48 52.5 52.5 49.5" stroke="${ch.lip}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `.trim();
+}
+
+function buildDigitalHumanFullBodySvg(ch) {
+  const isF = ch.gender === 'f';
+  const hairBack = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<circle cx="110" cy="54" r="30" fill="${ch.hair}"/><circle cx="88" cy="64" r="14" fill="${ch.hair}"/><circle cx="132" cy="64" r="14" fill="${ch.hair}"/>`
+        : `<path d="M80 54 C80 20 140 20 140 54 L144 108 L76 108 Z" fill="${ch.hair}"/>`)
+    : '';
+  const hairTop = isF
+    ? `<path d="M86 52 C86 24 134 24 134 52 C125 36 114 34 110 41 C104 34 93 36 86 52 Z" fill="${ch.hair}"/>`
+    : `<path d="M88 50 C88 26 132 26 132 50 C127 36 118 33 110 33 C102 33 93 36 88 50 Z" fill="${ch.hair}"/>`;
+  const beard = ch.beard ? `<path d="M95 62 C97 76 123 76 125 62 C119 70 101 70 95 62 Z" fill="${ch.hair}" opacity="0.55"/>` : '';
+  const tieHtml = isF ? '' : `<path d="M107 104 L113 104 L112 152 L108 152 Z" fill="${ch.tie}"/>`;
+
+  return `
+    <svg class="dh-fullbody-svg" viewBox="0 0 220 420" xmlns="http://www.w3.org/2000/svg">
+      <!-- Floor Shadow -->
+      <ellipse cx="110" cy="404" rx="44" ry="8" fill="rgba(23,32,51,0.10)"/>
+      <!-- Legs & Shoes -->
+      <path d="M88 232 L84 378 L98 378 L108 248 L112 248 L122 378 L136 378 L132 232 Z" fill="${ch.suit}"/>
+      <path d="M83 378 L99 378 L100 395 C100 400 84 401 82 396 Z" fill="#18181B"/>
+      <path d="M121 378 L137 378 L139 396 C137 401 120 400 120 395 Z" fill="#18181B"/>
+      <!-- Left Arm (down) -->
+      <path d="M77 104 L62 198 L75 201 L86 128 Z" fill="${ch.suit}"/>
+      <ellipse cx="68" cy="206" rx="7" ry="10" fill="${ch.skin}"/>
+      <!-- Right Arm (waving) -->
+      <g class="dh-wave-arm">
+        <path d="M140 105 L164 148 L175 102 L162 98 L156 126 L144 100 Z" fill="${ch.suit}"/>
+        <path d="M162 96 C161 84 168 78 173 82 C177 86 177 95 174 101 Z" fill="${ch.skin}"/>
+      </g>
+      <!-- Torso / Blazer -->
+      <path d="M76 102 C78 92 92 88 100 88 L110 156 L120 88 C128 88 142 92 144 102 L140 236 L80 236 Z" fill="${ch.suit}"/>
+      <path d="M97 88 L110 154 L123 88 Z" fill="${ch.shirt}"/>
+      ${tieHtml}
+      <!-- Head -->
+      ${hairBack}
+      <rect x="102" y="72" width="16" height="20" rx="7" fill="${ch.skin}"/>
+      <ellipse cx="110" cy="54" rx="20" ry="24" fill="${ch.skin}"/>
+      ${beard}
+      ${hairTop}
+      <circle cx="102" cy="53" r="2.1" fill="#1F2937"/>
+      <circle cx="118" cy="53" r="2.1" fill="#1F2937"/>
+      <path d="M98 47.5 Q102 45.5 106 47.5" stroke="#1F2937" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M114 47.5 Q118 45.5 122 47.5" stroke="#1F2937" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M103 64 Q110 68.5 117 64" stroke="${ch.lip}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  `.trim();
+}
+
+function digitalHumanToDataUrl(ch) {
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(buildDigitalHumanPortraitSvg(ch));
+}
+
+function renderDigitalHumanOverlay(triggerWalk = false) {
+  const grid = document.getElementById('dhGrid');
+  const stage = document.getElementById('dhStageBody');
+  const nameLabel = document.getElementById('dhSelectedName');
+  if (!grid || !stage || !nameLabel) return;
+
+  const active = getDigitalHumanById(selectedDigitalHumanId);
+  grid.innerHTML = DIGITAL_HUMANS.map(ch => {
+    const isSel = ch.id === active.id;
+    return `
+      <button type="button" class="dh-card ${isSel ? 'selected' : ''}" onclick="selectDigitalHuman('${ch.id}')">
+        ${isSel ? `<span class="dh-check">✓</span>` : ''}
+        <span class="dh-avatar-circle">${buildDigitalHumanPortraitSvg(ch)}</span>
+        <span class="dh-card-name">${escapeHtml(ch.name)}</span>
+      </button>
+    `;
+  }).join('');
+
+  nameLabel.textContent = active.name;
+  stage.innerHTML = buildDigitalHumanFullBodySvg(active);
+  if (triggerWalk) {
+    stage.classList.remove('walking');
+    void stage.offsetWidth;
+    stage.classList.add('walking');
+  }
+}
+
+function selectDigitalHuman(id) {
+  selectedDigitalHumanId = id;
+  const ch = getDigitalHumanById(id);
+  const dataUrl = digitalHumanToDataUrl(ch);
+  try {
+    localStorage.setItem('lawrence_digital_human_id', ch.id);
+    localStorage.setItem('lawrence_agent_avatar', dataUrl);
+  } catch (e) {}
+  applyAgentAvatarToDom();
+  renderChat();
+  renderDigitalHumanOverlay(true);
+  showToast(`已切换数字形象「${ch.name}」`);
+}
+
+function renameSelectedDigitalHuman() {
+  const ch = getDigitalHumanById(selectedDigitalHumanId);
+  const next = prompt('请输入数字形象名称：', ch.name);
+  if (!next || !next.trim()) return;
+  ch.name = next.trim();
+  renderDigitalHumanOverlay(false);
+  showToast(`已更新数字形象名称为「${ch.name}」`);
+}
+
+function openAgentAvatarPicker() {
+  const ov = document.getElementById('digitalHumanOverlay');
+  if (!ov) {
+    document.getElementById('agentAvatarFileInput')?.click();
+    return;
+  }
+  ov.classList.add('open');
+  renderDigitalHumanOverlay(true);
+}
+
+function closeAgentAvatarPicker() {
+  document.getElementById('digitalHumanOverlay')?.classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('digitalHumanOverlay');
+    if (ov && ov.classList.contains('open')) {
+      closeAgentAvatarPicker();
+    }
+  }
+});
 
 function onAgentAvatarFilePicked(inp) {
   const file = inp?.files?.[0];
@@ -5160,7 +5567,8 @@ function onAgentAvatarFilePicked(inp) {
     try { localStorage.setItem('lawrence_agent_avatar', dataUrl); } catch (e) {}
     applyAgentAvatarToDom();
     renderChat();
-    showToast('已更新会动的助理头像');
+    closeAgentAvatarPicker();
+    showToast('已更新自定义助理头像');
   };
   reader.readAsDataURL(file);
   inp.value = '';
