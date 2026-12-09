@@ -1511,6 +1511,149 @@
     color: var(--ink);
   }
 
+  /* Editorial Post-Style Feed (Rich / Brief Switchable) */
+  .feed-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .feed-post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .feed-post {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .feed-post:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 16px rgba(23, 32, 51, 0.045);
+  }
+  .feed-post.brief {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .feed-post-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--brand-purple-tint);
+    color: var(--brand-purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .feed-post.brief .feed-post-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .feed-post-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .feed-post-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .feed-post.brief .feed-post-title {
+    font-size: 13.5px;
+  }
+  .feed-post-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+  .feed-inline-link {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--brand-purple);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(67, 56, 202, 0.35);
+    cursor: pointer;
+  }
+  .feed-inline-link:hover { text-decoration-color: var(--brand-purple); }
+  .feed-visual-card {
+    margin-top: 2px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--hairline-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .feed-visual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .feed-visual-stat {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .feed-post-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline-soft);
+  }
+  .feed-post.brief .feed-post-foot {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+  }
+  .feed-act-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .feed-act-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: color 0.14s, background 0.14s;
+  }
+  .feed-act-btn:hover { background: var(--surface-subtle); color: var(--ink); }
+  .feed-act-btn.liked { color: var(--brand-purple); }
+
   /* Serene Muse-style Inline Action Card (Unified with Chat Bubbles) */
   .action-card {
     width: 100%;
@@ -4168,7 +4311,9 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" placeholder="搜索" oninput="filterSubrailTopics(this.value)" />
       </div>
-      <button class="rail-add-btn" title="收起会话栏" onclick="onChatBubbleClick()" style="width:26px;height:26px;font-size:14px;">···</button>
+      <button class="rail-add-btn" title="收起会话栏" onclick="onChatBubbleClick()" style="width:28px;height:28px;flex-shrink:0;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
+      </button>
     </div>
 
     <button class="subrail-item active" id="subnav-main" onclick="switchView('chat','main')">
@@ -4518,11 +4663,9 @@
             <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规</button>
             <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则</button>
             <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">动态</button>
-            <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">个人数据连接</button>
+            <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">连接器</button>
             <button class="s-nav-btn" id="snav-channels" onclick="switchSettingsTab('channels')">消息渠道</button>
             <button class="s-nav-btn" id="snav-a2a" onclick="switchSettingsTab('a2a')">协作白名单</button>
-            <button class="s-nav-btn" id="snav-mandate" onclick="switchSettingsTab('mandate')">安全与合规遗忘</button>
-            <button class="s-nav-btn" id="snav-audit" onclick="switchSettingsTab('audit')">操作记录</button>
             <div class="s-nav-sep"></div>
             <button class="s-nav-btn" id="snav-admin" onclick="switchSettingsTab('admin')">律所管理</button>
           </nav>
@@ -5019,22 +5162,6 @@ const state = {
       artifactId: 'sheet'
     },
     {
-      id: 'auto-4',
-      kind: 'recurring',
-      title: '每日行业与监管资讯抓取推送',
-      project: '动态',
-      projectId: 'main',
-      schedule: '每个工作日 08:30 · 浏览已配置信源并按「摘要 + 链接」推送',
-      lastRun: '今早 08:30 已推送 3 条',
-      updatedOrder: 55,
-      createdOrder: 20,
-      detail: '定时抓取港交所监管公告、网信办数据合规及最高法商事案例，按编号整理摘要与原文链接推送。',
-      needsMail: false,
-      enabled: true,
-      status: 'running',
-      previewFeed: true
-    },
-    {
       id: 'auto-3',
       kind: 'recurring',
       title: '目标客户与对手方公开工商 / 司法动态巡检',
@@ -5353,55 +5480,98 @@ const state = {
     ]
   },
 
+  feedNotifyTime: '每个工作日 08:30',
+  feedViewMode: 'rich', // 'rich' | 'brief'
   feedSources: [
     {
       id: 'fs-1',
-      name: '港交所与证监会 · 跨境并购监管公告',
-      target: 'hkex.com.hk / sfc.hk · 关键词：关连交易、并购披露、豁免',
-      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
+      name: '跨境并购与港交所监管动向',
+      prompt: '持续追踪港交所与香港证监会关于跨境并购、关连交易豁免及境外 SPV 披露口径的新规，结合我在办的星海跨境并购案分析实质影响，过滤例行公告。',
       enabled: true
     },
     {
       id: 'fs-2',
-      name: '国家网信办 · 数据出境与出海合规动态',
-      target: 'cac.gov.cn · 关键词：数据出境、标准合同、医疗合规',
-      schedule: '每个工作日 08:30 · 推送至桌面与飞书',
+      name: '医疗出海与数据出境合规',
+      prompt: '关注国家网信办、欧盟 GDPR 及临床试验去标识化数据的跨境传输政策与官方问答，提炼可直接用于盛华医疗出海项目的实务结论。',
       enabled: true
     },
     {
       id: 'fs-3',
-      name: '最高法与商事仲裁院 · 典型案例及裁判口径',
-      target: 'court.gov.cn / hkiac.org · 关键词：股权回购、对赌、赔偿上限',
-      schedule: '每个工作日 08:30 · 推送至飞书',
+      name: '股权回购与对赌裁判口径',
+      prompt: '梳理最高法及商事仲裁院涉及股权回购利率、创始人连带责任及对赌条款的最新典型案例，对照智算 A 轮融资等在办项目给出风险提示。',
       enabled: true
     },
     {
       id: 'fs-4',
-      name: '行业媒体 · 医疗与 AI 投融资新闻',
-      target: '财新 / 36Kr / 律商联讯 · 关键词：A 轮融资、ESOP、生物医药出海',
-      schedule: '每周一 09:00 · 仅桌面入箱',
+      name: '生物医药与 AI 投融资动态',
+      prompt: '每周汇总医疗与 AI 领域标志性 A/B 轮交易结构、ESOP 安排与跨境许可交易趋势，整理成精炼简报。',
       enabled: false
     }
   ],
 
   feedDigest: [
     {
-      title: '港交所更新跨境并购关连交易豁免披露口径',
-      overview: '放宽境外 SPV 架构交割项下非重大资产附带披露时限，可能直接涉及星海跨境并购案先决条件第 7 项评估口径。',
-      url: 'https://www.hkex.com.hk/News/Regulatory/2026-12-07-ma',
-      source: '港交所与证监会'
+      id: 'fd-1',
+      topic: '跨境并购监管',
+      timeAgo: '42 分钟前',
+      liked: false,
+      icon: 'doc',
+      title: '港交所放宽跨境并购非重大资产附带披露时限，星海案交割前可省一轮补充公告',
+      leadLinkText: '港交所 12 月 7 日修订指引',
+      leadUrl: 'https://www.hkex.com.hk/News/Regulatory/2026-12-07-ma',
+      bodyAfterLink: '在附注中明确，境外 SPV 架构下的非重大关联资产可在交割后 15 个工作日内合并披露，不再强制作为交割前先决条件。对照星海跨境并购案第 7 项先决条件，买方要求的前置披露承诺已具备直接豁免依据。',
+      brief: '放宽境外 SPV 非重大资产附带披露时限，星海案先决条件第 7 项可直接申请前置披露豁免。',
+      visualType: 'compare',
+      visualMeta: {
+        label: '新旧监管口径与星海案对照',
+        leftK: '原披露要求',
+        leftV: '交割前 14 日完成',
+        rightK: '新规豁免口径',
+        rightV: '交割后 15 日合并披露',
+        foot: '关联项目：星海跨境并购案 · 先决条件清单第 7 项'
+      }
     },
     {
-      title: '国家网信办发布《跨境数据出境安全评估补充问答》',
-      overview: '明确医疗健康及临床试验去标识化数据的标准合同备案豁免边界，对盛华医疗出海合规项目具有直接参考价值。',
-      url: 'https://www.cac.gov.cn/2026-12/07/data-outbound-qa',
-      source: '国家网信办'
+      id: 'fd-2',
+      topic: '数据出境合规',
+      timeAgo: '59 分钟前',
+      liked: false,
+      icon: 'chart',
+      title: '网信办明确临床试验去标识化数据豁免边界，盛华医疗出海路径大幅缩短',
+      leadLinkText: '《跨境数据出境安全评估补充问答》',
+      leadUrl: 'https://www.cac.gov.cn/2026-12/07/data-outbound-qa',
+      bodyAfterLink: '指出，在境内完成不可逆去标识化且不含原始基因图谱的临床试验统计数据，可直接适用标准合同（SCC）简易备案通道。若盛华医疗在本周补齐脱敏合规说明，预计可避开 45 个工作日的安全评估周期。',
+      brief: '临床试验不可逆去标识化数据可走 SCC 简易备案，盛华医疗项目合规周期预计缩短逾七成。',
+      visualType: 'bars',
+      visualMeta: {
+        label: '盛华医疗数据出境合规周期测算（工作日）',
+        bars: [
+          { name: '原安全评估路径', val: 45, pct: 92, accent: false },
+          { name: '新规 SCC 简易备案', val: 7, pct: 22, accent: true }
+        ],
+        foot: '关联项目：盛华医疗出海合规备忘录'
+      }
     },
     {
-      title: '最高法发布涉外股权回购与对赌条款最新典型案例',
-      overview: '厘清创始人连带责任边界及年化回购利率司法调整尺度，与智算 A 轮融资 Term Sheet 第 7.3 条高度相关。',
-      url: 'https://www.court.gov.cn/zixun/2026-12-06/ma-redemption',
-      source: '最高法商事审判动态'
+      id: 'fd-3',
+      topic: '商事裁判口径',
+      timeAgo: '2 小时前',
+      liked: false,
+      icon: 'scale',
+      title: '最高法新批涉外回购典型案例收紧创始人无限连带责任认定',
+      leadLinkText: '最高法涉外商事典型案例（第 14 批）',
+      leadUrl: 'https://www.court.gov.cn/zixun/2026-12-06/ma-redemption',
+      bodyAfterLink: '强调，若投资协议未对创始人过错或资金挪用作出明确区分，法院倾向将创始人连带回购责任限定在所持标的股权变现价值以内，并对超过年化 10% 的复利回购进行酌减。建议在智算 A 轮 TS 第 7.3 条谈判中直接援引。',
+      brief: '涉外回购案例倾向限定创始人责任至所持股权价值，且对超 10% 复利回购酌减，适用于智算 A 轮 TS 谈判。',
+      visualType: 'compare',
+      visualMeta: {
+        label: '最新裁判尺度 vs 智算 A 轮 TS 第 7.3 条',
+        leftK: '当前 TS 草案条款',
+        leftV: '8% 单利 + 创始人连带',
+        rightK: '最新司法倾向',
+        rightV: '原则限于所持股权价值',
+        foot: '关联项目：智算 A 轮融资 · Term Sheet 修订对照'
+      }
     }
   ],
 
@@ -7537,7 +7707,8 @@ function openCollectionShareModal(colKey) {
 
 /* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
 function renderSettings() {
-  const tabs = ['general', 'rules', 'feeds', 'connectors', 'channels', 'a2a', 'mandate', 'audit', 'admin'];
+  const tabs = ['general', 'rules', 'feeds', 'connectors', 'channels', 'a2a', 'admin'];
+  if (!tabs.includes(state.settingsTab)) state.settingsTab = 'general';
   tabs.forEach(t => {
     document.getElementById('snav-' + t)?.classList.toggle('active', state.settingsTab === t);
   });
@@ -7554,20 +7725,9 @@ function renderSettings() {
           <div class="muse-row">
             <div class="muse-row-main">
               <div class="muse-row-title">夜间免打扰（21:30 – 次日 08:00）</div>
-              <div class="muse-row-sub">非紧急自动任务与资讯推送静默入箱，次日工作时间再提醒</div>
+              <div class="muse-row-sub">非紧急任务与动态静默入箱，次日工作时间再提醒</div>
             </div>
             <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新免打扰时段')"></button>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">动态默认推送方式</div>
-              <div class="muse-row-sub">新抓取的新闻与监管动态优先送达渠道</div>
-            </div>
-            <select class="muse-select" onchange="showToast('已更新默认推送渠道')">
-              <option selected>桌面 + 飞书</option>
-              <option>仅桌面静默入箱</option>
-              <option>仅飞书推送</option>
-            </select>
           </div>
         </div>
       </div>
@@ -7578,34 +7738,52 @@ function renderSettings() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div>
           <h1 class="settings-h1">动态</h1>
-          <div class="settings-note" style="margin-top:4px;">配置需持续关注的新闻、监管与行业信息源，由周期任务定时抓取并按「摘要 + 链接」推送。</div>
+          <div class="settings-note" style="margin-top:4px;">用自然语言写下关注方向，助理将结合你的在办项目定时整理分析，以帖子形式推送到桌面端。</div>
         </div>
-        <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewFeedModal()">+ 添加监控源</button>
+        <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewFeedModal()">+ 添加关注主题</button>
+      </div>
+
+      <div>
+        <div class="settings-sec-label">通知时间</div>
+        <div class="muse-group">
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">动态整理与推送时间</div>
+              <div class="muse-row-sub">按设定时间自动汇总已启用的关注主题，默认在桌面端提醒</div>
+            </div>
+            <select class="muse-select" onchange="state.feedNotifyTime=this.value;showToast('已更新动态通知时间：'+this.value)">
+              <option value="每个工作日 08:30" ${state.feedNotifyTime === '每个工作日 08:30' ? 'selected' : ''}>每个工作日 08:30</option>
+              <option value="每天 08:30" ${state.feedNotifyTime === '每天 08:30' ? 'selected' : ''}>每天 08:30</option>
+              <option value="每天 09:00 与 18:00" ${state.feedNotifyTime === '每天 09:00 与 18:00' ? 'selected' : ''}>每天 09:00 与 18:00</option>
+              <option value="每周一 09:00" ${state.feedNotifyTime === '每周一 09:00' ? 'selected' : ''}>每周一 09:00</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div>
         <div class="settings-sec-label" style="display:flex;justify-content:space-between;align-items:center;">
-          <span>已配置的监控源</span>
+          <span>关注主题与提示词</span>
           <span style="display:flex;align-items:center;gap:12px;">
             <span style="color:var(--ink-muted);font-weight:500;">已启用 ${fOn} / ${state.feedSources.length} 个</span>
-            <button class="text-link" style="font-size:12px;padding:0;" onclick="openFeedModal()">查看最新推送</button>
+            <button class="text-link" style="font-size:12px;padding:0;" onclick="openFeedModal()">查看最新动态</button>
           </span>
         </div>
         <div class="muse-group">
           ${state.feedSources.map(f => `
-            <div class="muse-row">
+            <div class="muse-row" style="align-items:flex-start;">
               <div class="muse-row-main">
                 <div class="muse-row-title">${escapeHtml(f.name)}</div>
-                <div class="muse-row-sub">${escapeHtml(f.target)} · ${escapeHtml(f.schedule)}</div>
+                <div class="muse-row-sub" style="margin-top:4px;line-height:1.58;">${escapeHtml(f.prompt || f.target || '')}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <button class="pill-btn subtle sm" onclick="openEditFeedModal('${f.id}')">编辑</button>
                 <button class="pill-btn subtle sm" onclick="deleteFeedSource('${f.id}')">删除</button>
                 <button class="toggle ${f.enabled ? 'on' : ''}" onclick="toggleFeedSource('${f.id}')"></button>
               </div>
             </div>
-          `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未配置监控源，点击右上角添加需要定时浏览抓取的新闻或监管网站。</div></div>`}
+          `).join('') || `<div class="muse-row"><div class="muse-row-sub">暂未配置关注主题，点击右上角写下你希望助理持续追踪的领域与要求。</div></div>`}
         </div>
-        <p class="settings-note">底层由「<button class="text-link" style="font-size:12.5px;padding:0;" onclick="state.autoTab='recurring';switchView('automations')">任务 → 周期任务</button>」驱动执行；关闭全部监控源后将暂停定时抓取。</p>
       </div>
     `;
   } else if (state.settingsTab === 'rules') {
@@ -7618,7 +7796,7 @@ function renderSettings() {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
         <div>
           <h1 class="settings-h1">规则</h1>
-          <div class="settings-note" style="margin-top:4px;">每条规则均为独立 .md 文档，可按需启用；全局规则仅管理员可修改。</div>
+          <div class="settings-note" style="margin-top:4px;">规则由律所与你主动维护，可按需启用；全局规则仅管理员可修改。</div>
         </div>
         <button class="pill-btn primary sm" style="flex-shrink:0;" onclick="openNewRuleModal('personal')">+ 新建个人规则</button>
       </div>
@@ -7645,7 +7823,6 @@ function renderSettings() {
               </div>
               <div style="min-width:0;">
                 <div class="artifact-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
-                <div style="margin-top:5px;"><span class="rule-md-pill">${escapeHtml(r.filename)}</span></div>
                 <div class="artifact-col-desc" style="margin-top:8px;">${escapeHtml(r.desc)}</div>
               </div>
               <div class="artifact-foot" style="padding-top:8px;border-top:1px solid var(--hairline-soft);">
@@ -7681,11 +7858,10 @@ function renderSettings() {
               </div>
               <div style="min-width:0;">
                 <div class="artifact-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
-                <div style="margin-top:5px;"><span class="rule-md-pill">${escapeHtml(r.filename)}</span></div>
                 <div class="artifact-col-desc" style="margin-top:8px;">${escapeHtml(r.desc)}</div>
               </div>
               <div class="artifact-foot" style="padding-top:8px;border-top:1px solid var(--hairline-soft);">
-                <span style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;">.md 片段</span>
+                <span style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;">个人规则</span>
                 <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
                   <button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openRuleDocModal('personal','${r.id}')">编辑</button>
                   <button class="text-link" style="font-size:12px;color:var(--ink-muted);" onclick="event.stopPropagation();deleteRule('personal','${r.id}')">删除</button>
@@ -7698,9 +7874,9 @@ function renderSettings() {
     `;
   } else if (state.settingsTab === 'connectors') {
     el.innerHTML = `
-      <h1 class="settings-h1">个人数据连接</h1>
+      <h1 class="settings-h1">连接器</h1>
       <div>
-        <div class="settings-sec-label">白名单内的个人数据源</div>
+        <div class="settings-sec-label">已配置的连接器</div>
         <div class="muse-group">
           ${state.connectors.map(c => `
             <div class="muse-row">
@@ -9236,7 +9412,7 @@ function normalizeRuleFilename(raw, scope) {
 
 function toggleRule(scope, id) {
   if (scope === 'global' && state.role !== 'admin') {
-    showToast('律所最高级规则仅管理员可修改或调整');
+    showToast('全局规则仅管理员可修改或调整');
     return;
   }
   const list = state.rules[scope];
@@ -9244,18 +9420,18 @@ function toggleRule(scope, id) {
   if (!r) return;
   r.enabled = !r.enabled;
   renderSettings();
-  showToast(`${r.enabled ? '已启用' : '已停用'}规则片段「${r.filename}」`);
+  showToast(`${r.enabled ? '已启用' : '已停用'}规则「${r.name}」`);
 }
 
 function deleteRule(scope, id) {
   if (scope === 'global' && state.role !== 'admin') {
-    showToast('律所最高级规则仅管理员可删除');
+    showToast('全局规则仅管理员可删除');
     return;
   }
   const r = state.rules[scope].find(x => x.id === id);
   state.rules[scope] = state.rules[scope].filter(x => x.id !== id);
   renderSettings();
-  if (r) showToast(`已删除${scope === 'global' ? '律所' : '个人'}规则「${r.filename}」`);
+  if (r) showToast(`已删除${scope === 'global' ? '全局' : '个人'}规则「${r.name}」`);
 }
 
 function deletePersonalRule(id) {
@@ -9271,8 +9447,7 @@ function openRuleDocModal(scope, id) {
       r.name,
       `<div style="display:flex;flex-direction:column;gap:12px;">
          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-           <span class="rule-md-pill">${escapeHtml(r.filename)}</span>
-           <span class="rule-tag">律所强制 · 最高级</span>
+           <span class="rule-tag">律所强制</span>
            <span class="ac-meta" style="margin-left:auto;">仅管理员可修改 · 当前只读</span>
          </div>
          <div class="ac-meta">${escapeHtml(r.desc)}</div>
@@ -9284,107 +9459,91 @@ function openRuleDocModal(scope, id) {
     return;
   }
   openModal(
-    `编辑${scope === 'global' ? '律所最高级' : '个人'}规则 (.md)`,
+    `编辑${scope === 'global' ? '全局' : '个人'}规则`,
     `<div style="display:flex;flex-direction:column;gap:12px;">
-       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-         <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">规则名称</label>
-           <input id="editRuleName" type="text" value="${escapeHtml(r.name)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
-         </div>
-         <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">Markdown 文件路径（.md）</label>
-           <input id="editRuleFile" type="text" value="${escapeHtml(r.filename)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;outline:none;" />
-         </div>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">规则名称</label>
+         <input id="editRuleName" type="text" value="${escapeHtml(r.name)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:5px;">
          <label class="ac-meta">简要说明</label>
          <input id="editRuleDesc" type="text" value="${escapeHtml(r.desc)}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:5px;">
-         <label class="ac-meta">规则文档正文（Markdown）</label>
+         <label class="ac-meta">规则正文</label>
          <textarea id="editRuleContent" rows="11" class="rule-md-textarea">${escapeHtml(r.content || '')}</textarea>
        </div>
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
-     <button class="pill-btn primary sm" onclick="saveRuleDoc('${scope}','${r.id}')">保存 .md</button>`,
+     <button class="pill-btn primary sm" onclick="saveRuleDoc('${scope}','${r.id}')">保存</button>`,
     true
   );
 }
 
 function saveRuleDoc(scope, id) {
   if (scope === 'global' && state.role !== 'admin') {
-    showToast('律所最高级规则仅管理员可修改');
+    showToast('全局规则仅管理员可修改');
     return;
   }
   const r = (state.rules[scope] || []).find(x => x.id === id);
   if (!r) return;
   const name = (document.getElementById('editRuleName')?.value || '').trim();
-  const filename = normalizeRuleFilename(document.getElementById('editRuleFile')?.value, scope);
   const desc = (document.getElementById('editRuleDesc')?.value || '').trim();
   const content = (document.getElementById('editRuleContent')?.value || '').trim();
   if (!name) { showToast('请填写规则名称'); return; }
   r.name = name;
-  r.filename = filename;
-  r.desc = desc || 'Markdown 规则片段，启用后在对话与审阅中自动遵循。';
+  r.desc = desc || '启用后将在对话与审阅中自动遵循。';
   r.content = content || `# ${name}\n\n- ${r.desc}`;
   if (scope === 'global') r.updatedAt = '管理员 · 刚刚更新';
   closeModal();
   renderSettings();
-  showToast(`已保存规则文档「${r.filename}」`);
+  showToast(`已保存规则「${r.name}」`);
 }
 
 function openNewRuleModal(scope = 'personal') {
   if (scope === 'global' && state.role !== 'admin') {
-    showToast('仅律所管理员可新建律所最高级规则');
+    showToast('仅律所管理员可新建全局规则');
     return;
   }
   const isGlobal = scope === 'global';
-  const filePlaceholder = isGlobal ? 'org/conflict-check-policy.md' : 'rules/tax-due-diligence.md';
   const namePlaceholder = isGlobal ? '例如：利益冲突核查与保密红线' : '例如：跨境并购税务尽调核查清单';
-  const mdPlaceholder = `# 规则标题\n\n## 核心要求\n- 写明 Lawrence 在相关业务场景中必须遵循的审查口径、引用规范或输出格式\n- 可拆分为多个独立 .md 片段，按需开关启用`;
+  const mdPlaceholder = `# 规则标题\n\n## 核心要求\n- 写明 Lawrence 在相关业务场景中必须遵循的审查口径、引用规范或输出格式`;
   openModal(
-    isGlobal ? '新建律所最高级规则 (.md)' : '新建个人规则片段 (.md)',
+    isGlobal ? '新建全局规则' : '新建个人规则',
     `<div style="display:flex;flex-direction:column;gap:12px;">
-       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-         <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">规则名称</label>
-           <input id="newRuleName" type="text" placeholder="${namePlaceholder}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
-         </div>
-         <div style="display:flex;flex-direction:column;gap:5px;">
-           <label class="ac-meta">Markdown 文件名（.md）</label>
-           <input id="newRuleFile" type="text" placeholder="${filePlaceholder}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;outline:none;" />
-         </div>
+       <div style="display:flex;flex-direction:column;gap:5px;">
+         <label class="ac-meta">规则名称</label>
+         <input id="newRuleName" type="text" placeholder="${namePlaceholder}" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:5px;">
-         <label class="ac-meta">一句话摘要</label>
-         <input id="newRuleDesc" type="text" placeholder="用于列表中快速识别该规则片段的适用场景" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;" />
+         <label class="ac-meta">简要说明</label>
+         <input id="newRuleDesc" type="text" placeholder="用于卡片中快速识别该规则的适用场景" style="padding:9px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:5px;">
-         <label class="ac-meta">规则正文（Markdown）</label>
+         <label class="ac-meta">规则正文</label>
          <textarea id="newRuleContent" rows="9" class="rule-md-textarea" placeholder="${mdPlaceholder}"></textarea>
        </div>
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
-     <button class="pill-btn primary sm" onclick="confirmNewRule('${scope}')">保存并启用</button>`,
+     <button class="pill-btn primary sm" onclick="confirmNewRule('${scope}')">保存</button>`,
     true
   );
 }
 
 function confirmNewRule(scope = 'personal') {
   if (scope === 'global' && state.role !== 'admin') {
-    showToast('仅律所管理员可新建律所最高级规则');
+    showToast('仅律所管理员可新建全局规则');
     return;
   }
   const name = (document.getElementById('newRuleName')?.value || '').trim();
-  const filename = normalizeRuleFilename(document.getElementById('newRuleFile')?.value, scope);
   const desc = (document.getElementById('newRuleDesc')?.value || '').trim();
   const content = (document.getElementById('newRuleContent')?.value || '').trim();
   if (!name) { showToast('请填写规则名称'); return; }
   const item = {
     id: (scope === 'global' ? 'gr-' : 'pr-') + Date.now(),
-    filename,
+    filename: normalizeRuleFilename(name, scope),
     name,
-    desc: desc || '自定义 Markdown 规则片段，启用后在对话与审阅中自动遵循。',
+    desc: desc || '启用后将在对话与审阅中自动遵循。',
     content: content || `# ${name}\n\n- ${desc || '在此编写具体规则内容。'}`,
     enabled: true
   };
@@ -9397,7 +9556,7 @@ function confirmNewRule(scope = 'personal') {
   }
   closeModal();
   renderSettings();
-  showToast(`已新建并启用${scope === 'global' ? '律所' : '个人'}规则「${filename}」`);
+  showToast(`已保存并启用${scope === 'global' ? '全局' : '个人'}规则「${name}」`);
 }
 
 function toggleRolePopover(e) {
@@ -10169,60 +10328,81 @@ function toggleFeedSource(id) {
   const f = state.feedSources.find(x => x.id === id);
   if (!f) return;
   f.enabled = !f.enabled;
-  const autoFeed = state.automations.find(a => a.id === 'auto-4');
-  if (autoFeed) autoFeed.enabled = state.feedSources.some(x => x.enabled);
   renderSettings();
-  showToast(`${f.enabled ? '已启用' : '已暂停'}监控源「${f.name}」`);
+  showToast(`${f.enabled ? '已启用' : '已暂停'}关注主题「${f.name}」`);
 }
 
 function deleteFeedSource(id) {
   const f = state.feedSources.find(x => x.id === id);
   state.feedSources = state.feedSources.filter(x => x.id !== id);
   renderSettings();
-  if (f) showToast(`已删除监控源「${f.name}」`);
+  if (f) showToast(`已删除关注主题「${f.name}」`);
 }
 
 function openNewFeedModal() {
   openModal(
-    '添加动态监控源',
+    '添加动态关注主题',
     `<div style="display:flex;flex-direction:column;gap:14px;">
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">监控名称</label>
-         <input id="newFeedName" type="text" placeholder="例如：欧盟 AI Act 与数据合规动态" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:14px;outline:none;" />
+         <label class="ac-meta">主题名称</label>
+         <input id="newFeedName" type="text" placeholder="例如：欧盟 AI Act 与数据合规动态" style="padding:10px 13px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">监控网址 / 信息源与关键词</label>
-         <input id="newFeedTarget" type="text" placeholder="例如：eur-lex.europa.eu · 关键词：AI Act、跨境传输" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;" />
-       </div>
-       <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">抓取与推送频率（同步写入周期任务）</label>
-         <select id="newFeedSchedule" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="每个工作日 08:30 · 推送至桌面与飞书">每个工作日 08:30 · 推送至桌面与飞书</option>
-           <option value="每日 18:00 · 推送至飞书">每日 18:00 · 推送至飞书</option>
-           <option value="每周一 09:00 · 仅桌面入箱">每周一 09:00 · 仅桌面入箱</option>
-         </select>
+         <label class="ac-meta">关注提示词（Prompt）</label>
+         <textarea id="newFeedPrompt" rows="5" placeholder="用自然语言说明你想持续关注什么领域、筛选标准，以及希望结合哪些在办项目分析整理成动态帖子…" style="padding:10px 13px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;line-height:1.65;outline:none;resize:vertical;"></textarea>
        </div>
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
-     <button class="pill-btn primary sm" onclick="confirmNewFeed()">保存并开启监控</button>`
+     <button class="pill-btn primary sm" onclick="confirmNewFeed()">保存</button>`
   );
 }
 
+function openEditFeedModal(id) {
+  const f = state.feedSources.find(x => x.id === id);
+  if (!f) return;
+  openModal(
+    '编辑动态关注主题',
+    `<div style="display:flex;flex-direction:column;gap:14px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">主题名称</label>
+         <input id="editFeedName" type="text" value="${escapeHtml(f.name)}" style="padding:10px 13px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">关注提示词（Prompt）</label>
+         <textarea id="editFeedPrompt" rows="5" style="padding:10px 13px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13px;line-height:1.65;outline:none;resize:vertical;">${escapeHtml(f.prompt || '')}</textarea>
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="saveEditFeed('${f.id}')">保存</button>`
+  );
+}
+
+function saveEditFeed(id) {
+  const f = state.feedSources.find(x => x.id === id);
+  if (!f) return;
+  const name = (document.getElementById('editFeedName')?.value || '').trim();
+  const prompt = (document.getElementById('editFeedPrompt')?.value || '').trim();
+  if (!name) { showToast('请填写主题名称'); return; }
+  f.name = name;
+  f.prompt = prompt || f.prompt;
+  closeModal();
+  renderSettings();
+  showToast(`已保存关注主题「${name}」`);
+}
+
 function confirmNewFeed() {
-  const name = (document.getElementById('newFeedName').value || '').trim();
-  const target = (document.getElementById('newFeedTarget').value || '').trim() || '公开网页与新闻源';
-  const schedule = document.getElementById('newFeedSchedule').value;
-  if (!name) { showToast('请填写监控名称'); return; }
+  const name = (document.getElementById('newFeedName')?.value || '').trim();
+  const prompt = (document.getElementById('newFeedPrompt')?.value || '').trim();
+  if (!name) { showToast('请填写主题名称'); return; }
   state.feedSources.unshift({
     id: 'fs-' + Date.now(),
     name,
-    target,
-    schedule,
+    prompt: prompt || '持续关注该领域核心法规与行业变化，结合在办案件筛选整理为动态帖子。',
     enabled: true
   });
   closeModal();
   renderSettings();
-  showToast(`已添加动态监控源「${name}」`);
+  showToast(`已添加关注主题「${name}」`);
 }
 
 function actIdea(id, mode) {
@@ -10644,30 +10824,117 @@ function closeModal() {
   document.querySelector('.modal-box')?.classList.remove('preview-wide');
 }
 
+function switchFeedViewMode(mode) {
+  state.feedViewMode = mode === 'brief' ? 'brief' : 'rich';
+  openFeedModal();
+}
+
+function toggleFeedLike(id) {
+  const item = state.feedDigest.find(x => x.id === id);
+  if (!item) return;
+  item.liked = !item.liked;
+  openFeedModal();
+  showToast(item.liked ? '已收藏该篇动态' : '已取消收藏');
+}
+
+function discussFeedPost(id) {
+  const item = state.feedDigest.find(x => x.id === id);
+  if (!item) return;
+  closeModal();
+  demoQuick(`结合我手头的在办项目，详细拆解一下这篇动态的影响：「${item.title}」`);
+}
+
+function getFeedPostIconSvg(kind) {
+  if (kind === 'chart') {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`;
+  }
+  if (kind === 'scale') {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 7h6l-3-7Z"/><path d="m19 7-3 7h6l-3-7Z"/></svg>`;
+  }
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`;
+}
+
+function renderFeedVisualHtml(item) {
+  const vm = item.visualMeta;
+  if (!vm) return '';
+  if (item.visualType === 'bars' && vm.bars) {
+    return `
+      <div class="feed-visual-card">
+        <div style="font-size:11.5px;font-weight:600;color:var(--ink-secondary);">${escapeHtml(vm.label)}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${vm.bars.map(b => `
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;">
+                <span style="color:var(--ink-secondary);">${escapeHtml(b.name)}</span>
+                <strong style="color:${b.accent ? 'var(--brand-purple)' : 'var(--ink)'};">${b.val} 工作日</strong>
+              </div>
+              <div style="height:7px;border-radius:999px;background:var(--surface-subtle);overflow:hidden;">
+                <div style="height:100%;width:${b.pct}%;border-radius:999px;background:${b.accent ? 'var(--brand-purple)' : '#94A3B8'};"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--ink-muted);">${escapeHtml(vm.foot)}</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="feed-visual-card">
+      <div style="font-size:11.5px;font-weight:600;color:var(--ink-secondary);">${escapeHtml(vm.label)}</div>
+      <div class="feed-visual-grid">
+        <div class="feed-visual-stat">
+          <span style="font-size:11px;color:var(--ink-muted);">${escapeHtml(vm.leftK)}</span>
+          <span style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">${escapeHtml(vm.leftV)}</span>
+        </div>
+        <div class="feed-visual-stat" style="border-color:rgba(67,56,202,0.22);background:var(--brand-purple-tint);">
+          <span style="font-size:11px;color:var(--brand-purple);">${escapeHtml(vm.rightK)}</span>
+          <span style="font-size:12.5px;font-weight:600;color:var(--ink);">${escapeHtml(vm.rightV)}</span>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--ink-muted);">${escapeHtml(vm.foot)}</div>
+    </div>
+  `;
+}
+
 function openFeedModal() {
-  const activeSrc = state.feedSources.filter(f => f.enabled).length;
+  const isBrief = state.feedViewMode === 'brief';
+  const heartSvg = (filled) => `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+  const chatSvg = `<svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>`;
   openModal(
-    '动态 · 12 月 7 日 08:30',
+    '动态',
     `
-      <div class="ac-meta">由「自动任务 → 周期任务」定时浏览 ${activeSrc} 个已启用监控源抓取，按「摘要 + 原文链接」整理推送：</div>
-      <div class="muse-group">
-        ${state.feedDigest.map((item, idx) => `
-          <div class="muse-row" style="align-items:flex-start;flex-direction:column;gap:6px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;">
-              <div class="muse-row-title">${idx + 1}. ${escapeHtml(item.title)}</div>
-              <span class="ac-status">${escapeHtml(item.source)}</span>
+      <div class="feed-top-bar">
+        <span class="ac-meta">今日 08:30 · 为你整理了 ${state.feedDigest.length} 篇动态帖子</span>
+        <div class="seg-tabs">
+          <button class="seg-tab ${!isBrief ? 'active' : ''}" onclick="switchFeedViewMode('rich')">图文模式</button>
+          <button class="seg-tab ${isBrief ? 'active' : ''}" onclick="switchFeedViewMode('brief')">简要模式</button>
+        </div>
+      </div>
+      <div class="feed-post-list">
+        ${state.feedDigest.map(item => `
+          <article class="feed-post ${isBrief ? 'brief' : ''}">
+            <div class="feed-post-avatar">${getFeedPostIconSvg(item.icon)}</div>
+            <div class="feed-post-body">
+              <div class="feed-post-title">${escapeHtml(item.title)}</div>
+              ${isBrief
+                ? `<div class="feed-post-text">${escapeHtml(item.brief)} <button class="feed-inline-link" onclick="showToast('已打开参考来源：${escapeHtml(item.leadUrl)}')">${escapeHtml(item.leadLinkText)} ↗</button></div>`
+                : `<div class="feed-post-text"><button class="feed-inline-link" onclick="showToast('已打开参考来源：${escapeHtml(item.leadUrl)}')">${escapeHtml(item.leadLinkText)}</button>${escapeHtml(item.bodyAfterLink)}</div>
+                   ${renderFeedVisualHtml(item)}`}
+              <div class="feed-post-foot">
+                <div class="feed-act-group">
+                  <button class="feed-act-btn ${item.liked ? 'liked' : ''}" onclick="toggleFeedLike('${item.id}')">${heartSvg(item.liked)}<span>${item.liked ? '已收藏' : '收藏'}</span></button>
+                  <button class="feed-act-btn" onclick="discussFeedPost('${item.id}')">${chatSvg}<span>讨论</span></button>
+                </div>
+                <span class="ac-meta">${escapeHtml(item.timeAgo)} · ${escapeHtml(item.topic)}</span>
+              </div>
             </div>
-            <div style="font-size:13px;color:var(--ink-secondary);line-height:1.58;"><strong>Overview：</strong>${escapeHtml(item.overview)}</div>
-            <div style="font-size:12px;color:var(--ink-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span>链接：</span>
-              <button class="text-link" style="font-size:12px;padding:0;text-align:left;" onclick="showToast('已打开原文链接：${escapeHtml(item.url)}')">${escapeHtml(item.url)} ↗</button>
-            </div>
-          </div>
+          </article>
         `).join('')}
       </div>
     `,
-    `<button class="pill-btn secondary sm" onclick="closeModal();state.settingsTab='feeds';switchView('settings')">配置监控源</button>
-     <button class="pill-btn primary sm" onclick="closeModal();state.autoTab='recurring';switchView('automations')">查看周期任务</button>`
+    `<button class="pill-btn secondary sm" onclick="closeModal();state.settingsTab='feeds';switchView('settings')">设置关注主题与时间</button>
+     <button class="pill-btn primary sm" onclick="closeModal()">知道了</button>`,
+    true
   );
 }
 
