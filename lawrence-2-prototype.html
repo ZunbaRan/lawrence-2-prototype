@@ -7344,9 +7344,9 @@ function renderProjectCardHtml(p) {
     const sharer = p.sharedBy || p.owner || '同事';
     topBadgeHtml = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(sharer)} 分享</span>`;
   } else if (cat === 'sharedByMe') {
-    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的</span>`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的共享</span>`;
   } else {
-    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">仅自己</span>`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">我的独享</span>`;
   }
 
   const avatarStackHtml = projInvited.length
