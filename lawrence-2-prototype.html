@@ -2066,8 +2066,8 @@
   .artifact-proj {
     font-size: 11.5px;
     font-weight: 500;
-    color: var(--brand-purple);
-    background: var(--brand-purple-tint);
+    color: var(--tech-blue);
+    background: var(--tech-blue-tint);
     padding: 2px 8px;
     border-radius: 999px;
     white-space: nowrap;
@@ -6384,9 +6384,16 @@ function renderArtifactFileRows(files, showOriginBadge) {
   return files.map(a => {
     const isSession = a.sourceType === 'session';
     const isSharedToMe = a.ownership === 'shared';
-    const originHtml = showOriginBadge
-      ? `<span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="margin-right:4px;">${isSession ? '💬 ' + escapeHtml(a.sessionName || '独立会话') : '📁 ' + escapeHtml(a.projectName)}</span>`
-      : '';
+    const originPills = [];
+    if (showOriginBadge) {
+      if (a.projectName) {
+        originPills.push(`<span class="artifact-proj">📁 项目：${escapeHtml(a.projectName)}</span>`);
+      }
+      if (a.sessionName || isSession) {
+        originPills.push(`<span class="artifact-session">💬 会话：${escapeHtml(a.sessionName || '独立会话')}</span>`);
+      }
+    }
+    const originHtml = originPills.join('');
     const ownerTagHtml = isSharedToMe
       ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(a.sharedBy || '同事')}分享</span>`
       : '';
@@ -6400,7 +6407,6 @@ function renderArtifactFileRows(files, showOriginBadge) {
             <div class="file-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
               ${ownerTagHtml}
               ${originHtml}
-              <span>${escapeHtml(a.kindLabel)}</span>
             </div>
           </div>
         </div>
