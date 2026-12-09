@@ -3772,10 +3772,11 @@
                   <button class="seg-tab" id="aown-mine" onclick="switchArtifactOwner('mine')">我的</button>
                   <button class="seg-tab" id="aown-shared" onclick="switchArtifactOwner('shared')">与我分享</button>
                 </div>
-                <select id="artifactSourceSelect" class="inline-select" onchange="switchArtifactSource(this.value)" title="按项目或会话筛选">
+                <select id="artifactSourceSelect" class="inline-select" onchange="switchArtifactSource(this.value)" title="按项目、主会话或旁聊筛选">
                   <option value="all">全部来源</option>
                   <option value="project">项目成果</option>
-                  <option value="session">会话成果</option>
+                  <option value="main_session">主会话</option>
+                  <option value="side_session">旁聊</option>
                 </select>
               </div>
             </div>
@@ -6406,7 +6407,13 @@ function renderArtifactFileRows(files, showOriginBadge) {
         originPills.push(`<span class="artifact-proj">📁 项目：${escapeHtml(a.projectName)}</span>`);
       }
       if (a.sessionName || isSession) {
-        originPills.push(`<span class="artifact-session">💬 会话：${escapeHtml(a.sessionName || '独立会话')}</span>`);
+        const isMainSession = a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话';
+        if (isMainSession) {
+          originPills.push(`<span class="artifact-session">💬 主会话</span>`);
+        } else {
+          const cleanName = (a.sessionName || '独立旁聊').replace(/^旁聊\s*[·:：]\s*/, '');
+          originPills.push(`<span class="artifact-session">💬 旁聊：${escapeHtml(cleanName)}</span>`);
+        }
       }
     }
     const originHtml = originPills.join('');
@@ -6496,10 +6503,12 @@ function openArtifactMoreMenu(e, artifactId, showOriginBadge) {
 
   const chatIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>`;
   const sessionTarget = a.sessionId || (a.projectId ? a.projectId : 'main');
+  const isMainSession = a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话';
+  const sessionActionLabel = isMainSession ? '进入主会话' : '进入旁聊';
   const originActions = [];
   if (showOriginBadge) {
     if (a.sessionId || a.sessionName || isSession) {
-      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${sessionTarget}')">${chatIcon}<span>进入会话</span></button>`);
+      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${sessionTarget}')">${chatIcon}<span>${sessionActionLabel}</span></button>`);
     }
     if (a.projectId && a.projectName) {
       originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openProjectDetail('${a.projectId}')">${jumpIcon}<span>进入项目</span></button>`);
@@ -6636,7 +6645,15 @@ function renderArtifacts() {
     files = files.filter(a => (a.ownership || 'mine') === state.artifactOwnerFilter);
   }
   if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
-    files = files.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
+    if (state.artifactSourceFilter === 'project') {
+      files = files.filter(a => !!a.projectId);
+    } else if (state.artifactSourceFilter === 'main_session') {
+      files = files.filter(a => a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话');
+    } else if (state.artifactSourceFilter === 'side_session') {
+      files = files.filter(a => (a.sessionId || a.sessionName) && !(a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话'));
+    } else {
+      files = files.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
+    }
   }
   if (state.artifactFilter && state.artifactFilter !== 'all') {
     files = files.filter(a => a.kind === state.artifactFilter);
