@@ -4283,6 +4283,7 @@ const state = {
       date: '2026-12-25',
       time: '14:00',
       person: '黄律师',
+      creator: '张明轩（我）',
       title: '与黄律师确认脱敏信息',
       project: '星海跨境并购案',
       channel: '飞书',
@@ -4297,6 +4298,7 @@ const state = {
       date: '2026-12-10',
       time: '09:30',
       person: '王静合伙人',
+      creator: '王静合伙人',
       title: '与王静合伙人进行庭前质证演练',
       project: '华东专利侵权案',
       channel: '飞书 + 桌面',
@@ -4311,6 +4313,7 @@ const state = {
       date: '2026-12-15',
       time: '17:00',
       person: '赵合律师',
+      creator: '赵合律师',
       title: '上海金融法院举证截止前终稿复核',
       project: '沪民初 1082 号诉讼案',
       channel: '飞书',
@@ -4465,6 +4468,7 @@ const state = {
       title: '跟进高伟绅律所对 SPA 第 8.2 条的邮件回复',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '张明轩（我）',
       schedule: '检查业务邮箱 · 收到回复后提醒并自动结束',
       lastRun: '5 分钟前检查',
       updatedOrder: 60,
@@ -4481,6 +4485,7 @@ const state = {
       title: '跟踪卖方财务补齐 3 份盖章先决条件凭证',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '王静合伙人',
       schedule: '检查 VDR 资料室 · 3 份补齐后自动结束',
       lastRun: '18 分钟前检查',
       updatedOrder: 50,
@@ -4496,6 +4501,7 @@ const state = {
       title: '核验目标公司核心专利质押解押证明上传',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '李明律师',
       schedule: '检查 VDR 资料室 · 收到扫描件后已自动结束',
       lastRun: '昨日 16:45 完成',
       updatedOrder: 20,
@@ -4569,6 +4575,7 @@ const state = {
       ],
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '张明轩（我）',
       sessionId: 'xinghai',
       sessionName: 'SPA 第8.2条修订讨论',
       updated: '今天 14:20',
@@ -4583,6 +4590,7 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '王静合伙人',
       sessionId: 'xinghai',
       sessionName: '尽调清单核验会话',
       updated: '今天 11:05',
@@ -4601,6 +4609,7 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '李明律师',
       sessionId: 'xinghai',
       sessionName: '交割先决条件跟踪',
       updated: '今天 09:40',
@@ -4619,6 +4628,7 @@ const state = {
       sourceType: 'project',
       projectId: 'zhisuan',
       projectName: '智算 A 轮融资',
+      creator: '周合伙人',
       sessionId: 'zhisuan',
       sessionName: 'Term Sheet 条款审阅',
       updated: '昨天 18:15',
@@ -6496,13 +6506,18 @@ function getArtifactFileIconSvg(kind) {
   return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#64748B"/><path d="M19 4v6h6" fill="#CBD5E1"/><path d="M10.5 16h11M10.5 19.5h11M10.5 23h7" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 }
 
-function renderArtifactFileRows(files, showOriginBadge) {
+function renderArtifactFileRows(files, showOriginBadge, showCreator = false) {
   return files.map(a => {
     const isSession = a.sourceType === 'session';
     const isSharedToMe = a.ownership === 'shared';
     const projOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>`;
     const chatOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg></span>`;
+    const userOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>`;
     const originPills = [];
+    if (showCreator) {
+      const creatorName = a.creator || a.sharedBy || '张明轩（我）';
+      originPills.push(`<span class="artifact-session">${userOriginIcon}<span>归属：${escapeHtml(creatorName)}</span></span>`);
+    }
     if (showOriginBadge) {
       if (a.projectName) {
         originPills.push(`<span class="artifact-proj">${projOriginIcon}<span>项目：${escapeHtml(a.projectName)}</span></span>`);
@@ -7534,8 +7549,8 @@ function getProjectDetailObj(pid) {
       instructions: '你是一个资深的商事诉讼律师，熟悉质证三性审查、举证期限倒排及时间轴梳理。',
       skills: ['诉讼质证与证据清单三栏体例', '庭前质证提纲生成', '裁判文书检索'],
       recent: [
-        { title: '12/10 庭前质证演练与 12 份核心证据链核验', date: '昨天 17:50' },
-        { title: '法院传票与举证期限提醒归档', date: '12 月 5 日' }
+        { title: '12/10 庭前质证演练与 12 份核心证据链核验', date: '昨天 17:50', creator: '张明轩（我）' },
+        { title: '法院传票与举证期限提醒归档', date: '12 月 5 日', creator: '赵合律师' }
       ]
     };
   }
@@ -7550,13 +7565,14 @@ function getProjectDetailObj(pid) {
       ? '你是一个资深的跨境并购律师，严格遵循香港法口径、500 万赔限及欺诈不封顶例外。'
       : p.summary
   );
+  const secondaryMember = (p.members && p.members[1]) ? p.members[1] : '张明轩（我）';
   return {
     ...p,
     instructions: defaultInstr,
     skills: p.skills || defaultSkills,
     recent: p.recent || [
-      { title: `${p.name} · 核心条款审阅与修订对照`, date: '今天 14:20' },
-      { title: `${p.folders[0] || '项目目录'} 资料核验与归档`, date: '昨天 18:10' }
+      { title: `${p.name} · 核心条款审阅与修订对照`, date: '今天 14:20', creator: '张明轩（我）' },
+      { title: `${p.folders[0] || '项目目录'} 资料核验与归档`, date: '昨天 18:10', creator: secondaryMember === '张明轩' ? '张明轩（我）' : secondaryMember }
     ]
   };
 }
@@ -7693,13 +7709,19 @@ function renderProjectDetail() {
   const recentHtml = [
     ...projTopics.map(t => `
       <button class="project-recent-row" onclick="switchView('chat','${t.id}')">
-        <span class="project-recent-title">💬 ${escapeHtml(t.title)}（旁聊）</span>
+        <span class="project-recent-title" style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(t.title)}（旁聊）</span>
+          <span class="artifact-session" style="flex-shrink:0;">👤 ${escapeHtml(t.creator || '张明轩（我）')}</span>
+        </span>
         <span class="project-recent-date">${escapeHtml(t.time)}</span>
       </button>
     `),
     ...proj.recent.map(r => `
       <button class="project-recent-row" onclick="enterProjectSideChat('${proj.id}')">
-        <span class="project-recent-title">📄 ${escapeHtml(r.title)}</span>
+        <span class="project-recent-title" style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ${escapeHtml(r.title)}</span>
+          <span class="artifact-session" style="flex-shrink:0;">👤 ${escapeHtml(r.creator || '张明轩（我）')}</span>
+        </span>
         <span class="project-recent-date">${escapeHtml(r.date)}</span>
       </button>
     `)
@@ -7712,7 +7734,7 @@ function renderProjectDetail() {
         <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在成果库查看 →</button>
       </div>
       ${projArtifacts.length
-        ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false)}</div>`
+        ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false, true)}</div>`
         : `<div class="empty-state" style="padding:18px;">本项目暂无已归档成果。</div>`}
     </div>
   `;
@@ -7740,7 +7762,7 @@ function renderProjectDetail() {
                   </div>
                   <button class="text-link" style="font-size:12px;flex-shrink:0;" onclick="state.autoTab='${a.kind}';switchView('automations')">去管理 →</button>
                 </div>
-                <div class="ac-meta">${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
+                <div class="ac-meta">👤 归属：${escapeHtml(a.creator || '张明轩（我）')} · ${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
               </div>
             `;
           }).join('')}</div>`
@@ -7767,7 +7789,7 @@ function renderProjectDetail() {
                   <span class="rule-tag" style="${isDone ? 'background:var(--green-tint);color:var(--green-ink);' : ''}">${isDone ? '已完成' : '待完成'}</span>
                 </div>
                 <div class="ac-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <span>🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)} · 👤 ${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
+                  <span>👤 归属：${escapeHtml(s.creator || '张明轩（我）')} · 🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)} · 协同：${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
                   <button class="text-link" style="font-size:12px;" onclick="jumpToCalendarDate('${s.date}')">去日历查看 →</button>
                 </div>
               </div>
