@@ -4479,14 +4479,14 @@
             <div class="page-head" style="align-items:flex-start;flex-wrap:nowrap;">
               <div style="min-width:0;">
                 <h1 class="page-h1">任务</h1>
-                <p class="page-desc">交给 Lawrence 在后台自动执行的一次性任务与周期任务，无事零打扰、有结果再通知。</p>
+                <p class="page-desc">交给 Lawrence 在后台自动执行的任务与周期任务，无事零打扰、有结果再通知。</p>
               </div>
               <button class="pill-btn primary sm" style="flex-shrink:0;margin-top:4px;" onclick="openNewAutomationModal()">+ 新建任务</button>
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:-6px;">
               <div class="seg-tabs" id="autoFilters">
-                <button class="seg-tab active" id="autotab-once" onclick="switchAutoTab('once')">一次性任务</button>
+                <button class="seg-tab active" id="autotab-once" onclick="switchAutoTab('once')">任务</button>
                 <button class="seg-tab" id="autotab-recurring" onclick="switchAutoTab('recurring')">周期任务</button>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -4616,9 +4616,9 @@
               <div class="page-head-actions" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;">
                 <div class="seg-tabs" id="projectsFilterTabs">
                   <button class="seg-tab active" id="pfilt-all" onclick="switchProjectsFilter('all')">全部</button>
-                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">我的独享</button>
-                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">我的共享</button>
-                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">组织共享</button>
+                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">个人</button>
+                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">共享</button>
+                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">与我共享</button>
                 </div>
                 <button class="pill-btn primary sm" onclick="openNewProjectModal()">+ 新建项目</button>
               </div>
@@ -6692,7 +6692,7 @@ function renderDrawer() {
           <div class="file-icon" style="background:var(--brand-purple-tint);color:var(--brand-purple);">${taskIcon}</div>
           <div class="file-info">
             <div class="file-name">${escapeHtml(t.title)}</div>
-            <div class="file-meta">${t.kind === 'once' ? '一次性任务' : '周期任务'} · ${stTxt}</div>
+            <div class="file-meta">${t.kind === 'once' ? '任务' : '周期任务'} · ${stTxt}</div>
           </div>
           <span class="text-link" style="font-size:11.5px;flex-shrink:0;">详情</span>
         </div>
@@ -6962,7 +6962,7 @@ function renderAutomations() {
 
   const container = document.getElementById('automationsContent');
   if (!items.length) {
-    container.innerHTML = `<div class="empty-state">当前筛选条件下暂无${state.autoTab === 'once' ? '一次性任务' : '周期任务'}。</div>`;
+    container.innerHTML = `<div class="empty-state">当前筛选条件下暂无${state.autoTab === 'once' ? '任务' : '周期任务'}。</div>`;
     return;
   }
 
@@ -8230,7 +8230,7 @@ function switchView(view, space) {
     const hdr = {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['点子', '零打扰主动建议'],
-      automations: ['任务', '一次性任务与周期任务'],
+      automations: ['任务', '任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['资源库', '跨 Project 正式交付资源总览'],
       projects: ['项目', '按项目维度集中管理案件与交易'],
@@ -8492,9 +8492,9 @@ function renderProjectCardHtml(p) {
     const sharer = p.sharedBy || p.owner || '同事';
     topBadgeHtml = `<span class="rule-tag">${escapeHtml(sharer)} 分享</span>`;
   } else if (cat === 'sharedByMe') {
-    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的共享</span>`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">共享</span>`;
   } else {
-    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">我的独享</span>`;
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">个人</span>`;
   }
 
   const avatarStackHtml = projInvited.length
@@ -8542,9 +8542,9 @@ function renderProjectsList() {
 
   const tabMap = {
     'pfilt-all': `全部 (${list.length})`,
-    'pfilt-mine': `我的独享 (${mineList.length})`,
-    'pfilt-shared-by-me': `我的共享 (${sharedByMeList.length})`,
-    'pfilt-shared-with-me': `组织共享 (${sharedWithMeList.length})`
+    'pfilt-mine': `个人 (${mineList.length})`,
+    'pfilt-shared-by-me': `共享 (${sharedByMeList.length})`,
+    'pfilt-shared-with-me': `与我共享 (${sharedWithMeList.length})`
   };
   Object.entries(tabMap).forEach(([id, label]) => {
     const btn = document.getElementById(id);
@@ -10428,7 +10428,7 @@ function actIdea(id, mode) {
       enabled: true,
       status: 'running'
     });
-    showToast('已转为「任务 · 一次性任务」');
+    showToast('已转为「任务」');
   } else {
     showToast('已忽略该建议');
   }
@@ -11165,7 +11165,7 @@ function openAutomationDetailModal(autoId) {
        <div class="muse-row">
          <div class="muse-row-main">
            <div class="muse-row-title">任务类型与状态</div>
-           <div class="muse-row-sub">${t.kind === 'once' ? '一次性任务' : '周期任务'} · 归属：${escapeHtml(t.project || '全部工作区')}</div>
+           <div class="muse-row-sub">${t.kind === 'once' ? '任务' : '周期任务'} · 归属：${escapeHtml(t.project || '全部工作区')}</div>
          </div>
          <span class="rule-tag" style="${stStyle}">${stTxt}</span>
        </div>
@@ -11382,7 +11382,7 @@ function openNewAutomationModal(defaultKind, defaultTitle, defaultSchedule) {
        <div style="display:flex;flex-direction:column;gap:6px;">
          <label class="ac-meta">任务类型</label>
          <select id="newAutoKind" onchange="syncAutoModalHint()" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:12px;font-size:13.5px;outline:none;">
-           <option value="once" ${kind === 'once' ? 'selected' : ''}>一次性任务（达成条件或执行一次后自动结束）</option>
+           <option value="once" ${kind === 'once' ? 'selected' : ''}>任务（达成条件或执行一次后自动结束）</option>
            <option value="recurring" ${kind === 'recurring' ? 'selected' : ''}>周期任务（按固定时间周期重复执行）</option>
          </select>
        </div>
@@ -11450,7 +11450,7 @@ function confirmNewAutomation() {
   } else {
     switchView('automations');
   }
-  showToast(`已启用${kind === 'once' ? '一次性任务' : '周期任务'}「${title}」，可在自动任务中查看`);
+  showToast(`已启用${kind === 'once' ? '任务' : '周期任务'}「${title}」，可在任务列表中查看`);
 }
 
 function openForgetModal() {
