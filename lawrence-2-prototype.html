@@ -3659,7 +3659,7 @@
               </div>
               <div class="plus-popover" id="plusPopover" onclick="event.stopPropagation()">
                 <div class="plus-menu-main">
-                  <button type="button" class="plus-menu-row" onclick="triggerComposerUpload()">
+                  <button type="button" class="plus-menu-row" onmouseenter="closePlusSubmenu()" onclick="triggerComposerUpload()">
                     <span class="plus-menu-row-left">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                       <span>上传附件</span>
@@ -8512,13 +8512,17 @@ function toggleRolePopover(e) {
 }
 
 let activePlusSubmenu = null;
-function closePlusPopover() {
-  document.getElementById('plusPopover')?.classList.remove('open');
-  document.getElementById('plusBtn')?.classList.remove('open');
+function closePlusSubmenu() {
   document.getElementById('plusSubmenu')?.classList.remove('open');
   document.getElementById('plusMenuProjRow')?.classList.remove('active');
   document.getElementById('plusMenuSkillRow')?.classList.remove('active');
   activePlusSubmenu = null;
+}
+
+function closePlusPopover() {
+  document.getElementById('plusPopover')?.classList.remove('open');
+  document.getElementById('plusBtn')?.classList.remove('open');
+  closePlusSubmenu();
 }
 
 function togglePlusPopover(e) {
@@ -8531,7 +8535,7 @@ function togglePlusPopover(e) {
   if (willOpen) {
     pop.classList.add('open');
     btn?.classList.add('open');
-    openPlusSubmenu(activePlusSubmenu || 'projects');
+    closePlusSubmenu();
   } else {
     closePlusPopover();
   }
