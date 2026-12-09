@@ -8875,7 +8875,25 @@ function handleSend() {
     `;
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="switchView('automations')">去自动任务查看</button><button class="quick-reply-pill" onclick="switchView('calendar')">去日程管理查看</button></div>`;
   } else if (text.includes('李明')) {
-    aiBody = `<div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>`;
+    const clarifyId = 'clarify-' + Date.now();
+    aiBody = `
+      <div class="ai-prose">这条指令信息还不够完整：<strong>李明律师</strong>目前同时参与了 2 个涉税项目。为了避免问错重点，请先确认你要查询的具体对象，或直接采纳我的推荐方案：</div>
+      <div class="action-card" id="${clarifyId}">
+        <div class="ac-head">
+          <div class="ac-title">需你澄清目标项目或选择是否采纳</div>
+          <span class="ac-status" id="${clarifyId}-status">待确认</span>
+        </div>
+        <div class="summary-box">
+          <div><strong>方案 A（推荐）：</strong>询问「<strong>星海跨境并购案</strong>」境外 SPV 预提所得税（7号公告）最新口径</div>
+          <div style="margin-top:4px;"><strong>方案 B：</strong>询问「<strong>盛华医疗出海合规</strong>」跨境技术许可特许权使用费税率口径</div>
+        </div>
+        <div class="ac-actions" id="${clarifyId}-actions">
+          <button class="pill-btn primary sm" onclick="resolveClarifyDemo('${clarifyId}', 'adopt_xinghai')">采纳推荐（星海案）</button>
+          <button class="pill-btn secondary sm" onclick="resolveClarifyDemo('${clarifyId}', 'choose_shenghua')">改查盛华医疗</button>
+          <button class="pill-btn subtle sm" onclick="resolveClarifyDemo('${clarifyId}', 'skip')">暂不发送，我补充</button>
+        </div>
+      </div>
+    `;
   } else if (text.includes('授权') || text.includes('申请读取') || text.includes('证据清单')) {
     const reqId = 'inb-auth-' + Date.now();
     state.inboxItems.unshift({
@@ -8947,6 +8965,45 @@ function handleSend() {
   const sc = document.getElementById('chatScroll');
   sc.scrollTop = sc.scrollHeight;
   renderDrawer();
+}
+
+function resolveClarifyDemo(cardId, choice) {
+  const statusEl = document.getElementById(cardId + '-status');
+  const actionsEl = document.getElementById(cardId + '-actions');
+  let followText = '';
+
+  if (choice === 'adopt_xinghai') {
+    if (statusEl) { statusEl.textContent = '✓ 已采纳并执行'; statusEl.style.color = 'var(--green-ink)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--green-ink);font-weight:600;">✓ 已采纳推荐方案：星海跨境并购案 · 境外 SPV 预提所得税口径</span>`; }
+    state.auditLogs.unshift({ time: nowHHMM(), text: '已采纳推荐方案，向李明律师助理问询「星海跨境并购案」税务尽调最新口径' });
+    followText = '已采纳你的选择，并悄悄向李明律师的助理询问<strong>「星海跨境并购案」境外 SPV 预提所得税（7号公告）</strong>最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。';
+    showToast('已采纳推荐方案并向李明律师助理发起问询');
+  } else if (choice === 'choose_shenghua') {
+    if (statusEl) { statusEl.textContent = '✓ 已确认：盛华医疗'; statusEl.style.color = 'var(--green-ink)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--green-ink);font-weight:600;">✓ 已按你的澄清确认：盛华医疗出海合规 · 特许权使用费税率口径</span>`; }
+    state.auditLogs.unshift({ time: nowHHMM(), text: '已澄清确认，向李明律师助理问询「盛华医疗出海合规」特许权使用费税率口径' });
+    followText = '已按你的澄清确认，悄悄向李明律师的助理询问<strong>「盛华医疗出海合规」跨境技术许可特许权使用费税率</strong>最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你。';
+    showToast('已确认查询盛华医疗项目并向李明律师助理发起问询');
+  } else {
+    if (statusEl) { statusEl.textContent = '已暂缓 · 待补充'; statusEl.style.color = 'var(--ink-muted)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--ink-muted);">已暂缓发送，请在下方输入框补充具体项目名称或要问询的税务条款。</span>`; }
+    const inputEl = document.getElementById('chatInput');
+    if (inputEl) inputEl.focus();
+    showToast('已暂缓发送，请补充具体说明');
+    return;
+  }
+
+  const followHtml = wrapAiRow(`<div class="ai-prose">${followText}</div>`, '');
+  if (state.space === 'main') {
+    state.mainExtraMessages.push(followHtml);
+  } else if (state.space.startsWith('topic-')) {
+    const topic = state.topics.find(x => x.id === state.space);
+    if (topic) topic.messages.push(followHtml);
+  }
+  const inner = document.getElementById('chatInner');
+  if (inner) inner.insertAdjacentHTML('beforeend', followHtml);
+  const sc = document.getElementById('chatScroll');
+  if (sc) sc.scrollTop = sc.scrollHeight;
 }
 
 const chatInputEl = document.getElementById('chatInput');
