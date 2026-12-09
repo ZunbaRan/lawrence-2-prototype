@@ -182,15 +182,16 @@
   }
   .mode-pill:hover:not(.active) { background: rgba(23, 32, 51, 0.06); color: var(--ink); }
   .mode-pill.active { background: var(--ink); color: #FFFFFF; font-weight: 600; }
+  .mode-bar-sep { width: 1px; height: 14px; background: rgba(23, 32, 51, 0.14); margin: 0 4px; align-self: center; }
 
   /* ==================== MAIN DESKTOP CLIENT WINDOW ==================== */
   .app-shell {
     position: relative;
     display: flex;
-    width: min(1140px, 92vw);
-    height: min(690px, calc(100vh - 152px));
-    margin-top: 46px;
-    margin-bottom: 48px;
+    width: min(1280px, 95vw);
+    height: min(800px, calc(100vh - 96px));
+    margin-top: 38px;
+    margin-bottom: 54px;
     background: var(--bg);
     border-radius: var(--radius-win);
     border: 1px solid rgba(255, 255, 255, 0.82);
@@ -203,6 +204,18 @@
                 border-radius 0.22s ease,
                 opacity 0.18s ease,
                 transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .app-shell.size-1024 {
+    width: min(1024px, 95vw);
+    height: min(640px, calc(100vh - 96px));
+  }
+  .app-shell.size-1280 {
+    width: min(1280px, 95vw);
+    height: min(800px, calc(100vh - 96px));
+  }
+  .app-shell.size-1440 {
+    width: min(1440px, 96vw);
+    height: min(900px, calc(100vh - 96px));
   }
   .app-shell.hidden {
     display: none;
@@ -1393,128 +1406,195 @@
     z-index: 2;
     max-width: 680px;
     margin: 0 auto;
-    min-height: 92px;
-    border-radius: 18px;
+    min-height: 52px;
+    border-radius: 26px;
     background: var(--bg);
     border: 1px solid var(--hairline);
     box-shadow: var(--shadow-float);
-    padding: 12px 14px 10px;
+    padding: 8px 10px 8px 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .composer-shell:focus-within {
     border-color: rgba(29, 78, 216, 0.42);
     box-shadow: 0 4px 20px rgba(29, 78, 216, 0.08), 0 0 0 3px rgba(29, 78, 216, 0.06);
   }
+  .composer-inline-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .composer-chips-row {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 2px 4px 0;
+  }
+  .composer-chips-row.has-items { display: flex; }
+  .composer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .composer-chip.proj { background: var(--tech-blue-tint); color: var(--tech-blue); }
+  .composer-chip.skill { background: var(--brand-purple-tint); color: var(--brand-purple); }
+  .composer-chip button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 1px;
+  }
+  .composer-chip button:hover { opacity: 1; }
 
   .plus-btn {
-    width: 32px; height: 32px;
-    border-radius: 50%;
+    width: 34px; height: 34px;
+    border-radius: 10px;
     border: none;
     background: transparent;
     color: var(--ink-secondary);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.14s;
+    transition: background 0.14s, color 0.14s;
   }
-  .plus-btn:hover { background: var(--surface-soft); color: var(--ink); }
+  .plus-btn:hover, .plus-btn.open { background: var(--surface-subtle); color: var(--ink); }
 
   .composer-field {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     border: none; outline: none;
     background: transparent;
-    font-size: 14.5px;
-    line-height: 1.75;
+    font-size: 14px;
+    line-height: 24px;
     color: var(--ink);
     resize: none;
-    min-height: 46px;
-    max-height: 140px;
+    min-height: 24px;
+    max-height: 120px;
+    padding: 4px 0;
     overflow-y: auto;
   }
   .composer-field::placeholder { color: var(--ink-faint); }
-  .composer-bottom-row {
+  .composer-tools-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .send-circle {
+    width: 34px; height: 34px;
+    border-radius: 12px;
+    border: none;
+    background: #EFEFEF;
+    color: #9CA3AF;
+    display: flex; align-items: center; justify-content: center;
+    cursor: default;
+    flex-shrink: 0;
+    transition: background 0.14s, color 0.14s;
+  }
+  .send-circle.ready {
+    background: var(--tech-blue);
+    color: #FFFFFF;
+    cursor: pointer;
+  }
+  .send-circle.ready:hover { filter: brightness(0.95); }
+
+  /* Two-level `+` Popover Menu */
+  .plus-popover {
+    position: absolute;
+    bottom: calc(100% + 10px); left: 0;
+    display: none;
+    align-items: flex-end;
+    gap: 6px;
+    z-index: 60;
+  }
+  .plus-popover.open { display: flex; }
+  .plus-menu-main {
+    width: 196px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .plus-menu-row {
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    transition: background 0.12s;
   }
-  .composer-tools-left, .composer-tools-right {
+  .plus-menu-row:hover, .plus-menu-row.active { background: var(--surface-subtle); }
+  .plus-menu-row-left {
     display: flex;
     align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .plus-menu-sep { height: 1px; background: var(--hairline-soft); margin: 4px 6px; }
+  .plus-submenu {
+    width: 268px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 8px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
     gap: 4px;
   }
-  .composer-model-tag {
+  .plus-submenu.open { display: flex; }
+  .plus-submenu-head {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--ink-muted);
-    padding: 0 6px;
-    user-select: none;
+    padding: 4px 8px 2px;
   }
-
-  .send-circle {
-    width: 32px; height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: var(--tech-blue);
-    color: #FFFFFF;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.14s;
-  }
-  .send-circle:hover { background: var(--tech-blue-hover); }
-
-  /* Clean Popover from `+` button (replaces ugly QA chip bar) */
-  .plus-popover {
-    position: absolute;
-    bottom: calc(100% + 10px); left: 0;
-    width: 280px;
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: var(--shadow-float);
-    display: none;
+  .plus-submenu-list {
+    display: flex;
     flex-direction: column;
     gap: 2px;
-    z-index: 40;
+    max-height: 230px;
+    overflow-y: auto;
   }
-  .plus-popover.open { display: flex; }
-  .at-popover {
-    position: absolute;
-    bottom: calc(100% + 10px); left: 40px;
-    width: 280px;
-    background: var(--bg);
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: var(--shadow-float);
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    z-index: 40;
-  }
-  .at-popover.open { display: flex; }
 
-  /* Composer Project Selector Bar & Popover (Unified Two-Tier Card) */
+  /* Composer Project Selector Pill & Popover (Inline inside bottom toolbar) */
   .composer-proj-wrap {
     position: relative;
-    z-index: 1;
-    max-width: 680px;
-    margin: 0 auto -12px;
-    padding: 8px 16px 18px;
-    background: var(--surface-soft);
-    border: 1px solid var(--hairline);
-    border-bottom: none;
-    border-radius: 16px 16px 0 0;
-    display: flex;
+    z-index: 3;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
   }
   .proj-host-chip {
     display: inline-flex;
@@ -1563,8 +1643,8 @@
   .proj-clear-x:hover { opacity: 1; }
   .project-picker-popover {
     position: absolute;
-    bottom: calc(100% - 6px);
-    left: 10px;
+    bottom: calc(100% + 10px);
+    left: 0;
     width: 276px;
     background: var(--bg);
     border: 1px solid var(--hairline);
@@ -2063,27 +2143,30 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .artifact-proj {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--brand-purple);
-    background: var(--brand-purple-tint);
-    padding: 2px 8px;
-    border-radius: 999px;
+  .artifact-proj,
+  .artifact-session {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    background: transparent;
+    padding: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .artifact-session {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--tech-blue);
-    background: var(--tech-blue-tint);
-    padding: 2px 8px;
-    border-radius: 999px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .origin-mini-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
   .artifact-col-head {
     display: flex;
@@ -2144,6 +2227,80 @@
     gap: 8px;
     flex-shrink: 0;
   }
+  .artifact-file-more-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s, color 0.14s;
+  }
+  .artifact-file-more-btn:hover,
+  .artifact-file-more-btn.open {
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+  .artifact-file-more-btn::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(2px);
+    transition: opacity 0.13s, transform 0.13s;
+    z-index: 120;
+  }
+  .artifact-file-more-btn:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .artifact-file-more-btn.open::after {
+    opacity: 0;
+  }
+  .artifact-more-menu {
+    position: fixed;
+    min-width: 172px;
+    background: var(--bg);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 220;
+  }
+  .artifact-more-menu.open { display: flex; }
+  .artifact-more-item {
+    border: none;
+    background: transparent;
+    padding: 9px 12px;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.12s;
+  }
+  .artifact-more-item:hover { background: var(--surface-soft); }
+  .artifact-more-item svg { width: 15px; height: 15px; color: var(--ink-secondary); flex-shrink: 0; }
   .artifact-col-card {
     padding: 18px 18px 15px;
     gap: 12px;
@@ -2317,10 +2474,11 @@
   }
   .skill-item-actions {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 6px;
     flex-shrink: 0;
-    margin-top: 4px;
+    margin-top: 2px;
   }
   .skill-check-btn {
     width: 24px;
@@ -2496,6 +2654,76 @@
     min-width: 0;
   }
   .schedule-card.done { opacity: 0.76; }
+
+  /* ==================== PROJECTS LIST VIEW (Card Grid) ==================== */
+  .projects-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .projects-card-grid { grid-template-columns: 1fr; } }
+  .project-list-card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.16s, box-shadow 0.16s, transform 0.14s;
+    text-align: left;
+  }
+  .project-list-card:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 22px rgba(23, 32, 51, 0.06);
+    transform: translateY(-1px);
+  }
+  .project-list-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .project-list-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tech-blue-tint);
+    color: var(--tech-blue);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .project-list-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .project-list-summary {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+  .project-list-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline-soft);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
 
   /* ==================== PROJECT DETAIL VIEW (Reference Workspace) ==================== */
   .project-detail-layout {
@@ -3002,6 +3230,212 @@
     z-index: 90;
   }
   .modal-backdrop.open { display: flex; }
+
+  /* Digital Human Selector Overlay */
+  .digital-human-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 95;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 72% 45%, #FBF8F5 0%, #FFFFFF 55%, #FAF7F4 100%);
+    padding: 36px 48px;
+  }
+  .digital-human-overlay.open { display: flex; }
+  .dh-close-btn {
+    position: absolute;
+    top: 18px; right: 20px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--ink-muted);
+    font-size: 18px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .dh-close-btn:hover { background: #FFFFFF; color: var(--ink); }
+  .dh-layout {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .dh-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .dh-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1F2937;
+    letter-spacing: -0.01em;
+    margin-bottom: 26px;
+  }
+  .dh-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(92px, 114px));
+    gap: 18px 16px;
+    justify-content: center;
+  }
+  .dh-card {
+    position: relative;
+    border: 1.5px solid transparent;
+    background: transparent;
+    border-radius: 16px;
+    padding: 14px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, transform 0.14s;
+  }
+  .dh-card:hover {
+    border-color: #DECFC7;
+    background: rgba(255, 255, 255, 0.72);
+    transform: translateY(-1px);
+  }
+  .dh-card.selected {
+    border-color: #9D7A6E;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .dh-check {
+    position: absolute;
+    top: -7px; right: -7px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #9D7A6E;
+    color: #FFFFFF;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(157, 122, 110, 0.35);
+  }
+  .dh-avatar-circle {
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dh-avatar-circle svg { width: 100%; height: 100%; display: block; }
+  .dh-card-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+  }
+  .dh-esc-hint {
+    margin-top: 26px;
+    font-size: 12.5px;
+    color: #9CA3AF;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .dh-esc-hint kbd {
+    font-family: inherit;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid #E5E7EB;
+    background: #FFFFFF;
+    color: #6B7280;
+    cursor: pointer;
+  }
+  .dh-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .dh-stage {
+    width: 240px;
+    height: 410px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+  }
+  .dh-stage-body {
+    width: 220px;
+    height: 410px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: bottom center;
+  }
+  .dh-stage-body.walking {
+    animation: digitalHumanWalkIn 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .dh-fullbody-svg {
+    width: 215px;
+    height: 405px;
+    display: block;
+    overflow: visible;
+  }
+  .dh-wave-arm {
+    transform-origin: 142px 104px;
+    animation: digitalHumanWave 2.4s ease-in-out 0.7s infinite;
+  }
+  @keyframes digitalHumanWalkIn {
+    0% {
+      opacity: 0;
+      transform: translateX(130px) translateY(0) scale(0.92) rotate(1.5deg);
+    }
+    25% {
+      opacity: 0.7;
+      transform: translateX(85px) translateY(-7px) scale(0.95) rotate(-1.2deg);
+    }
+    50% {
+      opacity: 0.92;
+      transform: translateX(46px) translateY(0) scale(0.97) rotate(1deg);
+    }
+    75% {
+      opacity: 1;
+      transform: translateX(16px) translateY(-5px) scale(0.99) rotate(-0.8deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    }
+  }
+  @keyframes digitalHumanWave {
+    0%, 100% { transform: rotate(0deg); }
+    15% { transform: rotate(-6deg); }
+    30% { transform: rotate(4deg); }
+    45% { transform: rotate(-5deg); }
+    60% { transform: rotate(0deg); }
+  }
+  .dh-name-btn {
+    margin-top: 8px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1F2937;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .dh-name-btn:hover { background: rgba(23, 32, 51, 0.05); }
+  .dh-upload-btn {
+    margin-top: 6px;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #9CA3AF;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .dh-upload-btn:hover { color: var(--ink); background: rgba(23, 32, 51, 0.04); }
   .modal-box {
     width: min(600px, 94vw);
     max-height: 84vh;
@@ -3271,6 +3705,10 @@
     <button class="mode-pill active" id="modeBtn-window" onclick="setClientMode('window')">主窗口</button>
     <button class="mode-pill" id="modeBtn-companion" onclick="setClientMode('companion')">合同伴随浮窗</button>
     <button class="mode-pill" id="modeBtn-fullscreen" onclick="setClientMode('fullscreen')">全屏</button>
+    <span class="mode-bar-sep"></span>
+    <button class="mode-pill" id="sizeBtn-1024" onclick="setWindowSize('1024')">1024×640</button>
+    <button class="mode-pill active" id="sizeBtn-1280" onclick="setWindowSize('1280')">1280×800</button>
+    <button class="mode-pill" id="sizeBtn-1440" onclick="setWindowSize('1440')">1440×900</button>
   </div>
 
 <div class="app-shell" id="appWindow">
@@ -3292,6 +3730,11 @@
         <button class="rail-btn active" id="nav-main-chat" data-tip="聊天 · 展开/收起会话栏" onclick="onChatBubbleClick()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>
           <span class="rail-label">聊天</span>
+        </button>
+
+        <button class="rail-btn" id="nav-projects" data-tip="项目" onclick="switchView('projects')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+          <span class="rail-label">项目</span>
         </button>
 
         <button class="rail-btn" id="nav-inbox" data-tip="待处理" onclick="switchView('inbox')">
@@ -3420,35 +3863,49 @@
           </div>
 
           <div class="composer-area">
-            <div class="composer-proj-wrap" id="composerProjWrap"></div>
+            <input type="file" id="composerFileInput" multiple style="display:none;" onchange="onComposerFilesPicked(this)" />
             <div class="composer-shell">
-              <textarea id="chatInput" class="composer-field" rows="2" placeholder="交代建案/定时任务/日程备忘，或直接向小衡提问、让它生成文书…"></textarea>
-              <div class="composer-bottom-row">
-                <div class="composer-tools-left">
-                  <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="添加文件或快捷指令">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  </button>
-                  <button class="plus-btn" id="atBtn" onclick="toggleAtPopover(event)" title="主动挂载 Project 上下文" style="font-size:14px;font-weight:600;">@</button>
-                </div>
+              <div class="composer-chips-row" id="composerSelectedChips"></div>
+              <div class="composer-inline-row">
+                <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="上传附件、关联项目或使用技能">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <textarea id="chatInput" class="composer-field" rows="1" placeholder="想做什么事，直接告诉我"></textarea>
                 <div class="composer-tools-right">
-                  <span class="composer-model-tag">Lawrence 2.0</span>
                   <button class="mic-btn" onclick="showToast('语音输入已就绪（原型演示）')" title="语音输入">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                   </button>
-                  <button class="send-circle" onclick="handleSend()" title="发送">
+                  <button id="chatSendBtn" class="send-circle" onclick="handleSend()" title="发送">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                   </button>
                 </div>
               </div>
-              <div class="plus-popover" id="plusPopover">
-                <div class="pop-label">快捷办案指令</div>
-                <button class="pop-item" onclick="sendQuick('帮我追踪高伟绅律所今天是否回复了 SPA 邮件')">追踪高伟绅 SPA 邮件回复</button>
-                <button class="pop-item" onclick="sendQuick('整理一下这周跟盛华医疗聊的出海合规要点')">整理盛华医疗出海合规（触发建 Project 提醒）</button>
-                <button class="pop-item" onclick="sendQuick('每周五下午 5 点帮我汇总所有在办项目进展')">新建定时任务（每周项目汇总）</button>
-                <button class="pop-item" onclick="sendQuick('问一下李明律师税务尽调最新口径')">向李明律师的助理询问进展</button>
-                <button class="pop-item" onclick="sendQuick('把刚改好的 SPA 第 8.2 条邮件发给高伟绅')">拟发第 8.2 条修改意见给对方</button>
+              <div class="plus-popover" id="plusPopover" onclick="event.stopPropagation()">
+                <div class="plus-menu-main">
+                  <button type="button" class="plus-menu-row" onmouseenter="closePlusSubmenu()" onclick="triggerComposerUpload()">
+                    <span class="plus-menu-row-left">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                      <span>上传附件</span>
+                    </span>
+                  </button>
+                  <div class="plus-menu-sep"></div>
+                  <button type="button" class="plus-menu-row" id="plusMenuProjRow" onmouseenter="openPlusSubmenu('projects')" onclick="openPlusSubmenu('projects')">
+                    <span class="plus-menu-row-left">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+                      <span>项目</span>
+                    </span>
+                    <span style="color:var(--ink-muted);font-size:13px;">›</span>
+                  </button>
+                  <button type="button" class="plus-menu-row" id="plusMenuSkillRow" onmouseenter="openPlusSubmenu('skills')" onclick="openPlusSubmenu('skills')">
+                    <span class="plus-menu-row-left">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+                      <span>技能</span>
+                    </span>
+                    <span style="color:var(--ink-muted);font-size:13px;">›</span>
+                  </button>
+                </div>
+                <div class="plus-submenu" id="plusSubmenu"></div>
               </div>
-              <div class="at-popover" id="atPopover"></div>
             </div>
           </div>
         </div>
@@ -3622,18 +4079,39 @@
                   <button class="seg-tab" id="aown-mine" onclick="switchArtifactOwner('mine')">我的</button>
                   <button class="seg-tab" id="aown-shared" onclick="switchArtifactOwner('shared')">与我分享</button>
                 </div>
-                <select id="artifactSourceSelect" class="inline-select" onchange="switchArtifactSource(this.value)" title="按项目或会话筛选">
+                <select id="artifactSourceSelect" class="inline-select" onchange="switchArtifactSource(this.value)" title="按项目、主会话或旁聊筛选">
                   <option value="all">全部来源</option>
                   <option value="project">项目成果</option>
-                  <option value="session">会话成果</option>
+                  <option value="main_session">主会话</option>
+                  <option value="side_session">旁聊</option>
                 </select>
-                <div class="seg-tabs" id="artifactsViewTabs">
-                  <button class="seg-tab active" id="aview-cards" onclick="switchArtifactViewMode('cards')" title="卡片视图：按项目或会话展示">⊞ 卡片</button>
-                  <button class="seg-tab" id="aview-list" onclick="switchArtifactViewMode('list')" title="列表视图：直接展示具体文件">☰ 列表</button>
-                </div>
               </div>
             </div>
             <div id="artifactsContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5.4: 项目列表 (Projects Cards) ==================== -->
+      <section class="view-panel" id="view-projects">
+        <div class="page-scroll">
+          <div class="page-inner wide">
+            <div class="page-head">
+              <div>
+                <h1 class="page-h1">项目</h1>
+                <p class="page-desc">点击任意项目卡片进入项目详情工作区，查看关联会话、成果、自动任务与日程。</p>
+              </div>
+              <div class="page-head-actions">
+                <div class="seg-tabs" id="projectsFilterTabs">
+                  <button class="seg-tab active" id="pfilt-all" onclick="switchProjectsFilter('all')">全部</button>
+                  <button class="seg-tab" id="pfilt-mine" onclick="switchProjectsFilter('mine')">我的独享</button>
+                  <button class="seg-tab" id="pfilt-shared-by-me" onclick="switchProjectsFilter('sharedByMe')">我的共享</button>
+                  <button class="seg-tab" id="pfilt-shared-with-me" onclick="switchProjectsFilter('sharedWithMe')">组织共享</button>
+                </div>
+                <button class="pill-btn primary sm" onclick="openNewProjectModal()">+ 新建项目</button>
+              </div>
+            </div>
+            <div id="projectsListContent"></div>
           </div>
         </div>
       </section>
@@ -3687,6 +4165,31 @@
           </div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- Digital Human Avatar Picker Overlay -->
+  <div class="digital-human-overlay" id="digitalHumanOverlay">
+    <button type="button" class="dh-close-btn" onclick="closeAgentAvatarPicker()" title="关闭 (ESC)">×</button>
+    <div class="dh-layout">
+      <div class="dh-left">
+        <div class="dh-title">选择你的数字形象</div>
+        <div class="dh-grid" id="dhGrid"></div>
+        <div class="dh-esc-hint">点击选择，按 <kbd onclick="closeAgentAvatarPicker()">ESC</kbd> 关闭。</div>
+      </div>
+      <div class="dh-right">
+        <div class="dh-stage">
+          <div class="dh-stage-body" id="dhStageBody"></div>
+        </div>
+        <button type="button" class="dh-name-btn" onclick="renameSelectedDigitalHuman()" title="点击重命名">
+          <span id="dhSelectedName">颖诗</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--ink-muted);"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button type="button" class="dh-upload-btn" onclick="document.getElementById('agentAvatarFileInput')?.click()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>上传自定义头像</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -3857,7 +4360,7 @@ const state = {
   artifactFilter: 'all',
   artifactOwnerFilter: 'all',
   artifactSourceFilter: 'all',
-  artifactViewMode: 'cards',
+  artifactViewMode: 'list',
   artifactCollectionId: null,
   autoTab: 'once',
   autoStatusFilter: 'all',
@@ -4011,6 +4514,7 @@ const state = {
       date: '2026-12-25',
       time: '14:00',
       person: '黄律师',
+      creator: '张明轩（我）',
       title: '与黄律师确认脱敏信息',
       project: '星海跨境并购案',
       channel: '飞书',
@@ -4025,6 +4529,7 @@ const state = {
       date: '2026-12-10',
       time: '09:30',
       person: '王静合伙人',
+      creator: '王静合伙人',
       title: '与王静合伙人进行庭前质证演练',
       project: '华东专利侵权案',
       channel: '飞书 + 桌面',
@@ -4039,6 +4544,7 @@ const state = {
       date: '2026-12-15',
       time: '17:00',
       person: '赵合律师',
+      creator: '赵合律师',
       title: '上海金融法院举证截止前终稿复核',
       project: '沪民初 1082 号诉讼案',
       channel: '飞书',
@@ -4063,6 +4569,7 @@ const state = {
   ],
   settingsTab: 'general',
   inboxFilter: 'all',
+  projectsFilter: 'all',
   mountedProjects: [],
   topics: [
     {
@@ -4095,6 +4602,8 @@ const state = {
       short: '智',
       name: '智算 A 轮融资',
       kind: '非诉项目',
+      owner: '周合伙人',
+      sharedBy: '周合伙人',
       members: ['张明轩', '陈宇', '林可', '周合伙人'],
       folders: ['本地目录 / 智算融资交易文件'],
       ethicalWall: false,
@@ -4190,6 +4699,7 @@ const state = {
       title: '跟进高伟绅律所对 SPA 第 8.2 条的邮件回复',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '张明轩（我）',
       schedule: '检查业务邮箱 · 收到回复后提醒并自动结束',
       lastRun: '5 分钟前检查',
       updatedOrder: 60,
@@ -4206,6 +4716,7 @@ const state = {
       title: '跟踪卖方财务补齐 3 份盖章先决条件凭证',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '王静合伙人',
       schedule: '检查 VDR 资料室 · 3 份补齐后自动结束',
       lastRun: '18 分钟前检查',
       updatedOrder: 50,
@@ -4221,6 +4732,7 @@ const state = {
       title: '核验目标公司核心专利质押解押证明上传',
       project: '星海跨境并购案',
       projectId: 'xinghai',
+      creator: '李明律师',
       schedule: '检查 VDR 资料室 · 收到扫描件后已自动结束',
       lastRun: '昨日 16:45 完成',
       updatedOrder: 20,
@@ -4294,6 +4806,9 @@ const state = {
       ],
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '张明轩（我）',
+      sessionId: 'xinghai',
+      sessionName: 'SPA 第8.2条修订讨论',
       updated: '今天 14:20',
       previewText: '第 8.2 条：卖方累计赔偿责任上限修订为人民币 500 万元，补齐欺诈、重大税务隐瞒与权属瑕疵不封顶例外……'
     },
@@ -4306,6 +4821,9 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '王静合伙人',
+      sessionId: 'xinghai',
+      sessionName: '尽调清单核验会话',
       updated: '今天 11:05',
       rows: [
         ['#01 SPV 预提所得税', '跟进中'],
@@ -4322,6 +4840,9 @@ const state = {
       sourceType: 'project',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      creator: '李明律师',
+      sessionId: 'xinghai',
+      sessionName: '交割先决条件跟踪',
       updated: '今天 09:40',
       progress: 72,
       rows: [
@@ -4338,6 +4859,9 @@ const state = {
       sourceType: 'project',
       projectId: 'zhisuan',
       projectName: '智算 A 轮融资',
+      creator: '周合伙人',
+      sessionId: 'zhisuan',
+      sessionName: 'Term Sheet 条款审阅',
       updated: '昨天 18:15',
       previewText: '第 7.3 条（回购权）：如公司未于约定日期前取得算力牌照，投资方有权按年化 8% 单利主张回购……'
     },
@@ -4350,6 +4874,8 @@ const state = {
       sourceType: 'project',
       projectId: 'gaoxin',
       projectName: '高新生物股权激励',
+      sessionId: 'gaoxin',
+      sessionName: 'ESOP 期权池测算',
       updated: '12 月 5 日',
       rows: [
         ['核心研发团队（18 人）', '7.5%'],
@@ -4407,6 +4933,8 @@ const state = {
       ],
       projectId: 'patent',
       projectName: '华东专利侵权案',
+      sessionId: 'patent',
+      sessionName: '专利侵权证据比对',
       updated: '今天 10:15',
       previewText: '证据 #03 表明涉案专利核心特征在申请日前已有公开行业标准披露；证据 #07 实测参数未落入权利要求 1 区间……'
     },
@@ -4444,6 +4972,8 @@ const state = {
       ownership: 'mine',
       projectId: 'xinghai',
       projectName: '星海跨境并购案',
+      sessionId: 'xinghai',
+      sessionName: '交易架构汇报沟通',
       updated: '今天 16:10',
       previewText: '交易结构总览、第 8.2 条 500 万赔限风控对比及 12/28 交割里程碑……'
     },
@@ -4458,6 +4988,8 @@ const state = {
       ownership: 'mine',
       projectId: 'patent',
       projectName: '华东专利侵权案',
+      sessionId: 'patent',
+      sessionName: '法律意见书定稿审阅',
       updated: '昨天 15:40',
       previewText: '经比对涉案专利权利要求 1-4，目标产品技术特征落入现有技术公知范围，具备充分抗辩基础……'
     },
@@ -4716,31 +5248,29 @@ function renderProjectPickerList() {
 }
 
 function renderMountedBar() {
-  const wrap = document.getElementById('composerProjWrap');
+  const wrap = document.getElementById('composerSelectedChips');
   if (!wrap) return;
   const activeProj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : null;
-  const folderSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
-  wrap.innerHTML = `
-    <button class="proj-trigger-pill${activeProj ? ' selected' : ''}" onclick="toggleProjectPicker(event)" title="为当前对话关联 Project">
-      ${folderSvg}
-      <span>${activeProj ? escapeHtml(activeProj.name) : '添加项目'}</span>
-      ${activeProj ? `<span class="proj-clear-x" onclick="event.stopPropagation();selectComposerProject(null)" title="移除项目">×</span>` : '<span style="font-size:10px;opacity:0.65;">▾</span>'}
-    </button>
-    <div class="project-picker-popover" id="projectPickerPopover" onclick="event.stopPropagation()">
-      <div class="proj-search-box">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="projSearchInput" type="text" placeholder="搜索项目…" oninput="filterProjectPicker(this.value)" />
-      </div>
-      <div id="projectPickerList" style="display:flex;flex-direction:column;gap:2px;max-height:190px;overflow-y:auto;"></div>
-      <div class="proj-pick-sep"></div>
-      <button class="proj-pick-item" onclick="closeProjectPicker();openNewProjectModal()">
-        <span class="proj-pick-left"><span style="font-size:14px;line-height:1;">+</span><span>新建项目</span></span>
-      </button>
-      <button class="proj-pick-item" onclick="selectComposerProject(null)">
-        <span class="proj-pick-left"><span style="font-size:13px;line-height:1;">×</span><span>不在项目中工作</span></span>
-      </button>
-    </div>
-  `;
+  const mountedSkills = Array.isArray(state.mountedSkills) ? state.mountedSkills : [];
+  const attachedFiles = Array.isArray(state.attachedFiles) ? state.attachedFiles : [];
+
+  const chips = [];
+  if (activeProj) {
+    chips.push(`<span class="composer-chip proj"><span>📁 ${escapeHtml(activeProj.name)}</span><button type="button" onclick="selectComposerProject(null)" title="移除项目">×</button></span>`);
+  }
+  mountedSkills.forEach(sid => {
+    const sk = state.skillsCatalog.find(s => s.id === sid);
+    if (sk) {
+      chips.push(`<span class="composer-chip skill"><span>⚡ ${escapeHtml(sk.name)}</span><button type="button" onclick="toggleComposerSkill('${sk.id}')" title="移除技能">×</button></span>`);
+    }
+  });
+  attachedFiles.forEach((fname, idx) => {
+    chips.push(`<span class="composer-chip"><span>📎 ${escapeHtml(fname)}</span><button type="button" onclick="removeAttachedFile(${idx})" title="移除附件">×</button></span>`);
+  });
+
+  wrap.innerHTML = chips.join('');
+  wrap.classList.toggle('has-items', chips.length > 0);
+  if (typeof updateChatSendBtnState === 'function') updateChatSendBtnState();
 }
 
 function renderAtPopover() {
@@ -4847,9 +5377,185 @@ function handleMiniAvatarError(img) {
   if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
 }
 
-function openAgentAvatarPicker() {
-  document.getElementById('agentAvatarFileInput')?.click();
+const DIGITAL_HUMANS = [
+  { id: 'yingshi', name: '颖诗', gender: 'f', bg: '#EFE2EE', skin: '#F7D7C4', hair: '#18181B', hairStyle: 'long-sleek', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#C96D6D' },
+  { id: 'emma', name: '艾玛', gender: 'f', bg: '#EFE2EE', skin: '#FBE2D0', hair: '#D9B675', hairStyle: 'long-wave', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#CC7373' },
+  { id: 'amara', name: '阿玛拉', gender: 'f', bg: '#EFE2EE', skin: '#8A5A3C', hair: '#1A1617', hairStyle: 'curly-bob', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#9E4B4B' },
+  { id: 'sophia', name: '索菲亚', gender: 'f', bg: '#EFE2EE', skin: '#F2C9B0', hair: '#4A2C1D', hairStyle: 'voluminous', suit: '#1E2028', shirt: '#FFFFFF', tie: '', lip: '#B85D5D' },
+  { id: 'jiahao', name: '家豪', gender: 'm', bg: '#DCE2FA', skin: '#F4CEB4', hair: '#18181B', hairStyle: 'short-part', suit: '#262B38', shirt: '#7CA8E8', tie: '#3B65B5', lip: '#B87A6A' },
+  { id: 'ethan', name: '伊桑', gender: 'm', bg: '#DCE2FA', skin: '#F9D8C4', hair: '#6A4E3A', hairStyle: 'short-crop', suit: '#262B38', shirt: '#82AFE8', tie: '#335B9E', lip: '#C28072' },
+  { id: 'jabari', name: '贾巴里', gender: 'm', bg: '#DCE2FA', skin: '#7D4E33', hair: '#161414', hairStyle: 'fade', suit: '#262B38', shirt: '#74A3E6', tie: '#2F5699', lip: '#8A5244' },
+  { id: 'marco', name: '马可', gender: 'm', bg: '#DCE2FA', skin: '#EBC2A6', hair: '#27201C', hairStyle: 'textured', suit: '#262B38', shirt: '#7CA8E8', tie: '#365FA8', lip: '#B57464', beard: true }
+];
+
+let selectedDigitalHumanId = (() => {
+  try { return localStorage.getItem('lawrence_digital_human_id') || 'yingshi'; } catch (e) { return 'yingshi'; }
+})();
+
+function getDigitalHumanById(id) {
+  return DIGITAL_HUMANS.find(h => h.id === id) || DIGITAL_HUMANS[0];
 }
+
+function buildDigitalHumanPortraitSvg(ch) {
+  const isF = ch.gender === 'f';
+  const hairBack = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<circle cx="48" cy="40" r="22" fill="${ch.hair}"/><circle cx="32" cy="46" r="10" fill="${ch.hair}"/><circle cx="64" cy="46" r="10" fill="${ch.hair}"/>`
+        : `<path d="M26 42 C26 18 70 18 70 42 L72 78 L24 78 Z" fill="${ch.hair}"/>`)
+    : '';
+  const hairTop = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<path d="M29 38 C30 22 66 22 67 38 C60 28 36 28 29 38 Z" fill="${ch.hair}"/>`
+        : `<path d="M30 40 C30 20 66 20 66 40 C60 28 50 26 48 31 C44 26 35 28 30 40 Z" fill="${ch.hair}"/>`)
+    : `<path d="M32 39 C32 21 64 21 64 39 C61 29 54 27 48 27 C42 27 35 29 32 39 Z" fill="${ch.hair}"/>`;
+  const beard = ch.beard ? `<path d="M36 48 C37 59 59 59 60 48 C56 54 40 54 36 48 Z" fill="${ch.hair}" opacity="0.55"/>` : '';
+  const collar = isF
+    ? `<path d="M36 70 L48 86 L60 70 Z" fill="${ch.shirt}"/><path d="M20 96 C23 76 34 70 40 70 L48 86 L56 70 C62 70 73 76 76 96 Z" fill="${ch.suit}"/>`
+    : `<path d="M37 70 L48 88 L59 70 Z" fill="${ch.shirt}"/><path d="M46 74 L50 74 L49.5 89 L46.5 89 Z" fill="${ch.tie}"/><path d="M20 96 C23 76 34 70 40 70 L48 88 L56 70 C62 70 73 76 76 96 Z" fill="${ch.suit}"/>`;
+  return `
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="48" cy="48" r="48" fill="${ch.bg}"/>
+      <g>
+        ${hairBack}
+        <rect x="42" y="56" width="12" height="16" rx="5" fill="${ch.skin}"/>
+        ${collar}
+        <ellipse cx="48" cy="42" rx="15" ry="18" fill="${ch.skin}"/>
+        ${beard}
+        ${hairTop}
+        <circle cx="42.5" cy="41.5" r="1.7" fill="#1F2937"/>
+        <circle cx="53.5" cy="41.5" r="1.7" fill="#1F2937"/>
+        <path d="M39.5 37.5 Q42.5 36 45 37.5" stroke="#1F2937" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M51 37.5 Q53.5 36 56.5 37.5" stroke="#1F2937" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M43.5 49.5 Q48 52.5 52.5 49.5" stroke="${ch.lip}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `.trim();
+}
+
+function buildDigitalHumanFullBodySvg(ch) {
+  const isF = ch.gender === 'f';
+  const hairBack = isF
+    ? (ch.hairStyle === 'curly-bob'
+        ? `<circle cx="110" cy="54" r="30" fill="${ch.hair}"/><circle cx="88" cy="64" r="14" fill="${ch.hair}"/><circle cx="132" cy="64" r="14" fill="${ch.hair}"/>`
+        : `<path d="M80 54 C80 20 140 20 140 54 L144 108 L76 108 Z" fill="${ch.hair}"/>`)
+    : '';
+  const hairTop = isF
+    ? `<path d="M86 52 C86 24 134 24 134 52 C125 36 114 34 110 41 C104 34 93 36 86 52 Z" fill="${ch.hair}"/>`
+    : `<path d="M88 50 C88 26 132 26 132 50 C127 36 118 33 110 33 C102 33 93 36 88 50 Z" fill="${ch.hair}"/>`;
+  const beard = ch.beard ? `<path d="M95 62 C97 76 123 76 125 62 C119 70 101 70 95 62 Z" fill="${ch.hair}" opacity="0.55"/>` : '';
+  const tieHtml = isF ? '' : `<path d="M107 104 L113 104 L112 152 L108 152 Z" fill="${ch.tie}"/>`;
+
+  return `
+    <svg class="dh-fullbody-svg" viewBox="0 0 220 420" xmlns="http://www.w3.org/2000/svg">
+      <!-- Floor Shadow -->
+      <ellipse cx="110" cy="404" rx="44" ry="8" fill="rgba(23,32,51,0.10)"/>
+      <!-- Legs & Shoes -->
+      <path d="M88 232 L84 378 L98 378 L108 248 L112 248 L122 378 L136 378 L132 232 Z" fill="${ch.suit}"/>
+      <path d="M83 378 L99 378 L100 395 C100 400 84 401 82 396 Z" fill="#18181B"/>
+      <path d="M121 378 L137 378 L139 396 C137 401 120 400 120 395 Z" fill="#18181B"/>
+      <!-- Left Arm (down) -->
+      <path d="M77 104 L62 198 L75 201 L86 128 Z" fill="${ch.suit}"/>
+      <ellipse cx="68" cy="206" rx="7" ry="10" fill="${ch.skin}"/>
+      <!-- Right Arm (waving) -->
+      <g class="dh-wave-arm">
+        <path d="M140 105 L164 148 L175 102 L162 98 L156 126 L144 100 Z" fill="${ch.suit}"/>
+        <path d="M162 96 C161 84 168 78 173 82 C177 86 177 95 174 101 Z" fill="${ch.skin}"/>
+      </g>
+      <!-- Torso / Blazer -->
+      <path d="M76 102 C78 92 92 88 100 88 L110 156 L120 88 C128 88 142 92 144 102 L140 236 L80 236 Z" fill="${ch.suit}"/>
+      <path d="M97 88 L110 154 L123 88 Z" fill="${ch.shirt}"/>
+      ${tieHtml}
+      <!-- Head -->
+      ${hairBack}
+      <rect x="102" y="72" width="16" height="20" rx="7" fill="${ch.skin}"/>
+      <ellipse cx="110" cy="54" rx="20" ry="24" fill="${ch.skin}"/>
+      ${beard}
+      ${hairTop}
+      <circle cx="102" cy="53" r="2.1" fill="#1F2937"/>
+      <circle cx="118" cy="53" r="2.1" fill="#1F2937"/>
+      <path d="M98 47.5 Q102 45.5 106 47.5" stroke="#1F2937" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M114 47.5 Q118 45.5 122 47.5" stroke="#1F2937" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M103 64 Q110 68.5 117 64" stroke="${ch.lip}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  `.trim();
+}
+
+function digitalHumanToDataUrl(ch) {
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(buildDigitalHumanPortraitSvg(ch));
+}
+
+function renderDigitalHumanOverlay(triggerWalk = false) {
+  const grid = document.getElementById('dhGrid');
+  const stage = document.getElementById('dhStageBody');
+  const nameLabel = document.getElementById('dhSelectedName');
+  if (!grid || !stage || !nameLabel) return;
+
+  const active = getDigitalHumanById(selectedDigitalHumanId);
+  grid.innerHTML = DIGITAL_HUMANS.map(ch => {
+    const isSel = ch.id === active.id;
+    return `
+      <button type="button" class="dh-card ${isSel ? 'selected' : ''}" onclick="selectDigitalHuman('${ch.id}')">
+        ${isSel ? `<span class="dh-check">✓</span>` : ''}
+        <span class="dh-avatar-circle">${buildDigitalHumanPortraitSvg(ch)}</span>
+        <span class="dh-card-name">${escapeHtml(ch.name)}</span>
+      </button>
+    `;
+  }).join('');
+
+  nameLabel.textContent = active.name;
+  stage.innerHTML = buildDigitalHumanFullBodySvg(active);
+  if (triggerWalk) {
+    stage.classList.remove('walking');
+    void stage.offsetWidth;
+    stage.classList.add('walking');
+  }
+}
+
+function selectDigitalHuman(id) {
+  selectedDigitalHumanId = id;
+  const ch = getDigitalHumanById(id);
+  const dataUrl = digitalHumanToDataUrl(ch);
+  try {
+    localStorage.setItem('lawrence_digital_human_id', ch.id);
+    localStorage.setItem('lawrence_agent_avatar', dataUrl);
+  } catch (e) {}
+  applyAgentAvatarToDom();
+  renderChat();
+  renderDigitalHumanOverlay(true);
+  showToast(`已切换数字形象「${ch.name}」`);
+}
+
+function renameSelectedDigitalHuman() {
+  const ch = getDigitalHumanById(selectedDigitalHumanId);
+  const next = prompt('请输入数字形象名称：', ch.name);
+  if (!next || !next.trim()) return;
+  ch.name = next.trim();
+  renderDigitalHumanOverlay(false);
+  showToast(`已更新数字形象名称为「${ch.name}」`);
+}
+
+function openAgentAvatarPicker() {
+  const ov = document.getElementById('digitalHumanOverlay');
+  if (!ov) {
+    document.getElementById('agentAvatarFileInput')?.click();
+    return;
+  }
+  ov.classList.add('open');
+  renderDigitalHumanOverlay(true);
+}
+
+function closeAgentAvatarPicker() {
+  document.getElementById('digitalHumanOverlay')?.classList.remove('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('digitalHumanOverlay');
+    if (ov && ov.classList.contains('open')) {
+      closeAgentAvatarPicker();
+    }
+  }
+});
 
 function onAgentAvatarFilePicked(inp) {
   const file = inp?.files?.[0];
@@ -4861,7 +5567,8 @@ function onAgentAvatarFilePicked(inp) {
     try { localStorage.setItem('lawrence_agent_avatar', dataUrl); } catch (e) {}
     applyAgentAvatarToDom();
     renderChat();
-    showToast('已更新会动的助理头像');
+    closeAgentAvatarPicker();
+    showToast('已更新自定义助理头像');
   };
   reader.readAsDataURL(file);
   inp.value = '';
@@ -5897,7 +6604,7 @@ function switchArtifactSource(src) {
 }
 
 function switchArtifactViewMode(mode) {
-  state.artifactViewMode = mode === 'list' ? 'list' : 'cards';
+  state.artifactViewMode = 'list';
   state.artifactCollectionId = null;
   renderArtifacts();
 }
@@ -6180,57 +6887,178 @@ function getArtifactBadgeText(a) {
   return 'W';
 }
 
-function renderArtifactFileRows(files, showOriginBadge) {
+function getArtifactDisplayTitle(a) {
+  const title = (a.title || '').trim();
+  const extMap = { doc: '.docx', sheet: '.xlsx', pdf: '.pdf', ppt: '.pptx', md: '.md', web: '.html', html: '.html' };
+  const ext = extMap[a.kind] || '';
+  if (!ext || /\.[a-z0-9]{2,5}$/i.test(title)) return title;
+  return title + ext;
+}
+
+function getArtifactFileIconSvg(kind) {
+  if (kind === 'doc') {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#3B82F6"/><path d="M19 4v6h6" fill="#93C5FD"/><path d="M10.2 15.5l1.6 7h1.4l1.3-4.8 1.3 4.8h1.4l1.6-7h-1.4l-.9 4.7-1.3-4.7h-1.4l-1.3 4.7-.9-4.7h-1.4Z" fill="#FFFFFF"/></svg>`;
+  }
+  if (kind === 'sheet') {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#16A34A"/><path d="M19 4v6h6" fill="#86EFAC"/><path d="M11.3 15.5l2.7 3.5-2.8 3.5h1.7l1.9-2.5 1.9 2.5h1.7l-2.8-3.5 2.7-3.5h-1.7l-1.8 2.4-1.8-2.4h-1.7Z" fill="#FFFFFF"/></svg>`;
+  }
+  if (kind === 'pdf') {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#EF4444"/><path d="M19 4v6h6" fill="#FCA5A5"/><path d="M16 13.5c-.6 2.3-1.8 4.8-3.5 6.8-.9 1-1.9 1.6-2.4 1.2-.5-.4.2-1.5 1.6-2.2 1.8-.9 4.5-1.3 6.8-1.1 1.4.1 2.4.6 2.4 1.3 0 .8-1.1 1.1-2.2.6-1.4-.7-2.4-2.5-2.7-6.6Z" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  if (kind === 'ppt') {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#EA580C"/><path d="M19 4v6h6" fill="#FDBA74"/><path d="M12.5 22.5v-7h3.2c1.6 0 2.6.9 2.6 2.3 0 1.4-1 2.3-2.6 2.3h-1.7v2.4h-1.5Zm1.5-3.7h1.6c.8 0 1.3-.4 1.3-1s-.5-1-1.3-1H14v2Z" fill="#FFFFFF"/></svg>`;
+  }
+  if (kind === 'web' || kind === 'html') {
+    return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="7" fill="#1E293B"/><rect x="9" y="10" width="14" height="12" rx="2" stroke="#FFFFFF" stroke-width="1.6"/><path d="M9 14h14" stroke="#FFFFFF" stroke-width="1.5"/></svg>`;
+  }
+  return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M7 4h12l6 6v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="#64748B"/><path d="M19 4v6h6" fill="#CBD5E1"/><path d="M10.5 16h11M10.5 19.5h11M10.5 23h7" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+}
+
+function renderArtifactFileRows(files, showOriginBadge, showCreator = false) {
   return files.map(a => {
-    const badgeTxt = getArtifactBadgeText(a);
     const isSession = a.sourceType === 'session';
     const isSharedToMe = a.ownership === 'shared';
-    const proj = a.projectId ? state.projects.find(x => x.id === a.projectId) : null;
-    const projMembers = proj ? getProjectSharedMembers(proj) : [];
-    const fileShares = Array.isArray(a.sharedWith) ? a.sharedWith : [];
-    const totalShareCount = projMembers.length + fileShares.length;
-    const originHtml = showOriginBadge
-      ? `<span class="${isSession ? 'artifact-session' : 'artifact-proj'}" style="margin-right:4px;">${isSession ? '💬 ' + escapeHtml(a.sessionName || '独立会话') : '📁 ' + escapeHtml(a.projectName)}</span>`
-      : '';
+    const projOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>`;
+    const chatOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg></span>`;
+    const userOriginIcon = `<span class="origin-mini-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></span>`;
+    const originPills = [];
+    if (showCreator) {
+      const creatorName = a.creator || a.sharedBy || '张明轩（我）';
+      originPills.push(`<span class="artifact-session">${userOriginIcon}<span>归属：${escapeHtml(creatorName)}</span></span>`);
+    }
+    if (showOriginBadge) {
+      if (a.projectName) {
+        originPills.push(`<span class="artifact-proj">${projOriginIcon}<span>项目：${escapeHtml(a.projectName)}</span></span>`);
+      }
+      if (a.sessionName || isSession) {
+        const isMainSession = a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话';
+        if (isMainSession) {
+          originPills.push(`<span class="artifact-session">${chatOriginIcon}<span>主会话</span></span>`);
+        } else {
+          const cleanName = (a.sessionName || '独立旁聊').replace(/^旁聊\s*[·:：]\s*/, '');
+          originPills.push(`<span class="artifact-session">${chatOriginIcon}<span>旁聊：${escapeHtml(cleanName)}</span></span>`);
+        }
+      }
+    }
+    const originHtml = originPills.join('');
     const ownerTagHtml = isSharedToMe
       ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(a.sharedBy || '同事')}分享</span>`
       : '';
-    const shareParts = [];
-    if (projMembers.length) {
-      shareParts.push(`项目共享：${projMembers.map(m => `${escapeHtml(m.name)}（${escapeHtml(m.perm)}）`).join('、')}`);
-    }
-    if (fileShares.length) {
-      shareParts.push(`单文件共享：${fileShares.map(m => `${escapeHtml(m.name)}（${escapeHtml(m.perm)}）`).join('、')}`);
-    }
-    const shareSummaryHtml = shareParts.length
-      ? `<div class="file-meta" style="margin-top:4px;color:var(--ink-secondary);">${shareParts.join(' ｜ ')}</div>`
-      : '';
+    const displayTitle = getArtifactDisplayTitle(a);
     return `
       <div class="artifact-file-row" onclick="openArtifactModal('${a.id}')">
         <div class="artifact-file-left">
-          <div class="artifact-file-icon ${a.kind}">${badgeTxt}</div>
+          <div style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${getArtifactFileIconSvg(a.kind)}</div>
           <div style="min-width:0;">
-            <div class="file-name">${escapeHtml(a.title)}</div>
+            <div class="file-name">${escapeHtml(displayTitle)}</div>
             <div class="file-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
               ${ownerTagHtml}
               ${originHtml}
-              <span>${escapeHtml(a.kindLabel)} · ${escapeHtml(a.updated)}</span>
             </div>
           </div>
         </div>
         <div class="artifact-file-actions">
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openManageShareModal('${a.id}')">${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}</button>
-          <button class="pill-btn secondary sm" onclick="event.stopPropagation(); openArtifactModal('${a.id}')">预览</button>
-          ${showOriginBadge
-            ? (isSession
-                ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); switchView('chat','${a.sessionId || 'main'}')">回到会话</button>`
-                : `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); openProjectDetail('${a.projectId}')">进入项目</button>`)
-            : (a.kind === 'doc' ? `<button class="pill-btn subtle sm" onclick="event.stopPropagation(); exportDocx('${escapeHtml(a.title)}.docx')">导出</button>` : '')}
+          <span style="font-size:12px;color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatArtifactCreatedAt(a))}</span>
+          <button type="button" class="artifact-file-more-btn" data-tip="更多选项" aria-label="更多选项" onclick="event.stopPropagation(); openArtifactMoreMenu(event, '${a.id}', ${!!showOriginBadge})">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </button>
         </div>
       </div>
     `;
   }).join('');
 }
+
+function formatArtifactCreatedAt(a) {
+  if (a.createdAt) return a.createdAt;
+  const u = (a.updated || '').trim();
+  const idSeed = (a.id || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const sec = String((idSeed * 13 + 7) % 60).padStart(2, '0');
+  const timeMatch = u.match(/(\d{1,2}):(\d{2})/);
+  const hh = timeMatch ? timeMatch[1].padStart(2, '0') : '10';
+  const mm = timeMatch ? timeMatch[2] : '30';
+  if (u.startsWith('今天')) return `2026-12-09 ${hh}:${mm}:${sec}`;
+  if (u.startsWith('昨天')) return `2026-12-08 ${hh}:${mm}:${sec}`;
+  const mdMatch = u.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if (mdMatch) {
+    return `2026-${mdMatch[1].padStart(2, '0')}-${mdMatch[2].padStart(2, '0')} ${hh}:${mm}:${sec}`;
+  }
+  return `2026-12-07 ${hh}:${mm}:${sec}`;
+}
+
+let activeArtifactMoreBtn = null;
+function closeArtifactMoreMenu() {
+  const menu = document.getElementById('artifactMoreMenu');
+  if (menu) menu.classList.remove('open');
+  if (activeArtifactMoreBtn) {
+    activeArtifactMoreBtn.classList.remove('open');
+    activeArtifactMoreBtn = null;
+  }
+}
+
+function openArtifactMoreMenu(e, artifactId, showOriginBadge) {
+  const btn = e.currentTarget;
+  const a = state.artifacts.find(x => x.id === artifactId);
+  if (!a || !btn) return;
+
+  let menu = document.getElementById('artifactMoreMenu');
+  if (!menu) {
+    menu = document.createElement('div');
+    menu.id = 'artifactMoreMenu';
+    menu.className = 'artifact-more-menu';
+    menu.addEventListener('click', ev => ev.stopPropagation());
+    document.body.appendChild(menu);
+  }
+
+  if (activeArtifactMoreBtn === btn && menu.classList.contains('open')) {
+    closeArtifactMoreMenu();
+    return;
+  }
+  closeArtifactMoreMenu();
+
+  const isSession = a.sourceType === 'session';
+  const isSharedToMe = a.ownership === 'shared';
+  const projObj = (!isSession && a.projectId) ? state.projects.find(p => p.id === a.projectId) : null;
+  const totalShareCount = (projObj ? getProjectSharedMembers(projObj).length : 0) + (a.sharedWith || []).length;
+  const shareLabel = `${isSharedToMe ? '查看权限' : '共享权限'}${totalShareCount ? ` (${totalShareCount})` : ''}`;
+
+  const shareIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+  const jumpIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+  const exportIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+
+  const chatIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>`;
+  const sessionTarget = a.sessionId || (a.projectId ? a.projectId : 'main');
+  const isMainSession = a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话';
+  const sessionActionLabel = isMainSession ? '进入主会话' : '进入旁聊';
+  const originActions = [];
+  if (showOriginBadge) {
+    if (a.sessionId || a.sessionName || isSession) {
+      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); switchView('chat','${sessionTarget}')">${chatIcon}<span>${sessionActionLabel}</span></button>`);
+    }
+    if (a.projectId && a.projectName) {
+      originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openProjectDetail('${a.projectId}')">${jumpIcon}<span>进入项目</span></button>`);
+    }
+  } else if (a.kind === 'doc') {
+    originActions.push(`<button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); exportDocx('${escapeHtml(a.title)}.docx')">${exportIcon}<span>导出 Word</span></button>`);
+  }
+
+  menu.innerHTML = `
+    <button type="button" class="artifact-more-item" onclick="closeArtifactMoreMenu(); openManageShareModal('${a.id}')">${shareIcon}<span>${shareLabel}</span></button>
+    ${originActions.join('')}
+  `;
+
+  menu.classList.add('open');
+  btn.classList.add('open');
+  activeArtifactMoreBtn = btn;
+
+  const rect = btn.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+  const top = Math.min(rect.bottom + 6, window.innerHeight - menuRect.height - 12);
+  const left = Math.max(12, rect.right - menuRect.width);
+  menu.style.top = top + 'px';
+  menu.style.left = left + 'px';
+}
+
+document.addEventListener('click', closeArtifactMoreMenu);
 
 function getArtifactCollections(ownerFilter) {
   const map = new Map();
@@ -6336,99 +7164,39 @@ function renderArtifacts() {
   });
   const srcSelect = document.getElementById('artifactSourceSelect');
   if (srcSelect) srcSelect.value = state.artifactSourceFilter || 'all';
-  ['cards', 'list'].forEach(m => {
-    document.getElementById('aview-' + m)?.classList.toggle('active', (state.artifactViewMode || 'cards') === m);
-  });
-
-  if (state.artifactViewMode === 'list') {
-    let files = state.artifacts.slice();
-    if (state.artifactOwnerFilter && state.artifactOwnerFilter !== 'all') {
-      files = files.filter(a => (a.ownership || 'mine') === state.artifactOwnerFilter);
-    }
-    if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
+  let files = state.artifacts.slice();
+  if (state.artifactOwnerFilter && state.artifactOwnerFilter !== 'all') {
+    files = files.filter(a => (a.ownership || 'mine') === state.artifactOwnerFilter);
+  }
+  if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
+    if (state.artifactSourceFilter === 'project') {
+      files = files.filter(a => !!a.projectId);
+    } else if (state.artifactSourceFilter === 'main_session') {
+      files = files.filter(a => a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话');
+    } else if (state.artifactSourceFilter === 'side_session') {
+      files = files.filter(a => (a.sessionId || a.sessionName) && !(a.sessionId === 'main' || a.sessionName === '主聊天' || a.sessionName === '主会话'));
+    } else {
       files = files.filter(a => (a.sourceType || 'project') === state.artifactSourceFilter);
     }
-    if (state.artifactFilter && state.artifactFilter !== 'all') {
-      files = files.filter(a => a.kind === state.artifactFilter);
-    }
-    const rowsHtml = renderArtifactFileRows(files, true) || `<div class="empty-state">当前筛选条件下暂无产物文件。</div>`;
-    container.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <span class="ac-meta">共 ${files.length} 个具体产物文件</span>
-          <div class="seg-tabs" id="artifactsFilters">
-            <button class="seg-tab ${state.artifactFilter === 'all' ? 'active' : ''}" onclick="switchArtifactFilter('all')">全部文件</button>
-            <button class="seg-tab ${state.artifactFilter === 'doc' ? 'active' : ''}" onclick="switchArtifactFilter('doc')">文档</button>
-            <button class="seg-tab ${state.artifactFilter === 'sheet' ? 'active' : ''}" onclick="switchArtifactFilter('sheet')">表格</button>
-            <button class="seg-tab ${state.artifactFilter === 'web' ? 'active' : ''}" onclick="switchArtifactFilter('web')">网页</button>
-          </div>
-        </div>
-        <div class="artifact-file-list">${rowsHtml}</div>
-      </div>
-    `;
-    return;
   }
-
-  let cols = getArtifactCollections(state.artifactOwnerFilter || 'all');
-  if (state.artifactSourceFilter && state.artifactSourceFilter !== 'all') {
-    cols = cols.filter(c => c.sourceType === state.artifactSourceFilter);
+  if (state.artifactFilter && state.artifactFilter !== 'all') {
+    files = files.filter(a => a.kind === state.artifactFilter);
   }
-
-  if (!cols.length) {
-    container.innerHTML = `<div class="empty-state">当前分类下暂无成果卡片。</div>`;
-    return;
-  }
-
-  const folderIconSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
-  const chatIconSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.6-4.8A8.5 8.5 0 1 1 21 12Z"/></svg>`;
-
-  container.innerHTML = `<div class="artifacts-grid">` + cols.map(c => {
-    const isSession = c.sourceType === 'session';
-    const isShared = c.ownership === 'shared';
-    const projObj = (!isSession && c.targetId) ? state.projects.find(x => x.id === c.targetId) : null;
-    const projInvited = projObj ? getProjectSharedMembers(projObj) : [];
-    const fileInvited = [];
-    c.items.forEach(item => {
-      (item.sharedWith || []).forEach(m => {
-        if (!projInvited.some(pm => pm.name === m.name) && !fileInvited.some(fm => fm.name === m.name)) {
-          fileInvited.push(m);
-        }
-      });
-    });
-    const allInvited = [...projInvited, ...fileInvited];
-    const topBadgeHtml = isShared
-      ? `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(c.sharedBy)} 分享</span>`
-      : (allInvited.length
-          ? `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的</span>`
-          : `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">仅自己</span>`);
-    const avatarStackHtml = allInvited.length
-      ? renderAvatarStackHtml(allInvited, `openCollectionShareModal('${c.key}')`)
-      : (!isShared ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openCollectionShareModal('${c.key}')">+ 分享</button>` : '');
-    return `
-      <div class="artifact-card artifact-col-card" onclick="openArtifactCollection('${c.key}')">
-        <div class="artifact-col-top">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="artifact-col-icon ${isSession ? 'session' : 'project'}" title="${isSession ? '会话成果' : '项目成果'}">
-              ${isSession ? chatIconSvg : folderIconSvg}
-            </div>
-            ${topBadgeHtml}
-          </div>
-          <span class="ac-meta">${c.items.length} 个文件 · ${escapeHtml(c.updated)}</span>
-        </div>
-        <div>
-          <div class="artifact-title" style="font-size:15px;">${escapeHtml(c.title)}</div>
-          <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(c.desc)}</div>
-        </div>
-        <div class="artifact-foot" style="padding-top:6px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <span class="${isSession ? 'artifact-session' : 'artifact-proj'}">${isSession ? '会话' : '项目'}</span>
-            ${avatarStackHtml}
-          </div>
-          <span class="text-link" style="font-size:12px;flex-shrink:0;">查看文件 →</span>
+  const rowsHtml = renderArtifactFileRows(files, true) || `<div class="empty-state">当前筛选条件下暂无产物文件。</div>`;
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span class="ac-meta">共 ${files.length} 个具体产物文件</span>
+        <div class="seg-tabs" id="artifactsFilters">
+          <button class="seg-tab ${state.artifactFilter === 'all' ? 'active' : ''}" onclick="switchArtifactFilter('all')">全部文件</button>
+          <button class="seg-tab ${state.artifactFilter === 'doc' ? 'active' : ''}" onclick="switchArtifactFilter('doc')">文档</button>
+          <button class="seg-tab ${state.artifactFilter === 'sheet' ? 'active' : ''}" onclick="switchArtifactFilter('sheet')">表格</button>
+          <button class="seg-tab ${state.artifactFilter === 'web' ? 'active' : ''}" onclick="switchArtifactFilter('web')">网页</button>
         </div>
       </div>
-    `;
-  }).join('') + `</div>`;
+      <div class="artifact-file-list">${rowsHtml}</div>
+    </div>
+  `;
 }
 
 function getAvatarShortLabel(name) {
@@ -6978,7 +7746,7 @@ function switchView(view, space) {
     renderChat();
     renderDrawer();
   } else {
-    const navTarget = view === 'project' ? 'nav-artifacts' : ('nav-' + view);
+    const navTarget = view === 'project' ? 'nav-projects' : ('nav-' + view);
     document.getElementById(navTarget)?.classList.add('active');
     document.getElementById('drawerToggleBtn').style.display = 'none';
     syncChatSubrail();
@@ -6988,6 +7756,7 @@ function switchView(view, space) {
       automations: ['自动任务', '一次性任务与周期任务'],
       calendar: ['日程', '工作待办提醒与飞书主动通知'],
       artifacts: ['成果库', '跨 Project 正式交付成果总览'],
+      projects: ['项目', '按项目维度集中管理案件与交易'],
       project: ['项目工作区', '按项目维度归档的电子卷宗'],
       skills: ['技能 Skills', '平台法律技能、组织共享与个人私有技能'],
       settings: ['设置', state.role === 'admin' ? '管理员视角' : '张明轩律师']
@@ -6999,6 +7768,7 @@ function switchView(view, space) {
     if (view === 'automations') renderAutomations();
     if (view === 'calendar') renderCalendar();
     if (view === 'artifacts') renderArtifacts();
+    if (view === 'projects') renderProjectsList();
     if (view === 'project') renderProjectDetail();
     if (view === 'skills') renderSkills();
     if (view === 'settings') renderSettings();
@@ -7022,7 +7792,7 @@ function renderSkillItemRow(sk, showVisCtrl) {
     ? `<button class="pill-btn secondary sm" style="height:26px;padding:0 10px;font-size:11.5px;" onclick="toggleSkillShare('${sk.id}')">${isShared ? '设为私有' : '开启共享'}</button>`
     : '';
   const delBtn = showVisCtrl && isMine
-    ? `<button class="pill-btn subtle sm" style="height:26px;padding:0 8px;font-size:11.5px;color:var(--red-ink);" onclick="deleteSkillItem('${sk.id}')">删除</button>`
+    ? `<button class="pill-btn danger sm" style="height:26px;padding:0 10px;font-size:11.5px;" onclick="deleteSkillItem('${sk.id}')">删除</button>`
     : '';
   const authorTxt = sk.category === 'org' ? ` · 由 ${escapeHtml(sk.author)} 共享` : '';
   return `
@@ -7038,9 +7808,9 @@ function renderSkillItemRow(sk, showVisCtrl) {
         </div>
       </div>
       <div class="skill-item-actions">
+        <button class="toggle ${sk.enabled ? 'on' : ''}" title="${sk.enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}" onclick="toggleSkillEnabled('${sk.id}')"></button>
         ${shareToggleBtn}
         ${delBtn}
-        <button class="toggle ${sk.enabled ? 'on' : ''}" title="${sk.enabled ? '已启用（点击禁用）' : '已禁用（点击启用）'}" onclick="toggleSkillEnabled('${sk.id}')"></button>
       </div>
     </div>
   `;
@@ -7187,8 +7957,8 @@ function getProjectDetailObj(pid) {
       instructions: '你是一个资深的商事诉讼律师，熟悉质证三性审查、举证期限倒排及时间轴梳理。',
       skills: ['诉讼质证与证据清单三栏体例', '庭前质证提纲生成', '裁判文书检索'],
       recent: [
-        { title: '12/10 庭前质证演练与 12 份核心证据链核验', date: '昨天 17:50' },
-        { title: '法院传票与举证期限提醒归档', date: '12 月 5 日' }
+        { title: '12/10 庭前质证演练与 12 份核心证据链核验', date: '昨天 17:50', creator: '张明轩（我）' },
+        { title: '法院传票与举证期限提醒归档', date: '12 月 5 日', creator: '赵合律师' }
       ]
     };
   }
@@ -7203,20 +7973,126 @@ function getProjectDetailObj(pid) {
       ? '你是一个资深的跨境并购律师，严格遵循香港法口径、500 万赔限及欺诈不封顶例外。'
       : p.summary
   );
+  const secondaryMember = (p.members && p.members[1]) ? p.members[1] : '张明轩（我）';
   return {
     ...p,
     instructions: defaultInstr,
     skills: p.skills || defaultSkills,
     recent: p.recent || [
-      { title: `${p.name} · 核心条款审阅与修订对照`, date: '今天 14:20' },
-      { title: `${p.folders[0] || '项目目录'} 资料核验与归档`, date: '昨天 18:10' }
+      { title: `${p.name} · 核心条款审阅与修订对照`, date: '今天 14:20', creator: '张明轩（我）' },
+      { title: `${p.folders[0] || '项目目录'} 资料核验与归档`, date: '昨天 18:10', creator: secondaryMember === '张明轩' ? '张明轩（我）' : secondaryMember }
     ]
   };
 }
 
-function openProjectDetail(projectId) {
+function getProjectShareCategory(p) {
+  const members = Array.isArray(p.members) ? p.members : ['张明轩'];
+  if ((p.owner && p.owner !== '张明轩') || (p.sharedBy && p.sharedBy !== '张明轩')) {
+    return 'sharedWithMe';
+  }
+  if (members.length > 1) return 'sharedByMe';
+  return 'mine';
+}
+
+function switchProjectsFilter(filter) {
+  state.projectsFilter = filter || 'all';
+  renderProjectsList();
+}
+
+function renderProjectCardHtml(p) {
+  const artCount = state.artifacts.filter(a => a.projectId === p.id).length;
+  const cat = getProjectShareCategory(p);
+  const projInvited = getProjectSharedMembers(p);
+  const folderIconSvg = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>`;
+
+  let topBadgeHtml = '';
+  if (cat === 'sharedWithMe') {
+    const sharer = p.sharedBy || p.owner || '同事';
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--green-tint);color:var(--green-ink);">🤝 ${escapeHtml(sharer)} 分享</span>`;
+  } else if (cat === 'sharedByMe') {
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--tech-blue-tint);color:var(--tech-blue);">我的共享</span>`;
+  } else {
+    topBadgeHtml = `<span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);">我的独享</span>`;
+  }
+
+  const avatarStackHtml = projInvited.length
+    ? renderAvatarStackHtml(projInvited, `openShareProjectModal('${p.id}')`)
+    : (cat !== 'sharedWithMe'
+        ? `<button class="text-link" style="font-size:12px;" onclick="event.stopPropagation();openShareProjectModal('${p.id}')">+ 分享</button>`
+        : '');
+
+  const updatedText = p.updated || (p.id === 'xinghai' ? '今天 14:20' : p.id === 'zhisuan' ? '昨天 18:15' : p.id === 'gaoxin' ? '12 月 5 日' : '昨天 15:40');
+
+  return `
+    <div class="artifact-card artifact-col-card" onclick="openProjectDetail('${p.id}', 'projects')">
+      <div class="artifact-col-top">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="artifact-col-icon project" title="${escapeHtml(p.kind || '项目')}">
+            ${folderIconSvg}
+          </div>
+          ${topBadgeHtml}
+        </div>
+        <span class="ac-meta">${artCount} 个文件</span>
+      </div>
+      <div>
+        <div class="artifact-title" style="font-size:15px;">${escapeHtml(p.name)}</div>
+        <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(p.summary || '暂无项目摘要')}</div>
+      </div>
+      <div class="artifact-foot" style="padding-top:6px;">
+        <span style="font-size:12px;color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatArtifactCreatedAt({ id: p.id, updated: updatedText, createdAt: p.createdAt }))}</span>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          ${avatarStackHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProjectsList() {
+  const el = document.getElementById('projectsListContent');
+  if (!el) return;
+  const list = state.projects || [];
+  const filter = state.projectsFilter || 'all';
+
+  const mineList = list.filter(p => getProjectShareCategory(p) === 'mine');
+  const sharedByMeList = list.filter(p => getProjectShareCategory(p) === 'sharedByMe');
+  const sharedWithMeList = list.filter(p => getProjectShareCategory(p) === 'sharedWithMe');
+
+  const tabMap = {
+    'pfilt-all': `全部 (${list.length})`,
+    'pfilt-mine': `我的独享 (${mineList.length})`,
+    'pfilt-shared-by-me': `我的共享 (${sharedByMeList.length})`,
+    'pfilt-shared-with-me': `组织共享 (${sharedWithMeList.length})`
+  };
+  Object.entries(tabMap).forEach(([id, label]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.textContent = label;
+    btn.classList.toggle('active',
+      (id === 'pfilt-all' && filter === 'all') ||
+      (id === 'pfilt-mine' && filter === 'mine') ||
+      (id === 'pfilt-shared-by-me' && filter === 'sharedByMe') ||
+      (id === 'pfilt-shared-with-me' && filter === 'sharedWithMe')
+    );
+  });
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:36px;">暂无项目，点击右上角「+ 新建项目」创建第一个项目。</div>`;
+    return;
+  }
+
+  const filtered = filter === 'all'
+    ? list
+    : (filter === 'mine' ? mineList : (filter === 'sharedByMe' ? sharedByMeList : sharedWithMeList));
+  el.innerHTML = filtered.length
+    ? `<div class="artifacts-grid">${filtered.map(renderProjectCardHtml).join('')}</div>`
+    : `<div class="empty-state" style="padding:36px;">该分类下暂无项目。</div>`;
+}
+
+function openProjectDetail(projectId, fromView) {
   state.activeProjectId = projectId || 'xinghai';
   state.projectDetailTab = 'all';
+  state.projectBackView = fromView || (state.view === 'artifacts' ? 'artifacts' : 'projects');
   switchView('project');
 }
 
@@ -7241,13 +8117,19 @@ function renderProjectDetail() {
   const recentHtml = [
     ...projTopics.map(t => `
       <button class="project-recent-row" onclick="switchView('chat','${t.id}')">
-        <span class="project-recent-title">💬 ${escapeHtml(t.title)}（旁聊）</span>
+        <span class="project-recent-title" style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💬 ${escapeHtml(t.title)}（旁聊）</span>
+          <span class="artifact-session" style="flex-shrink:0;">👤 ${escapeHtml(t.creator || '张明轩（我）')}</span>
+        </span>
         <span class="project-recent-date">${escapeHtml(t.time)}</span>
       </button>
     `),
     ...proj.recent.map(r => `
       <button class="project-recent-row" onclick="enterProjectSideChat('${proj.id}')">
-        <span class="project-recent-title">📄 ${escapeHtml(r.title)}</span>
+        <span class="project-recent-title" style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ${escapeHtml(r.title)}</span>
+          <span class="artifact-session" style="flex-shrink:0;">👤 ${escapeHtml(r.creator || '张明轩（我）')}</span>
+        </span>
         <span class="project-recent-date">${escapeHtml(r.date)}</span>
       </button>
     `)
@@ -7260,7 +8142,7 @@ function renderProjectDetail() {
         <button class="text-link" style="font-size:12px;" onclick="state.artifactCollectionId='mine:project:${proj.id}';switchView('artifacts')">在成果库查看 →</button>
       </div>
       ${projArtifacts.length
-        ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false)}</div>`
+        ? `<div class="artifact-file-list">${renderArtifactFileRows(projArtifacts, false, true)}</div>`
         : `<div class="empty-state" style="padding:18px;">本项目暂无已归档成果。</div>`}
     </div>
   `;
@@ -7288,7 +8170,7 @@ function renderProjectDetail() {
                   </div>
                   <button class="text-link" style="font-size:12px;flex-shrink:0;" onclick="state.autoTab='${a.kind}';switchView('automations')">去管理 →</button>
                 </div>
-                <div class="ac-meta">${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
+                <div class="ac-meta">👤 归属：${escapeHtml(a.creator || '张明轩（我）')} · ${escapeHtml(a.schedule)} · ${escapeHtml(a.lastRun)}</div>
               </div>
             `;
           }).join('')}</div>`
@@ -7315,7 +8197,7 @@ function renderProjectDetail() {
                   <span class="rule-tag" style="${isDone ? 'background:var(--green-tint);color:var(--green-ink);' : ''}">${isDone ? '已完成' : '待完成'}</span>
                 </div>
                 <div class="ac-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <span>🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)} · 👤 ${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
+                  <span>👤 归属：${escapeHtml(s.creator || '张明轩（我）')} · 🕒 ${escapeHtml(s.date)} ${escapeHtml(s.time)} · 协同：${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
                   <button class="text-link" style="font-size:12px;" onclick="jumpToCalendarDate('${s.date}')">去日历查看 →</button>
                 </div>
               </div>
@@ -7356,7 +8238,7 @@ function renderProjectDetail() {
 
   el.innerHTML = `
     <div class="project-main-col">
-      <button class="project-back-link" onclick="switchView('artifacts')">← 返回成果库</button>
+      <button class="project-back-link" onclick="switchView('${state.projectBackView === 'artifacts' ? 'artifacts' : 'projects'}')">← 返回${state.projectBackView === 'artifacts' ? '成果库' : '项目列表'}</button>
       <div class="project-head-row" style="justify-content:space-between;margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:14px;min-width:0;">
           <div class="project-folder-badge">
@@ -7390,7 +8272,7 @@ function renderProjectDetail() {
           </span>
         </div>
         <div class="composer-shell" style="max-width:100%;">
-          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务"></textarea>
+          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务" oninput="this.closest('.composer-shell')?.querySelector('.send-circle')?.classList.toggle('ready', this.value.trim().length > 0)"></textarea>
           <div class="composer-bottom-row">
             <div class="composer-tools-left">
               <button class="plus-btn" onclick="showToast('支持上传本地案件材料到「${escapeHtml(proj.name)}」')" title="添加文件">
@@ -8072,27 +8954,158 @@ function confirmNewRule() {
 
 function toggleRolePopover(e) {
   e.stopPropagation();
-  document.getElementById('rolePopover').classList.toggle('open');
-  document.getElementById('plusPopover').classList.remove('open');
-  document.getElementById('atPopover').classList.remove('open');
+  document.getElementById('rolePopover')?.classList.toggle('open');
+  closePlusPopover();
 }
+
+let activePlusSubmenu = null;
+function closePlusSubmenu() {
+  document.getElementById('plusSubmenu')?.classList.remove('open');
+  document.getElementById('plusMenuProjRow')?.classList.remove('active');
+  document.getElementById('plusMenuSkillRow')?.classList.remove('active');
+  activePlusSubmenu = null;
+}
+
+function closePlusPopover() {
+  document.getElementById('plusPopover')?.classList.remove('open');
+  document.getElementById('plusBtn')?.classList.remove('open');
+  closePlusSubmenu();
+}
+
 function togglePlusPopover(e) {
   e.stopPropagation();
-  document.getElementById('plusPopover').classList.toggle('open');
-  document.getElementById('rolePopover').classList.remove('open');
-  document.getElementById('atPopover').classList.remove('open');
+  const pop = document.getElementById('plusPopover');
+  const btn = document.getElementById('plusBtn');
+  if (!pop) return;
+  const willOpen = !pop.classList.contains('open');
+  document.getElementById('rolePopover')?.classList.remove('open');
+  if (willOpen) {
+    pop.classList.add('open');
+    btn?.classList.add('open');
+    closePlusSubmenu();
+  } else {
+    closePlusPopover();
+  }
 }
-function toggleAtPopover(e) {
-  e.stopPropagation();
-  renderAtPopover();
-  document.getElementById('atPopover').classList.toggle('open');
-  document.getElementById('plusPopover').classList.remove('open');
-  document.getElementById('rolePopover').classList.remove('open');
+
+function openPlusSubmenu(kind) {
+  activePlusSubmenu = kind;
+  const sub = document.getElementById('plusSubmenu');
+  if (!sub) return;
+  document.getElementById('plusMenuProjRow')?.classList.toggle('active', kind === 'projects');
+  document.getElementById('plusMenuSkillRow')?.classList.toggle('active', kind === 'skills');
+  sub.classList.add('open');
+  const ph = kind === 'projects' ? '搜索已创建项目…' : '搜索技能 (Skill)…';
+  const title = kind === 'projects' ? '选择已创建项目' : '可用技能 (Skills)';
+  sub.innerHTML = `
+    <div class="plus-submenu-head">${title}</div>
+    <div class="proj-search-box" style="padding:4px 8px 6px;margin-bottom:2px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="plusSubmenuSearch" type="text" placeholder="${ph}" oninput="renderPlusSubmenuList(this.value)" />
+    </div>
+    <div class="plus-submenu-list" id="plusSubmenuList"></div>
+    ${kind === 'projects' ? `
+      <div class="plus-menu-sep"></div>
+      <button type="button" class="proj-pick-item" onclick="closePlusPopover();openNewProjectModal()">
+        <span class="proj-pick-left"><span style="font-size:14px;line-height:1;">+</span><span>新建项目</span></span>
+      </button>
+    ` : ''}
+  `;
+  renderPlusSubmenuList('');
+  setTimeout(() => document.getElementById('plusSubmenuSearch')?.focus(), 20);
 }
+
+function renderPlusSubmenuList(query) {
+  const listEl = document.getElementById('plusSubmenuList');
+  if (!listEl) return;
+  const q = (query || '').trim().toLowerCase();
+
+  if (activePlusSubmenu === 'projects') {
+    const items = (state.projects || []).filter(p => !q || p.name.toLowerCase().includes(q) || (p.kind || '').toLowerCase().includes(q));
+    if (!items.length) {
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);padding:10px 8px;">未找到匹配项目</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(p => {
+      const selected = state.mountedProjects.includes(p.id);
+      return `
+        <button type="button" class="proj-pick-item" onclick="selectComposerProject('${p.id}');closePlusPopover()">
+          <span class="proj-pick-left">
+            <span style="width:20px;height:20px;border-radius:6px;background:var(--tech-blue-tint);color:var(--tech-blue);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHtml(p.short || p.name.slice(0, 1))}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+          </span>
+          ${selected ? `<span style="font-size:11.5px;color:var(--tech-blue);flex-shrink:0;">✓ 已选</span>` : ''}
+        </button>
+      `;
+    }).join('');
+    return;
+  }
+
+  const skills = (state.skillsCatalog || []).filter(sk =>
+    !q || sk.name.toLowerCase().includes(q) || (sk.desc || '').toLowerCase().includes(q)
+  );
+  if (!skills.length) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);padding:10px 8px;">未找到匹配技能</div>`;
+    return;
+  }
+  const mountedSkills = Array.isArray(state.mountedSkills) ? state.mountedSkills : [];
+  listEl.innerHTML = skills.map(sk => {
+    const selected = mountedSkills.includes(sk.id);
+    const catTxt = sk.category === 'platform' ? '平台' : (sk.category === 'org' ? '组织' : '个人');
+    return `
+      <button type="button" class="proj-pick-item" onclick="toggleComposerSkill('${sk.id}');closePlusPopover()">
+        <span class="proj-pick-left">
+          <span style="width:8px;height:8px;border-radius:50%;background:${sk.color || 'var(--tech-blue)'};flex-shrink:0;"></span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(sk.name)}</span>
+        </span>
+        <span style="font-size:11px;color:${selected ? 'var(--brand-purple)' : 'var(--ink-faint)'};flex-shrink:0;">${selected ? '✓ 已选' : catTxt}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function triggerComposerUpload() {
+  closePlusPopover();
+  document.getElementById('composerFileInput')?.click();
+}
+
+function onComposerFilesPicked(input) {
+  const files = Array.from(input?.files || []);
+  if (!files.length) return;
+  if (!Array.isArray(state.attachedFiles)) state.attachedFiles = [];
+  files.forEach(f => {
+    if (!state.attachedFiles.includes(f.name)) state.attachedFiles.push(f.name);
+  });
+  input.value = '';
+  renderMountedBar();
+  showToast(`已添加附件：${files.map(f => f.name).join('、')}`);
+}
+
+function removeAttachedFile(idx) {
+  if (!Array.isArray(state.attachedFiles)) return;
+  state.attachedFiles.splice(idx, 1);
+  renderMountedBar();
+}
+
+function toggleComposerSkill(skillId) {
+  if (!Array.isArray(state.mountedSkills)) state.mountedSkills = [];
+  const idx = state.mountedSkills.indexOf(skillId);
+  const sk = state.skillsCatalog.find(s => s.id === skillId);
+  if (idx >= 0) {
+    state.mountedSkills.splice(idx, 1);
+    renderMountedBar();
+    if (sk) showToast(`已移除技能「${sk.name}」`);
+  } else {
+    state.mountedSkills.push(skillId);
+    renderMountedBar();
+    if (sk) showToast(`已挂载技能「${sk.name}」`);
+  }
+}
+
 document.addEventListener('click', () => {
-  document.getElementById('rolePopover').classList.remove('open');
-  document.getElementById('plusPopover').classList.remove('open');
-  document.getElementById('atPopover').classList.remove('open');
+  document.getElementById('rolePopover')?.classList.remove('open');
+  closePlusPopover();
+  document.getElementById('atPopover')?.classList.remove('open');
   document.getElementById('projectPickerPopover')?.classList.remove('open');
   document.getElementById('localCorpusPopover')?.classList.remove('open');
   closeTopicMenu();
@@ -8766,14 +9779,22 @@ function wrapAiRow(contentHtml, quickRowHtml) {
 function handleSend() {
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
-  if (!text) return;
+  const attachedFiles = Array.isArray(state.attachedFiles) ? state.attachedFiles : [];
+  const mountedSkillIds = Array.isArray(state.mountedSkills) ? state.mountedSkills : [];
+  if (!text && !attachedFiles.length) return;
   input.value = '';
   input.style.height = 'auto';
 
   const mountedNames = state.mountedProjects.map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
-  const mountPrefix = mountedNames.length ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:4px;">${mountedNames.map(n => '@' + escapeHtml(n)).join(' ')}</div>` : '';
+  const mountedSkillNames = mountedSkillIds.map(sid => state.skillsCatalog.find(s => s.id === sid)?.name).filter(Boolean);
+  const prefixParts = [
+    ...mountedNames.map(n => '@' + escapeHtml(n)),
+    ...mountedSkillNames.map(n => '⚡ ' + escapeHtml(n)),
+    ...attachedFiles.map(f => '📎 ' + escapeHtml(f))
+  ];
+  const mountPrefix = prefixParts.length ? `<div style="font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:4px;">${prefixParts.join(' · ')}</div>` : '';
   const timeDividerHtml = `<div class="chat-time-divider">刚刚</div>`;
-  const userHtml = `<div class="msg user"><div class="user-bubble">${mountPrefix}${escapeHtml(text)}</div></div>`;
+  const userHtml = `<div class="msg user"><div class="user-bubble">${mountPrefix}${escapeHtml(text || '请查看以上附件')}</div></div>`;
 
   let aiBody = '';
   let quickRow = '';
@@ -8874,7 +9895,25 @@ function handleSend() {
     `;
     quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="switchView('automations')">去自动任务查看</button><button class="quick-reply-pill" onclick="switchView('calendar')">去日程管理查看</button></div>`;
   } else if (text.includes('李明')) {
-    aiBody = `<div class="ai-prose">已悄悄向李明律师的助理询问税务尽调最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。</div>`;
+    const clarifyId = 'clarify-' + Date.now();
+    aiBody = `
+      <div class="ai-prose">这条指令信息还不够完整：<strong>李明律师</strong>目前同时参与了 2 个涉税项目。为了避免问错重点，请先确认你要查询的具体对象，或直接采纳我的推荐方案：</div>
+      <div class="action-card" id="${clarifyId}">
+        <div class="ac-head">
+          <div class="ac-title">需你澄清目标项目或选择是否采纳</div>
+          <span class="ac-status" id="${clarifyId}-status">待确认</span>
+        </div>
+        <div class="summary-box">
+          <div><strong>方案 A（推荐）：</strong>询问「<strong>星海跨境并购案</strong>」境外 SPV 预提所得税（7号公告）最新口径</div>
+          <div style="margin-top:4px;"><strong>方案 B：</strong>询问「<strong>盛华医疗出海合规</strong>」跨境技术许可特许权使用费税率口径</div>
+        </div>
+        <div class="ac-actions" id="${clarifyId}-actions">
+          <button class="pill-btn primary sm" onclick="resolveClarifyDemo('${clarifyId}', 'adopt_xinghai')">采纳推荐（星海案）</button>
+          <button class="pill-btn secondary sm" onclick="resolveClarifyDemo('${clarifyId}', 'choose_shenghua')">改查盛华医疗</button>
+          <button class="pill-btn subtle sm" onclick="resolveClarifyDemo('${clarifyId}', 'skip')">暂不发送，我补充</button>
+        </div>
+      </div>
+    `;
   } else if (text.includes('授权') || text.includes('申请读取') || text.includes('证据清单')) {
     const reqId = 'inb-auth-' + Date.now();
     state.inboxItems.unshift({
@@ -8941,11 +9980,64 @@ function handleSend() {
     }
   }
 
+  state.attachedFiles = [];
+  state.mountedSkills = [];
+  if (typeof closePlusPopover === 'function') closePlusPopover();
+  renderMountedBar();
+
   const inner = document.getElementById('chatInner');
   inner.insertAdjacentHTML('beforeend', chunk);
   const sc = document.getElementById('chatScroll');
   sc.scrollTop = sc.scrollHeight;
   renderDrawer();
+}
+
+function resolveClarifyDemo(cardId, choice) {
+  const statusEl = document.getElementById(cardId + '-status');
+  const actionsEl = document.getElementById(cardId + '-actions');
+  let followText = '';
+
+  if (choice === 'adopt_xinghai') {
+    if (statusEl) { statusEl.textContent = '✓ 已采纳并执行'; statusEl.style.color = 'var(--green-ink)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--green-ink);font-weight:600;">✓ 已采纳推荐方案：星海跨境并购案 · 境外 SPV 预提所得税口径</span>`; }
+    state.auditLogs.unshift({ time: nowHHMM(), text: '已采纳推荐方案，向李明律师助理问询「星海跨境并购案」税务尽调最新口径' });
+    followText = '已采纳你的选择，并悄悄向李明律师的助理询问<strong>「星海跨境并购案」境外 SPV 预提所得税（7号公告）</strong>最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你，不会打扰群聊。';
+    showToast('已采纳推荐方案并向李明律师助理发起问询');
+  } else if (choice === 'choose_shenghua') {
+    if (statusEl) { statusEl.textContent = '✓ 已确认：盛华医疗'; statusEl.style.color = 'var(--green-ink)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--green-ink);font-weight:600;">✓ 已按你的澄清确认：盛华医疗出海合规 · 特许权使用费税率口径</span>`; }
+    state.auditLogs.unshift({ time: nowHHMM(), text: '已澄清确认，向李明律师助理问询「盛华医疗出海合规」特许权使用费税率口径' });
+    followText = '已按你的澄清确认，悄悄向李明律师的助理询问<strong>「盛华医疗出海合规」跨境技术许可特许权使用费税率</strong>最新口径（已通过利益冲突隔离校验），收到回复后会第一时间汇总给你。';
+    showToast('已确认查询盛华医疗项目并向李明律师助理发起问询');
+  } else {
+    if (statusEl) { statusEl.textContent = '已暂缓 · 待补充'; statusEl.style.color = 'var(--ink-muted)'; }
+    if (actionsEl) { actionsEl.innerHTML = `<span style="font-size:12px;color:var(--ink-muted);">已暂缓发送，请在下方输入框补充具体项目名称或要问询的税务条款。</span>`; }
+    const inputEl = document.getElementById('chatInput');
+    if (inputEl) inputEl.focus();
+    showToast('已暂缓发送，请补充具体说明');
+    return;
+  }
+
+  const followHtml = wrapAiRow(`<div class="ai-prose">${followText}</div>`, '');
+  if (state.space === 'main') {
+    state.mainExtraMessages.push(followHtml);
+  } else if (state.space.startsWith('topic-')) {
+    const topic = state.topics.find(x => x.id === state.space);
+    if (topic) topic.messages.push(followHtml);
+  }
+  const inner = document.getElementById('chatInner');
+  if (inner) inner.insertAdjacentHTML('beforeend', followHtml);
+  const sc = document.getElementById('chatScroll');
+  if (sc) sc.scrollTop = sc.scrollHeight;
+}
+
+function updateChatSendBtnState() {
+  const btn = document.getElementById('chatSendBtn');
+  const inp = document.getElementById('chatInput');
+  if (!btn || !inp) return;
+  const hasText = inp.value.trim().length > 0;
+  const hasFiles = Array.isArray(state.attachedFiles) && state.attachedFiles.length > 0;
+  btn.classList.toggle('ready', hasText || hasFiles);
 }
 
 const chatInputEl = document.getElementById('chatInput');
@@ -8955,6 +10047,7 @@ chatInputEl.addEventListener('keydown', e => {
 chatInputEl.addEventListener('input', () => {
   chatInputEl.style.height = 'auto';
   chatInputEl.style.height = Math.min(chatInputEl.scrollHeight, 140) + 'px';
+  updateChatSendBtnState();
 });
 
 /* ==================== MODALS ==================== */
@@ -9546,6 +10639,23 @@ function escapeHtml(s) {
 let clientMode = 'window'; // 'window' | 'companion' | 'fullscreen' | 'minimized'
 let lastActiveMode = 'window';
 
+let currentWindowSize = '1280';
+
+function setWindowSize(sizeKey) {
+  currentWindowSize = sizeKey;
+  const win = document.getElementById('appWindow');
+  if (win) {
+    win.classList.remove('size-1024', 'size-1280', 'size-1440');
+    win.classList.add('size-' + sizeKey);
+  }
+  ['1024', '1280', '1440'].forEach(k => {
+    document.getElementById('sizeBtn-' + k)?.classList.toggle('active', k === sizeKey);
+  });
+  if (clientMode !== 'window') {
+    setClientMode('window');
+  }
+}
+
 function setClientMode(mode) {
   clientMode = mode;
   if (mode !== 'minimized') lastActiveMode = mode;
@@ -9562,6 +10672,9 @@ function setClientMode(mode) {
   ['window', 'companion', 'fullscreen'].forEach(m => {
     const btn = document.getElementById('modeBtn-' + m);
     if (btn) btn.classList.toggle('active', mode === m);
+  });
+  ['1024', '1280', '1440'].forEach(k => {
+    document.getElementById('sizeBtn-' + k)?.classList.toggle('active', mode === 'window' && k === currentWindowSize);
   });
 }
 
