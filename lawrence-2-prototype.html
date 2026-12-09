@@ -7507,13 +7507,14 @@ function renderProjectCardHtml(p) {
           </div>
           ${topBadgeHtml}
         </div>
-        <span class="ac-meta">${artCount} 个文件 · ${escapeHtml(updatedText)}</span>
+        <span class="ac-meta">${artCount} 个文件</span>
       </div>
       <div>
         <div class="artifact-title" style="font-size:15px;">${escapeHtml(p.name)}</div>
         <div class="artifact-col-desc" style="margin-top:6px;">${escapeHtml(p.summary || '暂无项目摘要')}</div>
       </div>
-      <div class="artifact-foot" style="padding-top:6px;justify-content:flex-end;">
+      <div class="artifact-foot" style="padding-top:6px;">
+        <span style="font-size:12px;color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatArtifactCreatedAt({ id: p.id, updated: updatedText, createdAt: p.createdAt }))}</span>
         <div style="display:flex;align-items:center;gap:8px;min-width:0;">
           ${avatarStackHtml}
         </div>
