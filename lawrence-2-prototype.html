@@ -8095,50 +8095,29 @@ function renderSettings() {
   if (state.settingsTab === 'account') {
     el.innerHTML = `
       <h1 class="settings-h1">个人资料</h1>
-      <div>
-        <div class="settings-sec-label">登录账号信息</div>
-        <div class="muse-group">
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">登录账号（工作邮箱）</div>
-              <div class="muse-row-sub">zhangmingxuan@wiselaw.cn · 已绑定手机号 138****6219</div>
-            </div>
-            <button class="pill-btn secondary sm" onclick="showToast('已发送账号变更验证邮件（原型演示）')">更换绑定</button>
+      <div class="muse-group">
+        <div class="muse-row">
+          <div class="muse-row-main">
+            <div class="muse-row-title">名称</div>
+            <div class="muse-row-sub">张明轩</div>
           </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">姓名与执业身份</div>
-              <div class="muse-row-sub">张明轩 · 君合泽法律师事务所合伙人</div>
-            </div>
-            <span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);font-weight:500;">已实名认证</span>
+        </div>
+        <div class="muse-row">
+          <div class="muse-row-main">
+            <div class="muse-row-title">登录邮箱</div>
+            <div class="muse-row-sub">zhangmingxuan@wiselaw.cn</div>
           </div>
+        </div>
+        <div class="muse-row">
+          <div class="muse-row-main">
+            <div class="muse-row-title">密码</div>
+            <div class="muse-row-sub">••••••••••••</div>
+          </div>
+          <button class="pill-btn secondary sm" onclick="openChangePasswordModal()">修改密码</button>
         </div>
       </div>
-      <div>
-        <div class="settings-sec-label">密码与登录安全</div>
-        <div class="muse-group">
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">登录密码</div>
-              <div class="muse-row-sub">上次修改：2026-11-18 · 建议定期更新以保障案件卷宗安全</div>
-            </div>
-            <button class="pill-btn secondary sm" onclick="openChangePasswordModal()">修改密码</button>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">两步验证（2FA）</div>
-              <div class="muse-row-sub">在新设备登录时需通过手机验证码或身份验证器确认</div>
-            </div>
-            <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新两步验证设置')"></button>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">当前设备登录状态</div>
-              <div class="muse-row-sub">macOS 桌面客户端 · 本次登录时间 2026-12-10 09:12</div>
-            </div>
-            <button class="pill-btn danger sm" onclick="showToast('已安全退出当前会话（原型演示）')">退出登录</button>
-          </div>
-        </div>
+      <div style="margin-top:8px;">
+        <button class="pill-btn danger sm" onclick="showToast('已安全退出当前会话（原型演示）')">退出登录</button>
       </div>
     `;
   } else if (state.settingsTab === 'digitalhuman') {
