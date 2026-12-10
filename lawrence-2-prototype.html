@@ -4796,6 +4796,8 @@
         <div class="settings-layout">
           <nav class="settings-nav">
             <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规</button>
+            <button class="s-nav-btn" id="snav-account" onclick="switchSettingsTab('account')">个人设置</button>
+            <button class="s-nav-btn" id="snav-digitalhuman" onclick="switchSettingsTab('digitalhuman')">数字人设置</button>
             <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则</button>
             <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">动态</button>
             <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">连接器</button>
@@ -8045,8 +8047,41 @@ function openCollectionShareModal(colKey) {
 }
 
 /* ==================== SETTINGS (Exact Muse Settings Calmness + Cursor-style Rules) ==================== */
+function openChangePasswordModal() {
+  openModal(
+    '修改登录密码',
+    `<div style="display:flex;flex-direction:column;gap:12px;">
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">当前密码</label>
+         <input id="oldPwdInput" type="password" placeholder="请输入当前密码" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">新密码</label>
+         <input id="newPwdInput" type="password" placeholder="至少 8 位，包含字母和数字" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+       </div>
+       <div style="display:flex;flex-direction:column;gap:6px;">
+         <label class="ac-meta">确认新密码</label>
+         <input id="confirmPwdInput" type="password" placeholder="请再次输入新密码" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:13.5px;outline:none;" />
+       </div>
+     </div>`,
+    `<button class="pill-btn secondary sm" onclick="closeModal()">取消</button>
+     <button class="pill-btn primary sm" onclick="confirmChangePassword()">保存密码</button>`
+  );
+}
+
+function confirmChangePassword() {
+  const np = document.getElementById('newPwdInput')?.value || '';
+  const cp = document.getElementById('confirmPwdInput')?.value || '';
+  if (!np || np !== cp) {
+    showToast('两次输入的新密码不一致');
+    return;
+  }
+  closeModal();
+  showToast('登录密码已更新');
+}
+
 function renderSettings() {
-  const tabs = ['general', 'rules', 'feeds', 'connectors', 'channels', 'a2a', 'admin'];
+  const tabs = ['account', 'digitalhuman', 'general', 'rules', 'feeds', 'connectors', 'channels', 'a2a', 'admin'];
   if (!tabs.includes(state.settingsTab)) state.settingsTab = 'general';
   tabs.forEach(t => {
     document.getElementById('snav-' + t)?.classList.toggle('active', state.settingsTab === t);
@@ -8055,7 +8090,96 @@ function renderSettings() {
   const el = document.getElementById('settingsContent');
   el.classList.toggle('wide-grid', state.settingsTab === 'rules' || state.settingsTab === 'channels');
 
-  if (state.settingsTab === 'general') {
+  if (state.settingsTab === 'account') {
+    el.innerHTML = `
+      <h1 class="settings-h1">个人设置</h1>
+      <div>
+        <div class="settings-sec-label">登录账号信息</div>
+        <div class="muse-group">
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">登录账号（工作邮箱）</div>
+              <div class="muse-row-sub">zhangmingxuan@wiselaw.cn · 已绑定手机号 138****6219</div>
+            </div>
+            <button class="pill-btn secondary sm" onclick="showToast('已发送账号变更验证邮件（原型演示）')">更换绑定</button>
+          </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">姓名与执业身份</div>
+              <div class="muse-row-sub">张明轩 · 君合泽法律师事务所合伙人</div>
+            </div>
+            <span class="rule-tag" style="background:var(--surface-subtle);color:var(--ink-muted);font-weight:500;">已实名认证</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="settings-sec-label">密码与登录安全</div>
+        <div class="muse-group">
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">登录密码</div>
+              <div class="muse-row-sub">上次修改：2026-11-18 · 建议定期更新以保障案件卷宗安全</div>
+            </div>
+            <button class="pill-btn secondary sm" onclick="openChangePasswordModal()">修改密码</button>
+          </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">两步验证（2FA）</div>
+              <div class="muse-row-sub">在新设备登录时需通过手机验证码或身份验证器确认</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on');showToast('已更新两步验证设置')"></button>
+          </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">当前设备登录状态</div>
+              <div class="muse-row-sub">macOS 桌面客户端 · 本次登录时间 2026-12-10 09:12</div>
+            </div>
+            <button class="pill-btn danger sm" onclick="showToast('已安全退出当前会话（原型演示）')">退出登录</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.settingsTab === 'digitalhuman') {
+    const ch = typeof getDigitalHumanById === 'function' ? getDigitalHumanById(selectedDigitalHumanId) : null;
+    const avatarSrc = typeof getAgentAvatarSrc === 'function' ? getAgentAvatarSrc() : '';
+    const portraitHtml = ch && typeof buildDigitalHumanPortraitSvg === 'function'
+      ? buildDigitalHumanPortraitSvg(ch)
+      : `<img src="${avatarSrc}" style="width:100%;height:100%;object-fit:cover;" />`;
+    el.innerHTML = `
+      <h1 class="settings-h1">数字人设置</h1>
+      <div>
+        <div class="settings-sec-label">当前数字形象</div>
+        <div class="muse-group">
+          <div class="muse-row" style="padding:16px 18px;">
+            <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+              <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid var(--hairline);background:var(--surface-subtle);">
+                ${portraitHtml}
+              </div>
+              <div class="muse-row-main">
+                <div class="muse-row-title">${escapeHtml(ch ? ch.name : '小衡')} · 专属数字助理</div>
+                <div class="muse-row-sub">将同步用于主聊天悬浮头像、回复小头像及数字人全身形象</div>
+              </div>
+            </div>
+            <button class="pill-btn primary sm" onclick="openAgentAvatarPicker()">选择 / 更换数字形象</button>
+          </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">数字人名称</div>
+              <div class="muse-row-sub">当前称呼：${escapeHtml(ch ? ch.name : '颖诗')}</div>
+            </div>
+            <button class="pill-btn secondary sm" onclick="renameSelectedDigitalHuman();renderSettings()">修改名称</button>
+          </div>
+          <div class="muse-row">
+            <div class="muse-row-main">
+              <div class="muse-row-title">自定义头像图片</div>
+              <div class="muse-row-sub">支持上传本地 PNG / JPG 图片作为数字助理头像</div>
+            </div>
+            <button class="pill-btn secondary sm" onclick="document.getElementById('agentAvatarFileInput')?.click()">上传头像</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (state.settingsTab === 'general') {
     el.innerHTML = `
       <h1 class="settings-h1">常规</h1>
       <div>
