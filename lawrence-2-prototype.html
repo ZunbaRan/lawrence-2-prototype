@@ -3085,19 +3085,25 @@
   }
   .inline-select {
     height: 30px;
-    padding: 0 10px;
+    padding: 0 28px 0 12px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius-pill);
-    background: var(--surface-soft);
+    background-color: var(--surface-soft);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 12px 12px;
+    -webkit-appearance: none;
+    appearance: none;
     color: var(--ink-secondary);
     font-family: inherit;
     font-size: 12px;
     font-weight: 500;
     outline: none;
     cursor: pointer;
-    transition: border-color 0.14s, background 0.14s;
+    transition: border-color 0.14s, background-color 0.14s;
   }
-  .inline-select:hover { background: var(--surface-hover); border-color: #CBD5E1; }
+  .inline-select:hover { background-color: var(--surface-hover); border-color: #CBD5E1; }
   .inline-select:focus { border-color: var(--tech-blue); }
 
   /* ==================== CALENDAR & WORK TO-DO REMINDERS ==================== */
@@ -4560,7 +4566,7 @@
             <button class="drawer-tab active" id="dtab-artifacts" onclick="switchDrawerTab('artifacts')">交付成果</button>
             <button class="drawer-tab" id="dtab-inputs" onclick="switchDrawerTab('inputs')">原始文件</button>
             <button class="drawer-tab" id="dtab-sources" onclick="switchDrawerTab('sources')">引用依据</button>
-            <button class="drawer-tab" id="dtab-memory" onclick="switchDrawerTab('memory')">记忆</button>
+            <button class="drawer-tab" id="dtab-memory" onclick="switchDrawerTab('memory')">渠道</button>
             <button class="drawer-tab" id="dtab-tasklog" onclick="switchDrawerTab('tasklog')">任务日志</button>
           </div>
           <div class="drawer-list" id="drawerContent"></div>
@@ -4611,7 +4617,7 @@
             <div class="page-head" style="align-items:flex-start;flex-wrap:nowrap;">
               <div style="min-width:0;">
                 <h1 class="page-h1">任务</h1>
-                <p class="page-desc">交给 Lawrence 在后台自动执行的任务与周期任务，无事零打扰、有结果再通知。</p>
+                <p class="page-desc">交给 Lawrence 在后台自动执行的任务与周期任务。</p>
               </div>
               <button class="pill-btn primary sm" style="flex-shrink:0;margin-top:4px;" onclick="openNewAutomationModal()">+ 新建任务</button>
             </div>
@@ -4648,7 +4654,6 @@
             <div class="page-head">
               <div>
                 <h1 class="page-h1">日程</h1>
-                <p class="page-desc">工作待办提醒、协同对象排期与飞书主动通知状态，左侧日历点选日期可即时筛选。</p>
               </div>
               <button class="pill-btn primary sm" onclick="openNewScheduleModal()">+ 新建日程</button>
             </div>
@@ -4945,11 +4950,11 @@ const state = {
     },
     {
       id: 'tl-4',
-      title: '创建 12/25 与黄律师确认脱敏信息日程并开启飞书提醒',
+      title: '创建 12/25 与黄律师确认脱敏信息日程并开启渠道提醒',
       channelId: 'feishu',
       channelLabel: '张明轩',
       status: 'delivered',
-      summary: '已记入工作日程并开启飞书主动通知，到期前将自动提醒黄律师。'
+      summary: '已记入工作日程，到点前将由 Lawrence 向已绑定渠道发消息提醒。'
     }
   ],
   memoryChannels: [
@@ -5002,8 +5007,8 @@ const state = {
       showEarlier: false,
       earlierMessages: [],
       messages: [
-        { sender: '张明轩', time: '6小时前', text: '2026 年 12 月 25 日下午 2 点记得和黄律师确认脱敏信息，飞书主动通知她。', task: '开始做：创建 12/25 日程并开启飞书主动通知 · 已交付' },
-        { sender: '小衡', time: '6小时前', isReply: true, text: '已记入工作日程并开启飞书主动通知，到期前会自动提醒黄律师并在主会话同步通知你。' },
+        { sender: '张明轩', time: '6小时前', text: '2026 年 12 月 25 日下午 2 点记得和黄律师确认脱敏信息，到点发消息提醒我。', task: '开始做：创建 12/25 日程并开启渠道消息提醒 · 已交付' },
+        { sender: '小衡', time: '6小时前', isReply: true, text: '已记入工作日程，到点前我会向你的消息渠道发消息提醒。' },
         { sender: '张明轩', time: '5小时前', text: '顺便把星海交割先决条件清单的当前进度发我一份。' },
         { sender: '小衡', time: '5小时前', isReply: true, text: '当前整体交割进度 72%（5/7 项已完成），尚缺境外主体完税证明盖章件。', file: '星海交割先决条件看板', artifactId: 'board' }
       ]
@@ -5067,12 +5072,12 @@ const state = {
       creator: '张明轩（我）',
       title: '与黄律师确认脱敏信息',
       project: '星海跨境并购案',
-      channel: '飞书',
+      channel: '已绑定渠道',
       notified: false,
       notifyDetail: '',
       status: 'pending',
       sessionId: 'main',
-      note: '2026 年 12 月 25 日前需与黄律师核对最终脱敏字段与披露口径，已开启飞书主动通知。'
+      note: '2026 年 12 月 25 日前需与黄律师核对最终脱敏字段与披露口径，到点由 Lawrence 向渠道发消息提醒。'
     },
     {
       id: 'sch-2',
@@ -5082,9 +5087,9 @@ const state = {
       creator: '王静合伙人',
       title: '与王静合伙人进行庭前质证演练',
       project: '华东专利侵权案',
-      channel: '飞书 + 桌面',
+      channel: '桌面端 + 渠道',
       notified: true,
-      notifyDetail: '已于 09:00 飞书通知王静合伙人',
+      notifyDetail: '已于 09:00 向渠道发送提醒消息',
       status: 'pending',
       sessionId: 'main',
       note: '已锁定周二上午 2 小时会议室，重点核对 12 份核心证据链。'
@@ -5097,11 +5102,11 @@ const state = {
       creator: '赵合律师',
       title: '上海金融法院举证截止前终稿复核',
       project: '沪民初 1082 号诉讼案',
-      channel: '飞书',
+      channel: '已绑定渠道',
       notified: false,
       notifyDetail: '',
       status: 'pending',
-      note: '举证期限当日下午 17:00 截止，提前 2 小时飞书主动提醒赵合律师完成盖章递交。'
+      note: '举证期限当日下午 17:00 截止，提前 2 小时由 Lawrence 向渠道发消息提醒完成盖章递交。'
     },
     {
       id: 'sch-4',
@@ -5110,9 +5115,9 @@ const state = {
       person: '李明律师',
       title: '与李明律师对齐税务尽调口径',
       project: '星海跨境并购案',
-      channel: '飞书',
+      channel: '已绑定渠道',
       notified: true,
-      notifyDetail: '已飞书通知并确认完成',
+      notifyDetail: '已发送渠道提醒并完成',
       status: 'done',
       note: '已完成境外 SPV 预提所得税口径对齐，结论已归入项目摘要。'
     }
@@ -6888,9 +6893,6 @@ function renderDrawer() {
   if (state.drawerTab === 'memory') {
     if (isMain) {
       el.innerHTML = `
-        <div style="padding:2px 2px 8px;font-size:12px;color:var(--ink-muted);">
-          主聊天 · 跨聊天工具完整上下文记忆（微信 · 桌面端 · 飞书 · WhatsApp）
-        </div>
         ${state.memoryChannels.map(ch => {
           if (ch.id === 'desktop') {
             return `
@@ -8554,7 +8556,7 @@ function switchView(view, space) {
       inbox: ['待处理', '需你确认的事项'],
       ideas: ['点子', '零打扰主动建议'],
       automations: ['任务', '任务与周期任务'],
-      calendar: ['日程', '工作待办提醒与飞书主动通知'],
+      calendar: ['日程', '工作待办与渠道消息提醒'],
       artifacts: ['资源库', '跨 Project 正式交付资源总览'],
       projects: ['项目', '按项目维度集中管理案件与交易'],
       project: ['项目工作区', '按项目维度归档的电子卷宗'],
@@ -9012,7 +9014,7 @@ function renderProjectDetail() {
                   <span class="rule-tag${isDone ? ' is-muted' : ''}">${isDone ? '已完成' : '待完成'}</span>
                 </div>
                 <div class="ac-meta" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                  <span>${icoUser}归属：${escapeHtml(s.creator || '张明轩（我）')} · ${icoClock}${escapeHtml(s.date)} ${escapeHtml(s.time)} · 协同：${escapeHtml(s.person)} · ${s.notified ? '✓ 已飞书通知' : '待飞书通知'}</span>
+                  <span>${icoUser}归属：${escapeHtml(s.creator || '张明轩（我）')} · ${icoClock}${escapeHtml(s.date)} ${escapeHtml(s.time)} · 协同：${escapeHtml(s.person)} · ${s.notified ? '✓ 已发消息提醒' : '待渠道提醒'}</span>
                   <button class="text-link" style="font-size:12px;" onclick="jumpToCalendarDate('${s.date}')">去日历查看 →</button>
                 </div>
               </div>
@@ -9497,11 +9499,11 @@ function pushMainChatNotification(item) {
   const statusTxt = item.status === 'done' ? '已完成' : '待完成';
   const aiBody = `
     <div class="ai-prose">
-      <strong>主动通知 · 日程提醒</strong><br/>
-      已通过 <strong>${escapeHtml(item.channel)}</strong> 主动通知 <strong>${escapeHtml(item.person)}</strong>：<br/>
+      <strong>日程提醒</strong><br/>
+      已向你的<strong>${escapeHtml(item.channel || '已绑定渠道')}</strong>发送提醒消息：<br/>
       • 事项：${escapeHtml(item.title)}<br/>
       • 时间：${escapeHtml(item.date)} ${escapeHtml(item.time)}<br/>
-      • 当前状态：<strong>${statusTxt}</strong>
+      • 协同对象：${escapeHtml(item.person)} · 状态：<strong>${statusTxt}</strong>
     </div>
   `;
   const quickRow = `
@@ -9510,7 +9512,7 @@ function pushMainChatNotification(item) {
       ${item.status !== 'done' ? `<button class="quick-reply-pill" onclick="toggleScheduleDone('${item.id}')">标记已完成</button>` : ''}
     </div>
   `;
-  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 主动通知 · ${escapeHtml(item.channel)}</div>` + wrapAiRow(aiBody, quickRow);
+  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 日程提醒 · ${escapeHtml(item.channel || '渠道消息')}</div>` + wrapAiRow(aiBody, quickRow);
   state.mainExtraMessages.push(chunk);
   if (state.view === 'chat' && state.space === 'main') {
     const inner = document.getElementById('chatInner');
@@ -9524,14 +9526,14 @@ function sendFeishuNotify(id) {
   const item = state.calendarSchedules.find(x => x.id === id);
   if (!item) return;
   item.notified = true;
-  item.notifyDetail = `已于 ${nowHHMM()} 通过飞书主动通知${item.person}（已同步在主聊天提醒）`;
+  item.notifyDetail = `已于 ${nowHHMM()} 向渠道发送提醒消息`;
   state.auditLogs.unshift({
     time: nowHHMM(),
-    text: `已通过飞书主动通知「${item.person}」并在主会话推送提醒：${item.title}（${item.date} ${item.time}）`
+    text: `Lawrence 已向消息渠道发送日程提醒：${item.title}（${item.date} ${item.time}）`
   });
   pushMainChatNotification(item);
   renderCalendar();
-  showToast(`已通过飞书主动通知 ${item.person}，并在「主聊天」中主动通知你`);
+  showToast(`Lawrence 已向你的消息渠道发送提醒：${item.title}`);
 }
 
 function renderCalendar() {
@@ -9630,8 +9632,8 @@ function renderCalendar() {
       ? `<span class="rule-tag is-muted">已完成</span>`
       : `<span class="rule-tag">待完成</span>`;
     const notifyTag = s.notified
-      ? `<span class="card-foot-note">${uiIcon('check', 12)}${escapeHtml(s.notifyDetail || '已飞书通知')}</span>`
-      : `<span class="card-foot-note">${uiIcon('chat', 12)}${escapeHtml(s.channel)}主动通知 · 待触发</span>`;
+      ? `<span class="card-foot-note">${uiIcon('check', 12)}${escapeHtml(s.notifyDetail || '已向渠道发送提醒消息')}</span>`
+      : `<span class="card-foot-note">${uiIcon('chat', 12)}渠道消息提醒 · 待触发</span>`;
     return `
       <div class="soft-card schedule-card${isDone ? ' done' : ''}">
         <div class="ac-head">
@@ -9654,7 +9656,7 @@ function renderCalendar() {
             ${notifyTag}
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            ${!isDone ? `<button class="pill-btn secondary sm" onclick="sendFeishuNotify('${s.id}')">${s.notified ? '再次飞书通知' : '立即飞书通知'}</button>` : ''}
+            ${!isDone ? `<button class="pill-btn secondary sm" onclick="sendFeishuNotify('${s.id}')">${s.notified ? '再次提醒' : '发消息提醒'}</button>` : ''}
             <button class="pill-btn secondary sm" onclick="toggleScheduleDone('${s.id}')">${isDone ? '恢复待办' : '标记已完成'}</button>
           </div>
         </div>
@@ -9666,7 +9668,7 @@ function renderCalendar() {
 function openNewScheduleModal(defaultDate) {
   const dVal = defaultDate || state.calendarSelectedDate || '2026-12-25';
   openModal(
-    '新建工作日程与飞书提醒',
+    '新建日程',
     `<div style="display:flex;flex-direction:column;gap:12px;">
        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
          <div style="display:flex;flex-direction:column;gap:6px;">
@@ -9687,10 +9689,10 @@ function openNewScheduleModal(defaultDate) {
          <input id="newSchedTitle" type="text" placeholder="例如：确认脱敏信息" style="padding:11px 14px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:14px;outline:none;" />
        </div>
        <div style="display:flex;flex-direction:column;gap:6px;">
-         <label class="ac-meta">主动通知方式</label>
+         <label class="ac-meta">提醒方式</label>
          <select id="newSchedChannel" style="padding:10px 12px;border:1px solid var(--hairline);background:var(--surface-soft);border-radius:10px;font-size:14px;outline:none;">
-           <option value="飞书">到点前由 Lawrence 飞书主动通知对方</option>
-           <option value="飞书 + 桌面">飞书主动通知 + 桌面弹窗提醒</option>
+           <option value="已绑定渠道">到点由 Lawrence 向已绑定渠道发消息提醒</option>
+           <option value="桌面端 + 渠道">桌面端与已绑定渠道同步发消息提醒</option>
          </select>
        </div>
      </div>`,
@@ -9705,7 +9707,7 @@ function confirmNewSchedule() {
   const time = document.getElementById('newSchedTime').value || '14:00';
   const person = (document.getElementById('newSchedPerson').value || '').trim() || '相关同事';
   const title = (document.getElementById('newSchedTitle').value || '').trim();
-  const channel = document.getElementById('newSchedChannel').value || '飞书';
+  const channel = document.getElementById('newSchedChannel').value || '已绑定渠道';
   if (!title) { showToast('请填写待办事项内容'); return; }
   state.calendarSchedules.unshift({
     id: 'sch-' + Date.now(),
@@ -9718,7 +9720,7 @@ function confirmNewSchedule() {
     notified: false,
     notifyDetail: '',
     status: 'pending',
-    note: `已开启${channel}主动提醒，届时将自动通知 ${person} 并同步回传状态。`
+    note: `到点由 Lawrence 向${channel}发消息提醒。`
   });
   closeModal();
   jumpToCalendarDate(date);
@@ -10902,21 +10904,21 @@ function handleSend() {
       project: activeProjObj ? activeProjObj.name : '通用工作',
       projectId: activeProjObj ? activeProjObj.id : null,
       sessionId: state.space,
-      channel: '飞书',
+      channel: '已绑定渠道',
       notified: false,
       notifyDetail: '',
       status: 'pending',
-      note: '已开启飞书主动通知，届时将自动发送提醒并同步完成状态。'
+      note: '到点前由 Lawrence 向你的消息渠道发消息提醒。'
     });
     updateBadges();
     aiBody = `
-      <div class="ai-prose">已为你记入工作日程并开启<strong>飞书主动通知</strong>，到期前我会主动通过飞书提醒对方：</div>
+      <div class="ai-prose">已为你记入工作日程，到点前我会向你的<strong>消息渠道</strong>发消息提醒：</div>
       <div class="saved-pill">
         <span class="saved-label">${uiIcon('check')}已保存日程</span>
         <button class="chat-inline-link" onclick="openScheduleDetailModal('${newId}')">${uiIcon('calendar')}2026-12-25 与黄律师确认脱敏信息</button>
       </div>
     `;
-    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">立即飞书通知黄律师</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日历与待办查看</button></div>`;
+    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">现在发消息提醒</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日程查看</button></div>`;
   } else if (text.includes('目标') || text.includes('开会')) {
     const activeProjObj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : state.projects.find(x => x.id === 'xinghai');
     const newAutoId = 'auto-' + Date.now();
@@ -10951,7 +10953,7 @@ function handleSend() {
       notified: false,
       notifyDetail: '',
       status: 'pending',
-      note: '由会话创建的工作日程，会前 30 分钟桌面与飞书双重提醒。'
+      note: '由会话创建的工作日程，会前 30 分钟由 Lawrence 向消息渠道发消息提醒。'
     });
     updateBadges();
     aiBody = `
@@ -11473,7 +11475,7 @@ function openScheduleDetailModal(schId) {
        <div class="muse-row">
          <div class="muse-row-main">
            <div class="muse-row-title">关联项目与通知渠道</div>
-           <div class="muse-row-sub">${escapeHtml(s.project || '通用工作')} · ${escapeHtml(s.channel || '飞书')}${s.notified ? `（${escapeHtml(s.notifyDetail || '已通知')}）` : '（未发送提醒）'}</div>
+           <div class="muse-row-sub">${escapeHtml(s.project || '通用工作')} · ${escapeHtml(s.channel || '已绑定渠道')}${s.notified ? `（${escapeHtml(s.notifyDetail || '已发送提醒')}）` : '（未发送提醒）'}</div>
          </div>
        </div>
        <div class="muse-row">
@@ -11484,7 +11486,7 @@ function openScheduleDetailModal(schId) {
        </div>
      </div>`,
     `<button class="pill-btn secondary sm" onclick="closeModal()">关闭</button>
-     ${!isDone ? `<button class="pill-btn secondary sm" onclick="sendFeishuNotify('${s.id}');openScheduleDetailModal('${s.id}')">立即飞书通知</button>` : ''}
+     ${!isDone ? `<button class="pill-btn secondary sm" onclick="sendFeishuNotify('${s.id}');openScheduleDetailModal('${s.id}')">${s.notified ? '再次提醒' : '发消息提醒'}</button>` : ''}
      <button class="pill-btn primary sm" onclick="closeModal();jumpToCalendarDate('${escapeHtml(s.date)}')">在日程管理中查看 →</button>`
   );
 }

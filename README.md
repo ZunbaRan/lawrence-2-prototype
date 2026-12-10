@@ -6,7 +6,6 @@ WiseLaw 律所团队 AI 工作台 **Lawrence 2.0** 的高保真离线交互原�
 
 - 导航页：https://zunbaran.github.io/lawrence-2-prototype/
 - **Lawrence 2.0 桌面客户端原型**：https://zunbaran.github.io/lawrence-2-prototype/lawrence-2-prototype.html
-- **Meta Muse for Mac（1:1 参考）**：https://zunbaran.github.io/lawrence-2-prototype/muse-mac-replica.html
 
 ## 本地预览与协作
 
@@ -18,9 +17,8 @@ python3 -m http.server 18923 --bind 127.0.0.1
 
 打开浏览器访问：
 - http://127.0.0.1:18923/lawrence-2-prototype.html
-- http://127.0.0.1:18923/muse-mac-replica.html
 
-（也可直接双击任意 `.html` 文件在浏览器离线体验。）
+（也可直接双击 `lawrence-2-prototype.html` 在浏览器离线体验。）
 
 ## 文件说明
 
@@ -28,7 +26,6 @@ python3 -m http.server 18923 --bind 127.0.0.1
 | --- | --- |
 | `lawrence-2-prototype.html` | Lawrence 2.0 桌面客户端高保真原型（主聊天与 `740px` 居中气泡流、二级审批卡片、项目（全部 / 个人 / 共享 / 与我共享）、待处理、点子、任务（任务 / 周期任务）、日程、技能、资源库、帖子式动态流（图文模式 / 简要模式）、设置内全局/个人规则卡片、自然语言 Prompt 动态配置、连接器与协作白名单） |
 | `VISUAL_DESIGN.md` | 当前版本的完整视觉设计规范（色彩 Token、字体排版、四栏空间布局、组件形态、11 项侧栏图标微动效与视觉红线） |
-| `muse-mac-replica.html` | Meta Muse for Mac 1:1 交互参考基线（主窗口 + Compact Overlay + 设置面板） |
 | `index.html` | 原型导航入口页 |
 | `tools/embed-serif-font.py` | 把思源宋体（Noto Serif SC）按原型实际用到的字做成子集并内嵌进原型；修改条款文案后需重新运行（用法见脚本开头说明，依赖 `pip install fonttools brotli`） |
 | `LICENSES/NotoSerifSC-OFL.txt` | 内嵌字体的 SIL Open Font License 1.1 许可证 |
