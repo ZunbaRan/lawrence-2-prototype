@@ -1350,21 +1350,181 @@
   }
   .chat-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
+  .composer-suggestions {
+    position: relative;
+    z-index: 2;
+    max-width: 740px;
+    margin: 0 auto 8px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .composer-suggestions:empty { display: none; }
   .quick-reply-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .quick-reply-pill {
-    border: none;
-    background: var(--surface-subtle);
-    color: var(--ink);
-    height: 32px;
-    padding: 0 14px;
+    border: 1px solid var(--hairline);
+    background: var(--bg);
+    color: var(--ink-secondary);
+    height: 30px;
+    padding: 0 13px;
     border-radius: var(--radius-pill);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
-    transition: background 0.14s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
   }
-  .quick-reply-pill:hover { background: var(--surface-hover); }
+  .quick-reply-pill:hover {
+    background: var(--surface-soft);
+    border-color: #CBD5E1;
+    color: var(--ink);
+  }
+  .suggestion-dismiss {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-faint);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+  .suggestion-dismiss:hover { background: var(--surface-subtle); color: var(--ink-secondary); }
+
+  /* Per-message hover floating action bar (Reply / Copy) & quote-reply */
+  .bubble-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    position: relative;
+  }
+  .msg.user .bubble-row { justify-content: flex-end; }
+  .msg-hover-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 2px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .bubble-row:hover .msg-hover-bar,
+  .bubble-row.menu-open .msg-hover-bar,
+  .bubble-row:focus-within .msg-hover-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .msg-hover-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.12s, color 0.12s;
+  }
+  .msg-hover-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+  }
+  .msg-hover-btn svg { width: 15.5px; height: 15.5px; stroke-width: 1.75; }
+  .msg-hover-btn[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 40;
+  }
+  .composer-reply-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px 6px 11px;
+    margin: 2px 4px 0;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border-left: 2.5px solid var(--brand-purple);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+  .composer-reply-bar.open { display: flex; }
+  .composer-reply-text {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .composer-reply-text strong {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .composer-reply-close {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .composer-reply-close:hover { background: var(--surface-hover); color: var(--ink); }
+  .bubble-quote {
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    border-left: 2px solid rgba(67, 56, 202, 0.42);
+    border-radius: 2px 6px 6px 2px;
+    background: rgba(255, 255, 255, 0.58);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bubble-quote strong {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: 4px;
+  }
 
   /* "已保存" work product: quiet label + typed outline chips (document / task / email / schedule) */
   .saved-pill {
@@ -4512,7 +4672,9 @@
 
           <div class="composer-area">
             <input type="file" id="composerFileInput" multiple style="display:none;" onchange="onComposerFilesPicked(this)" />
+            <div class="composer-suggestions" id="composerSuggestions"></div>
             <div class="composer-shell">
+              <div class="composer-reply-bar" id="composerReplyBar"></div>
               <div class="composer-chips-row" id="composerSelectedChips"></div>
               <div class="composer-inline-row">
                 <button class="plus-btn" id="plusBtn" onclick="togglePlusPopover(event)" title="上传附件、关联项目或使用技能">
@@ -4908,6 +5070,14 @@ const state = {
   ],
   view: 'chat',
   space: 'main',
+  replyTo: null,
+  chatSuggestions: {
+    main: [
+      { label: '起草定金退还通知', onclick: "sendQuick('起草定金退还通知')" },
+      { label: '把第 8.2 条修改同步给王静合伙人', onclick: "sendQuick('把第 8.2 条修改同步给王静合伙人')" },
+      { label: '进入「星海跨境并购案」继续聊', onclick: "switchView('chat','xinghai')" }
+    ]
+  },
   chatSubrailOpen: false,
   topicSearchQuery: '',
   drawerOpen: false, // Default CLOSED for calm Muse whitespace
@@ -6553,10 +6723,6 @@ function renderChat() {
             </div>
           </div>
         </div>
-        <div class="quick-reply-row">
-          <button class="quick-reply-pill" onclick="sendQuick('按 8% 单利出修订稿')">按 8% 单利出修订稿</button>
-          <button class="quick-reply-pill" onclick="switchView('chat','zhisuan')">进入「智算 A 轮融资」继续聊</button>
-        </div>
       </div>
 
       <div class="msg user">
@@ -6595,10 +6761,6 @@ function renderChat() {
             </div>
           </div>
         </div>
-        <div class="quick-reply-row">
-          <button class="quick-reply-pill" onclick="sendQuick('起草 #03 完税证明补件催告')">起草 #03 补件催告</button>
-          <button class="quick-reply-pill" onclick="sendQuick('明早 9 点提醒我跟进 #03 完税证明')">明早 9 点提醒我</button>
-        </div>
       </div>
 
       <div class="chat-time-divider">今天 08:45 · 每日工作晨报</div>
@@ -6616,10 +6778,6 @@ function renderChat() {
               <p>另外，盯梢任务「<button class="chat-inline-link" onclick="switchView('automations')">高伟绅律所 SPA 邮件回复</button>」正在运行中。</p>
             </div>
           </div>
-        </div>
-        <div class="quick-reply-row">
-          <button class="quick-reply-pill" onclick="toggleMailConnector(true)">${mail.connected ? '已开启邮箱只读盯梢' : '允许只读连接业务邮箱'}</button>
-          <button class="quick-reply-pill" onclick="switchView('chat','xinghai')">进入「星海跨境并购案」继续聊</button>
         </div>
       </div>
 
@@ -6642,10 +6800,6 @@ function renderChat() {
               <button class="chat-inline-link" onclick="switchView('calendar')">${uiIcon('calendar')}12 月 12 日 · 发出定金退还通知</button>
             </div>
           </div>
-        </div>
-        <div class="quick-reply-row">
-          <button class="quick-reply-pill" onclick="sendQuick('起草定金退还通知')">起草定金退还通知</button>
-          <button class="quick-reply-pill" onclick="sendQuick('把这条加进义务台账')">把这条加进义务台账</button>
         </div>
       </div>
 
@@ -6686,6 +6840,8 @@ function renderChat() {
       </div>
       ${hydrateAgentSender(state.mainExtraMessages.join(''))}
     `;
+    attachMessageHoverActions(inner);
+    renderComposerSuggestions();
     return;
   }
 
@@ -6732,6 +6888,8 @@ function renderChat() {
         </div>
         ${hydrateAgentSender(topic.messages.join(''))}
       `;
+      attachMessageHoverActions(inner);
+      renderComposerSuggestions();
       return;
     }
     inner.innerHTML = `
@@ -6748,6 +6906,8 @@ function renderChat() {
       </div>
       ${topic ? hydrateAgentSender(topic.messages.join('')) : ''}
     `;
+    attachMessageHoverActions(inner);
+    renderComposerSuggestions();
     return;
   }
 
@@ -6756,6 +6916,8 @@ function renderChat() {
       <div class="chat-time-divider">临时草稿沙盒</div>
       ${wrapAiRow('<div class="ai-prose">这里是独立隔离的草稿桌。你可以放心推演谈判底线或试写条款，这里的对话默认不会沉淀到长期记忆，也不会对外共享。</div>', '')}
     `;
+    attachMessageHoverActions(inner);
+    renderComposerSuggestions();
     return;
   }
 
@@ -6783,6 +6945,8 @@ function renderChat() {
         </div>
       </div>
     `;
+    attachMessageHoverActions(inner);
+    renderComposerSuggestions();
   }
 }
 
@@ -9670,18 +9834,20 @@ function pushMainChatNotification(item) {
       • 协同对象：${escapeHtml(item.person)} · 状态：<strong>${statusTxt}</strong>
     </div>
   `;
-  const quickRow = `
-    <div class="quick-reply-row">
-      <button class="quick-reply-pill" onclick="jumpToCalendarDate('${item.date}')">查看日程与状态</button>
-      ${item.status !== 'done' ? `<button class="quick-reply-pill" onclick="toggleScheduleDone('${item.id}')">标记已完成</button>` : ''}
-    </div>
-  `;
-  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 日程提醒 · ${escapeHtml(item.channel || '渠道消息')}</div>` + wrapAiRow(aiBody, quickRow);
+  const nextSugs = [
+    { label: '查看日程与状态', onclick: `jumpToCalendarDate('${item.date}')` },
+    ...(item.status !== 'done' ? [{ label: '标记已完成', onclick: `toggleScheduleDone('${item.id}')` }] : [])
+  ];
+  const chunk = `<div class="chat-time-divider">${nowHHMM()} · 日程提醒 · ${escapeHtml(item.channel || '渠道消息')}</div>` + wrapAiRow(aiBody);
   state.mainExtraMessages.push(chunk);
+  setComposerSuggestions('main', nextSugs);
   if (state.view === 'chat' && state.space === 'main') {
     const inner = document.getElementById('chatInner');
     const sc = document.getElementById('chatScroll');
-    if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+    if (inner) {
+      inner.insertAdjacentHTML('beforeend', chunk);
+      attachMessageHoverActions(inner);
+    }
     if (sc) sc.scrollTop = sc.scrollHeight;
   }
 }
@@ -10770,17 +10936,18 @@ function approveA2A(id, addWhitelist) {
         <strong>${escapeHtml(item.owner || '王静合伙人')}</strong> 已授权你只读访问 <strong>${escapeHtml(item.resourceName || '相关文件')}</strong>，现在可以读取并使用该数据。
       </div>
     `;
-    const quickRow = `
-      <div class="quick-reply-row">
-        <button class="quick-reply-pill" onclick="useAuthorizedResource('${id}')">立即读取并使用该数据</button>
-      </div>
-    `;
-    const chunk = `<div class="chat-time-divider">${nowHHMM()} · 协作授权放行</div>` + wrapAiRow(aiBody, quickRow);
+    const chunk = `<div class="chat-time-divider">${nowHHMM()} · 协作授权放行</div>` + wrapAiRow(aiBody);
     state.mainExtraMessages.push(chunk);
+    setComposerSuggestions('main', [
+      { label: '立即读取并使用该数据', onclick: `useAuthorizedResource('${id}')` }
+    ]);
     if (state.view === 'chat' && state.space === 'main') {
       const inner = document.getElementById('chatInner');
       const sc = document.getElementById('chatScroll');
-      if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+      if (inner) {
+        inner.insertAdjacentHTML('beforeend', chunk);
+        attachMessageHoverActions(inner);
+      }
       if (sc) sc.scrollTop = sc.scrollHeight;
     }
     return;
@@ -10827,7 +10994,11 @@ function useAuthorizedResource(reqId) {
   }
   const inner = document.getElementById('chatInner');
   const sc = document.getElementById('chatScroll');
-  if (inner) inner.insertAdjacentHTML('beforeend', chunk);
+  if (inner) {
+    inner.insertAdjacentHTML('beforeend', chunk);
+    attachMessageHoverActions(inner);
+  }
+  setComposerSuggestions(state.space, []);
   if (sc) sc.scrollTop = sc.scrollHeight;
   showToast('已读取《华东专利侵权证据清单》并生成抗辩要点');
 }
@@ -11083,16 +11254,130 @@ function scrollChatToLatest() {
   requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
 }
 
-function wrapAiRow(contentHtml, quickRowHtml) {
+function wrapAiRow(contentHtml) {
   return `
     <div class="msg ai">
       <div class="ai-msg-row">
         ${getAgentSenderHtml()}
         <div class="ai-msg-col">${contentHtml}</div>
       </div>
-      ${quickRowHtml || ''}
     </div>
   `;
+}
+
+function renderComposerSuggestions() {
+  const el = document.getElementById('composerSuggestions');
+  if (!el) return;
+  const list = (state.chatSuggestions && state.chatSuggestions[state.space]) || [];
+  if (!list.length) {
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = list.map(s =>
+    `<button type="button" class="quick-reply-pill" onclick="${s.onclick}">${escapeHtml(s.label)}</button>`
+  ).join('') + `<button type="button" class="suggestion-dismiss" onclick="clearComposerSuggestions()" title="收起建议" aria-label="收起建议">×</button>`;
+}
+
+function setComposerSuggestions(space, items) {
+  if (!state.chatSuggestions) state.chatSuggestions = {};
+  const target = space || state.space;
+  state.chatSuggestions[target] = Array.isArray(items) ? items : [];
+  if (target === state.space) renderComposerSuggestions();
+}
+
+function clearComposerSuggestions() {
+  setComposerSuggestions(state.space, []);
+}
+
+function renderComposerReplyBar() {
+  const el = document.getElementById('composerReplyBar');
+  if (!el) return;
+  if (!state.replyTo) {
+    el.classList.remove('open');
+    el.innerHTML = '';
+    return;
+  }
+  el.classList.add('open');
+  el.innerHTML = `
+    <span class="composer-reply-text"><strong>回复 ${escapeHtml(state.replyTo.sender)}：</strong>${escapeHtml(state.replyTo.text)}</span>
+    <button type="button" class="composer-reply-close" onclick="clearComposerReply()" title="取消引用">×</button>
+  `;
+}
+
+function setComposerReply(sender, text) {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  state.replyTo = {
+    sender: sender || '小衡',
+    text: clean.length > 90 ? clean.slice(0, 90) + '…' : clean
+  };
+  renderComposerReplyBar();
+  const inp = document.getElementById('chatInput');
+  if (inp) inp.focus();
+}
+
+function clearComposerReply() {
+  state.replyTo = null;
+  renderComposerReplyBar();
+}
+
+function getBubblePlainText(bubbleEl) {
+  const clone = bubbleEl.cloneNode(true);
+  clone.querySelectorAll('.bubble-quote').forEach(q => q.remove());
+  return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function attachMessageHoverActions(container) {
+  if (!container) return;
+  const replySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8V5l-7 7 7 7v-3.2c5 0 8.5 1.6 11 5.2-1-5-4-10-11-11Z"/></svg>`;
+  const copySvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  container.querySelectorAll('.user-bubble, .ai-prose').forEach(bubble => {
+    if (bubble.parentElement && bubble.parentElement.classList.contains('bubble-row')) return;
+    const isUser = bubble.classList.contains('user-bubble');
+    const row = document.createElement('div');
+    row.className = 'bubble-row';
+    const bar = document.createElement('div');
+    bar.className = 'msg-hover-bar';
+
+    const replyBtn = document.createElement('button');
+    replyBtn.type = 'button';
+    replyBtn.className = 'msg-hover-btn';
+    replyBtn.setAttribute('data-tip', '回复');
+    replyBtn.setAttribute('aria-label', '回复这条消息');
+    replyBtn.innerHTML = replySvg;
+    replyBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setComposerReply(isUser ? '你' : '小衡', getBubblePlainText(bubble));
+    });
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-hover-btn';
+    copyBtn.setAttribute('data-tip', '复制');
+    copyBtn.setAttribute('aria-label', '复制消息内容');
+    copyBtn.innerHTML = copySvg;
+    copyBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const txt = getBubblePlainText(bubble);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      showToast('已复制消息');
+    });
+
+    bar.appendChild(replyBtn);
+    bar.appendChild(copyBtn);
+
+    const parent = bubble.parentNode;
+    parent.insertBefore(row, bubble);
+    if (isUser) {
+      row.appendChild(bar);
+      row.appendChild(bubble);
+    } else {
+      row.appendChild(bubble);
+      row.appendChild(bar);
+    }
+  });
 }
 
 function handleSend() {
@@ -11103,6 +11388,10 @@ function handleSend() {
   if (!text && !attachedFiles.length) return;
   input.value = '';
   input.style.height = 'auto';
+  updateChatSendBtnState();
+
+  const replyCtx = state.replyTo ? { ...state.replyTo } : null;
+  clearComposerReply();
 
   const mountedNames = state.mountedProjects.map(pid => state.projects.find(x => x.id === pid)?.name).filter(Boolean);
   const mountedSkillNames = mountedSkillIds.map(sid => state.skillsCatalog.find(s => s.id === sid)?.name).filter(Boolean);
@@ -11111,12 +11400,15 @@ function handleSend() {
     ...mountedSkillNames.map(n => uiIcon('skill', 11) + escapeHtml(n)),
     ...attachedFiles.map(f => uiIcon('clip', 11) + escapeHtml(f))
   ];
+  const quoteHtml = replyCtx
+    ? `<div class="bubble-quote"><strong>回复 ${escapeHtml(replyCtx.sender)}：</strong>${escapeHtml(replyCtx.text)}</div>`
+    : '';
   const mountPrefix = prefixParts.length ? `<div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">${prefixParts.join(' · ')}</div>` : '';
   const timeDividerHtml = `<div class="chat-time-divider">刚刚</div>`;
-  const userHtml = `<div class="msg user"><div class="user-bubble">${mountPrefix}${escapeHtml(text || '请查看以上附件')}</div></div>`;
+  const userHtml = `<div class="msg user"><div class="user-bubble">${quoteHtml}${mountPrefix}${escapeHtml(text || '请查看以上附件')}</div></div>`;
 
   let aiBody = '';
-  let quickRow = '';
+  let nextSuggestions = [];
 
   if (text.includes('发给')) {
     aiBody = buildMandateCardHtml();
@@ -11148,7 +11440,10 @@ function handleSend() {
         <button class="chat-inline-link" onclick="openScheduleDetailModal('${newId}')">${uiIcon('calendar')}2026-12-25 与黄律师确认脱敏信息</button>
       </div>
     `;
-    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="sendFeishuNotify('${newId}')">现在发消息提醒</button><button class="quick-reply-pill" onclick="switchView('calendar')">打开日程查看</button></div>`;
+    nextSuggestions = [
+      { label: '现在发消息提醒', onclick: `sendFeishuNotify('${newId}')` },
+      { label: '打开日程查看', onclick: "switchView('calendar')" }
+    ];
   } else if (text.includes('目标') || text.includes('开会')) {
     const activeProjObj = state.mountedProjects.length ? state.projects.find(x => x.id === state.mountedProjects[0]) : state.projects.find(x => x.id === 'xinghai');
     const newAutoId = 'auto-' + Date.now();
@@ -11194,7 +11489,10 @@ function handleSend() {
         <button class="chat-inline-link" onclick="openScheduleDetailModal('${newSchId}')">${uiIcon('calendar')}下周一客户会议</button>
       </div>
     `;
-    quickRow = `<div class="quick-reply-row"><button class="quick-reply-pill" onclick="switchView('automations')">去自动任务查看</button><button class="quick-reply-pill" onclick="switchView('calendar')">去日程管理查看</button></div>`;
+    nextSuggestions = [
+      { label: '去任务查看', onclick: "switchView('automations')" },
+      { label: '去日程查看', onclick: "switchView('calendar')" }
+    ];
   } else if (text.includes('李明')) {
     const clarifyId = 'clarify-' + Date.now();
     aiBody = `<div class="ai-prose"><strong>李明律师</strong>同时在办 2 个涉税项目，你想问的是哪一个？星海案 12 月 28 日交割，我建议先问这个。</div>${chatCardMarker('clarify', clarifyId)}`;
@@ -11225,11 +11523,24 @@ function handleSend() {
     aiBody = mail.connected
       ? `<div class="ai-prose">你的业务邮箱已在自动跟进中。5 分钟前检测到高伟绅律所有新回复动态，我已经把起草补充条款的建议放进了 <button class="chat-inline-link" onclick="switchView('ideas')">Ideas</button>。</div>`
       : `<div class="ai-prose">要持续跟进高伟绅律所的回复，我需要只读访问你的业务邮箱：</div>${chatCardMarker('mail', 'mail-' + Date.now())}`;
+  } else if (text.includes('定金退还通知')) {
+    aiBody = `
+      <div class="ai-prose">已按《星海并购 SPA》第 3.4 条草拟《首期定金退还书面通知》（香港时间 12 月 13 日 24:00 截点，含卖方签收回执栏），你可以直接查看或导出 Word。</div>
+      <div class="saved-pill">
+        <span class="saved-label">${uiIcon('check')}已保存草稿</span>
+        <button class="chat-inline-link" onclick="openArtifactModal('doc')">${uiIcon('doc')}首期定金退还通知（草稿）</button>
+      </div>
+    `;
+    nextSuggestions = [
+      { label: '设置 12 月 12 日发消息提醒我', onclick: "sendQuick('12 月 12 日上午提醒我发出定金退还通知')" }
+    ];
   } else {
-    aiBody = `<div class="ai-prose">收到，正在翻阅相关案件笔记与合同原文，稍后为你整理精确到条款号的回复。点击查看 <button class="chat-inline-link" onclick="openArtifactModal('doc')">SPA 第 8.2 条风险批注</button>。</div>`;
+    aiBody = replyCtx
+      ? `<div class="ai-prose">明白，我已结合你引用的内容（「${escapeHtml(replyCtx.text.slice(0, 28))}${replyCtx.text.length > 28 ? '…' : ''}」）继续处理，稍后为你整理精确到条款号的结论。</div>`
+      : `<div class="ai-prose">收到，正在翻阅相关案件笔记与合同原文，稍后为你整理精确到条款号的回复。点击查看 <button class="chat-inline-link" onclick="openArtifactModal('doc')">SPA 第 8.2 条风险批注</button>。</div>`;
   }
 
-  const aiHtml = wrapAiRow(aiBody, quickRow);
+  const aiHtml = wrapAiRow(aiBody);
   const chunk = timeDividerHtml + userHtml + aiHtml;
 
   if (state.space === 'main') {
@@ -11251,9 +11562,11 @@ function handleSend() {
   state.mountedSkills = [];
   if (typeof closePlusPopover === 'function') closePlusPopover();
   renderMountedBar();
+  setComposerSuggestions(state.space, nextSuggestions);
 
   const inner = document.getElementById('chatInner');
   inner.insertAdjacentHTML('beforeend', hydrateAgentSender(chunk));
+  attachMessageHoverActions(inner);
   const sc = document.getElementById('chatScroll');
   sc.scrollTop = sc.scrollHeight;
   renderDrawer();
@@ -11286,7 +11599,10 @@ function resolveClarifyDemo(cardId, choice) {
     if (topic) topic.messages.push(followHtml);
   }
   const inner = document.getElementById('chatInner');
-  if (inner) inner.insertAdjacentHTML('beforeend', followHtml);
+  if (inner) {
+    inner.insertAdjacentHTML('beforeend', followHtml);
+    attachMessageHoverActions(inner);
+  }
   const sc = document.getElementById('chatScroll');
   if (sc) sc.scrollTop = sc.scrollHeight;
 }
@@ -11307,6 +11623,7 @@ function updateChatSendBtnState() {
 
 const chatInputEl = document.getElementById('chatInput');
 chatInputEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.replyTo) { e.preventDefault(); clearComposerReply(); return; }
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); handleSend(); }
 });
 chatInputEl.addEventListener('input', () => {
