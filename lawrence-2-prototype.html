@@ -5947,7 +5947,7 @@ function handleAgentAvatarLoad(img) {
   const fb = document.getElementById('floatingAgentFallback');
   if (fb) fb.style.display = 'none';
   const btn = document.getElementById('floatingAgentAvatar');
-  if (btn) btn.setAttribute('data-tip', '小衡 · 右键可更换头像');
+  if (btn) btn.setAttribute('data-tip', `${getDigitalHumanName()} · 右键可更换头像`);
 }
 
 function handleAgentAvatarError(img) {
@@ -5994,7 +5994,16 @@ let selectedDigitalHumanId = (() => {
 })();
 
 function getDigitalHumanById(id) {
-  return DIGITAL_HUMANS.find(h => h.id === id) || DIGITAL_HUMANS[0];
+  const ch = DIGITAL_HUMANS.find(h => h.id === id) || DIGITAL_HUMANS[0];
+  try {
+    const savedNames = JSON.parse(localStorage.getItem('lawrence_digital_human_names') || '{}');
+    if (savedNames[ch.id]) ch.name = savedNames[ch.id];
+  } catch (e) {}
+  return ch;
+}
+
+function getDigitalHumanName() {
+  return getDigitalHumanById(selectedDigitalHumanId)?.name || '颖诗';
 }
 
 function buildDigitalHumanPortraitSvg(ch) {
@@ -6132,6 +6141,13 @@ function renameSelectedDigitalHuman() {
   const next = prompt('请输入数字形象名称：', ch.name);
   if (!next || !next.trim()) return;
   ch.name = next.trim();
+  try {
+    const savedNames = JSON.parse(localStorage.getItem('lawrence_digital_human_names') || '{}');
+    savedNames[ch.id] = ch.name;
+    localStorage.setItem('lawrence_digital_human_names', JSON.stringify(savedNames));
+  } catch (e) {}
+  applyAgentAvatarToDom();
+  renderChat();
   renderDigitalHumanOverlay(false);
   if (state.view === 'settings' && state.settingsTab === 'digitalhuman') renderSettings();
   showToast(`已更新数字形象名称为「${ch.name}」`);
@@ -6179,16 +6195,27 @@ function onAgentAvatarFilePicked(inp) {
 
 function applyAgentAvatarToDom() {
   const src = getAgentAvatarSrc();
+  const dhName = getDigitalHumanName();
   const img = document.getElementById('floatingAgentImg');
   if (img) {
     img.dataset.probeIdx = '0';
     img.src = src;
   }
+  document.querySelectorAll('.agent-mini-img').forEach(mini => {
+    mini.dataset.probeIdx = '0';
+    mini.src = src;
+    mini.alt = dhName;
+  });
+  document.querySelectorAll('.ai-sender').forEach(el => {
+    el.setAttribute('title', dhName);
+    el.setAttribute('aria-label', dhName);
+  });
 }
 
 // One avatar per Lawrence turn (IM style, no name line): marks the content as AI output; follows the chosen digital human
 function getAgentSenderHtml() {
-  return `<div class="ai-sender" title="Lawrence" aria-label="Lawrence">${getMiniAvatarSvg()}</div>`;
+  const dhName = escapeHtml(getDigitalHumanName());
+  return `<div class="ai-sender" title="${dhName}" aria-label="${dhName}">${getMiniAvatarSvg()}</div>`;
 }
 
 // Stored messages (topic history) carry a placeholder so the sender line always reflects the current avatar
@@ -6322,7 +6349,7 @@ function getChatHeroHtml(badgeSub) {
           <rect x="8" y="14.5" width="8" height="3.5" rx="1.75" fill="#172033"/>
         </svg>
       </div>
-      <div class="hero-badge"><strong>小衡</strong> · ${badgeSub || '待命中'}</div>
+      <div class="hero-badge"><strong>${escapeHtml(getDigitalHumanName())}</strong> · ${badgeSub || '待命中'}</div>
     </div>
   `;
 }
@@ -6498,7 +6525,7 @@ function renderChat() {
       : state.space.startsWith('topic-') ? '新话题'
       : state.space === 'side' ? '临时草稿'
       : (proj ? proj.name : '待命中');
-    agentBtn.setAttribute('data-tip', window._agentAvatarLoaded ? `小衡 · ${heroSub}` : '点击选择你的头像图片');
+    agentBtn.setAttribute('data-tip', window._agentAvatarLoaded ? `${getDigitalHumanName()} · ${heroSub}` : '点击选择你的头像图片');
   }
 
   const inner = document.getElementById('chatInner');
@@ -8606,9 +8633,9 @@ function onAgentAvatarClick() {
   }
   if (state.space !== 'main') {
     switchView('chat', 'main');
-    showToast('小衡 · 已切回主对话');
+    showToast(`${getDigitalHumanName()} · 已切回主对话`);
   } else {
-    showToast('小衡 · 待命中，随时为你处理任务');
+    showToast(`${getDigitalHumanName()} · 待命中，随时为你处理任务`);
   }
 }
 
