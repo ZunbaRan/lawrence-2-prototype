@@ -4449,9 +4449,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" placeholder="搜索" oninput="filterSubrailTopics(this.value)" />
       </div>
-      <button class="rail-add-btn" title="收起会话栏" onclick="onChatBubbleClick()" style="width:28px;height:28px;flex-shrink:0;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>
-      </button>
+      <button class="rail-add-btn" title="收起会话栏" onclick="onChatBubbleClick()" style="width:26px;height:26px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="17.5" cy="12" r="1.35"/></svg></button>
     </div>
 
     <button class="subrail-item active" id="subnav-main" onclick="switchView('chat','main')">
@@ -6434,7 +6432,7 @@ function renderTopicRail() {
       <button class="subrail-item${active}" id="nav-space-${t.id}" onclick="switchView('chat','${t.id}')">
         ${pinPrefix}<span class="subrail-item-txt">${escapeHtml(t.title)}</span>
       </button>
-      <button class="topic-more-btn" title="更多操作" onclick="openTopicMenu(event, '${t.id}')">···</button>
+      <button class="topic-more-btn" title="更多操作" onclick="openTopicMenu(event, '${t.id}')"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="17.5" cy="12" r="1.35"/></svg></button>
     </div>`;
   }).join('') || `<div style="padding:10px 10px;font-size:12px;color:var(--ink-faint);">暂无匹配的旁聊会话</div>`;
 }
@@ -7741,7 +7739,7 @@ function renderArtifactFileRows(files, showOriginBadge, showCreator = false) {
         <div class="artifact-file-actions">
           <span style="font-size:12px;color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatArtifactCreatedAt(a))}</span>
           <button type="button" class="artifact-file-more-btn" data-tip="更多选项" aria-label="更多选项" onclick="event.stopPropagation(); openArtifactMoreMenu(event, '${a.id}', ${!!showOriginBadge})">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="17.5" cy="12" r="1.35"/></svg>
           </button>
         </div>
       </div>
