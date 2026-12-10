@@ -3827,7 +3827,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 72% 45%, #FBF8F5 0%, #FFFFFF 55%, #FAF7F4 100%);
+    background: #FFFFFF;
     padding: 36px 48px;
   }
   .digital-human-overlay.open { display: flex; }
@@ -4796,8 +4796,8 @@
         <div class="settings-layout">
           <nav class="settings-nav">
             <button class="s-nav-btn active" id="snav-general" onclick="switchSettingsTab('general')">常规</button>
-            <button class="s-nav-btn" id="snav-account" onclick="switchSettingsTab('account')">个人设置</button>
-            <button class="s-nav-btn" id="snav-digitalhuman" onclick="switchSettingsTab('digitalhuman')">数字人设置</button>
+            <button class="s-nav-btn" id="snav-account" onclick="switchSettingsTab('account')">个人资料</button>
+            <button class="s-nav-btn" id="snav-digitalhuman" onclick="switchSettingsTab('digitalhuman')">数字人</button>
             <button class="s-nav-btn" id="snav-rules" onclick="switchSettingsTab('rules')">规则</button>
             <button class="s-nav-btn" id="snav-feeds" onclick="switchSettingsTab('feeds')">动态</button>
             <button class="s-nav-btn" id="snav-connectors" onclick="switchSettingsTab('connectors')">连接器</button>
@@ -6123,6 +6123,7 @@ function selectDigitalHuman(id) {
   applyAgentAvatarToDom();
   renderChat();
   renderDigitalHumanOverlay(true);
+  if (state.view === 'settings' && state.settingsTab === 'digitalhuman') renderSettings();
   showToast(`已切换数字形象「${ch.name}」`);
 }
 
@@ -6132,6 +6133,7 @@ function renameSelectedDigitalHuman() {
   if (!next || !next.trim()) return;
   ch.name = next.trim();
   renderDigitalHumanOverlay(false);
+  if (state.view === 'settings' && state.settingsTab === 'digitalhuman') renderSettings();
   showToast(`已更新数字形象名称为「${ch.name}」`);
 }
 
@@ -8088,11 +8090,11 @@ function renderSettings() {
   });
 
   const el = document.getElementById('settingsContent');
-  el.classList.toggle('wide-grid', state.settingsTab === 'rules' || state.settingsTab === 'channels');
+  el.classList.toggle('wide-grid', state.settingsTab === 'rules' || state.settingsTab === 'channels' || state.settingsTab === 'digitalhuman');
 
   if (state.settingsTab === 'account') {
     el.innerHTML = `
-      <h1 class="settings-h1">个人设置</h1>
+      <h1 class="settings-h1">个人资料</h1>
       <div>
         <div class="settings-sec-label">登录账号信息</div>
         <div class="muse-group">
@@ -8140,41 +8142,36 @@ function renderSettings() {
       </div>
     `;
   } else if (state.settingsTab === 'digitalhuman') {
-    const ch = typeof getDigitalHumanById === 'function' ? getDigitalHumanById(selectedDigitalHumanId) : null;
-    const avatarSrc = typeof getAgentAvatarSrc === 'function' ? getAgentAvatarSrc() : '';
-    const portraitHtml = ch && typeof buildDigitalHumanPortraitSvg === 'function'
-      ? buildDigitalHumanPortraitSvg(ch)
-      : `<img src="${avatarSrc}" style="width:100%;height:100%;object-fit:cover;" />`;
+    const active = typeof getDigitalHumanById === 'function' ? getDigitalHumanById(selectedDigitalHumanId) : null;
+    const gridHtml = (typeof DIGITAL_HUMANS !== 'undefined' ? DIGITAL_HUMANS : []).map(ch => {
+      const isSel = active && ch.id === active.id;
+      return `
+        <button type="button" class="dh-card ${isSel ? 'selected' : ''}" onclick="selectDigitalHuman('${ch.id}')">
+          ${isSel ? `<span class="dh-check">✓</span>` : ''}
+          <span class="dh-avatar-circle">${buildDigitalHumanPortraitSvg(ch)}</span>
+          <span class="dh-card-name">${escapeHtml(ch.name)}</span>
+        </button>
+      `;
+    }).join('');
     el.innerHTML = `
-      <h1 class="settings-h1">数字人设置</h1>
-      <div>
-        <div class="settings-sec-label">当前数字形象</div>
-        <div class="muse-group">
-          <div class="muse-row" style="padding:16px 18px;">
-            <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-              <div style="width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid var(--hairline);background:var(--surface-subtle);">
-                ${portraitHtml}
-              </div>
-              <div class="muse-row-main">
-                <div class="muse-row-title">${escapeHtml(ch ? ch.name : '小衡')} · 专属数字助理</div>
-                <div class="muse-row-sub">将同步用于主聊天悬浮头像、回复小头像及数字人全身形象</div>
-              </div>
-            </div>
-            <button class="pill-btn primary sm" onclick="openAgentAvatarPicker()">选择 / 更换数字形象</button>
+      <div style="background:#FFFFFF;padding:8px 0;">
+        <div class="dh-layout" style="max-width:100%;">
+          <div class="dh-left">
+            <div class="dh-title">选择你的数字形象</div>
+            <div class="dh-grid">${gridHtml}</div>
           </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">数字人名称</div>
-              <div class="muse-row-sub">当前称呼：${escapeHtml(ch ? ch.name : '颖诗')}</div>
+          <div class="dh-right">
+            <div class="dh-stage">
+              <div class="dh-stage-body walking" id="settingsDhStageBody">${active ? buildDigitalHumanFullBodySvg(active) : ''}</div>
             </div>
-            <button class="pill-btn secondary sm" onclick="renameSelectedDigitalHuman();renderSettings()">修改名称</button>
-          </div>
-          <div class="muse-row">
-            <div class="muse-row-main">
-              <div class="muse-row-title">自定义头像图片</div>
-              <div class="muse-row-sub">支持上传本地 PNG / JPG 图片作为数字助理头像</div>
-            </div>
-            <button class="pill-btn secondary sm" onclick="document.getElementById('agentAvatarFileInput')?.click()">上传头像</button>
+            <button type="button" class="dh-name-btn" onclick="renameSelectedDigitalHuman()" title="点击重命名">
+              <span>${escapeHtml(active ? active.name : '颖诗')}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--ink-muted);"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button type="button" class="dh-upload-btn" onclick="document.getElementById('agentAvatarFileInput')?.click()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>上传自定义头像</span>
+            </button>
           </div>
         </div>
       </div>
