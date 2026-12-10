@@ -5854,6 +5854,23 @@ function renderMountedBar() {
 
   wrap.innerHTML = chips.join('');
   wrap.classList.toggle('has-items', chips.length > 0);
+
+  const projWrap = document.getElementById('projComposerChips');
+  if (projWrap) {
+    const projChips = [];
+    mountedSkills.forEach(sid => {
+      const sk = state.skillsCatalog.find(s => s.id === sid);
+      if (sk) {
+        projChips.push(`<span class="composer-chip skill"><span>⚡ ${escapeHtml(sk.name)}</span><button type="button" onclick="toggleComposerSkill('${sk.id}')" title="移除技能">×</button></span>`);
+      }
+    });
+    attachedFiles.forEach((fname, idx) => {
+      projChips.push(`<span class="composer-chip"><span>📎 ${escapeHtml(fname)}</span><button type="button" onclick="removeAttachedFile(${idx})" title="移除附件">×</button></span>`);
+    });
+    projWrap.innerHTML = projChips.join('');
+    projWrap.classList.toggle('has-items', projChips.length > 0);
+  }
+
   if (typeof updateChatSendBtnState === 'function') updateChatSendBtnState();
 }
 
@@ -9089,24 +9106,39 @@ function renderProjectDetail() {
           </span>
         </div>
         <div class="composer-shell" style="max-width:100%;">
-          <textarea id="projectTaskInput" class="composer-field" rows="2" placeholder="在此项目中启动任务" oninput="this.closest('.composer-shell')?.querySelector('.send-circle')?.classList.toggle('ready', this.value.trim().length > 0)"></textarea>
-          <div class="composer-bottom-row">
-            <div class="composer-tools-left">
-              <button class="plus-btn" onclick="showToast('支持上传本地案件材料到「${escapeHtml(proj.name)}」')" title="添加文件">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button class="plus-btn" onclick="switchView('settings');switchSettingsTab('connectors')" title="已连接 ${connectedCount} 个数据源" style="font-size:12px;font-weight:600;width:auto;padding:0 9px;gap:4px;border-radius:999px;background:var(--surface-soft);color:var(--ink-secondary);">
-                <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>${connectedCount}</span>
-              </button>
-            </div>
+          <div class="composer-chips-row" id="projComposerChips"></div>
+          <div class="composer-inline-row">
+            <button type="button" class="plus-btn" id="projPlusBtn" onclick="toggleProjPlusPopover(event)" title="上传附件或使用技能">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <textarea id="projectTaskInput" class="composer-field" rows="1" placeholder="在此项目中启动任务，想做什么直接告诉我" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px';if(typeof updateChatSendBtnState==='function')updateChatSendBtnState();"></textarea>
             <div class="composer-tools-right">
-              <button class="mic-btn" onclick="showToast('语音输入已就绪')" title="语音输入">
+              <button type="button" class="mic-btn" onclick="showToast('语音输入已就绪')" title="语音输入">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               </button>
-              <button class="send-circle" onclick="startTaskInProject('${proj.id}')" title="启动任务">
+              <button type="button" id="projSendBtn" class="send-circle" onclick="startTaskInProject('${proj.id}')" title="启动任务">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
               </button>
             </div>
+          </div>
+          <div class="plus-popover" id="projPlusPopover" onclick="event.stopPropagation()">
+            <div class="plus-menu-main">
+              <button type="button" class="plus-menu-row" onmouseenter="closeProjPlusSubmenu()" onclick="triggerComposerUpload()">
+                <span class="plus-menu-row-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  <span>上传附件</span>
+                </span>
+              </button>
+              <div class="plus-menu-sep"></div>
+              <button type="button" class="plus-menu-row" id="projPlusMenuSkillRow" onmouseenter="openProjPlusSubmenu()" onclick="openProjPlusSubmenu()">
+                <span class="plus-menu-row-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+                  <span>技能</span>
+                </span>
+                <span style="color:var(--ink-muted);font-size:13px;">›</span>
+              </button>
+            </div>
+            <div class="plus-submenu" id="projPlusSubmenu"></div>
           </div>
         </div>
       </div>
@@ -9156,16 +9188,17 @@ function renderProjectDetail() {
 function startTaskInProject(projectId) {
   const inp = document.getElementById('projectTaskInput');
   const text = (inp?.value || '').trim();
+  const hasFiles = Array.isArray(state.attachedFiles) && state.attachedFiles.length > 0;
   if (projectId === 'main') {
     switchView('chat', 'main');
-    if (text) {
+    if (text || hasFiles) {
       document.getElementById('chatInput').value = text;
       handleSend();
     }
     return;
   }
   enterProjectSideChat(projectId);
-  if (text) {
+  if (text || hasFiles) {
     document.getElementById('chatInput').value = text;
     handleSend();
   }
@@ -9899,10 +9932,76 @@ function closePlusSubmenu() {
   activePlusSubmenu = null;
 }
 
+function closeProjPlusSubmenu() {
+  document.getElementById('projPlusSubmenu')?.classList.remove('open');
+  document.getElementById('projPlusMenuSkillRow')?.classList.remove('active');
+}
+
 function closePlusPopover() {
   document.getElementById('plusPopover')?.classList.remove('open');
   document.getElementById('plusBtn')?.classList.remove('open');
+  document.getElementById('projPlusPopover')?.classList.remove('open');
+  document.getElementById('projPlusBtn')?.classList.remove('open');
   closePlusSubmenu();
+  closeProjPlusSubmenu();
+}
+
+function toggleProjPlusPopover(e) {
+  e.stopPropagation();
+  const pop = document.getElementById('projPlusPopover');
+  const btn = document.getElementById('projPlusBtn');
+  if (!pop) return;
+  const willOpen = !pop.classList.contains('open');
+  closePlusPopover();
+  if (willOpen) {
+    pop.classList.add('open');
+    btn?.classList.add('open');
+    closeProjPlusSubmenu();
+  }
+}
+
+function openProjPlusSubmenu() {
+  const sub = document.getElementById('projPlusSubmenu');
+  if (!sub) return;
+  document.getElementById('projPlusMenuSkillRow')?.classList.add('active');
+  sub.classList.add('open');
+  sub.innerHTML = `
+    <div class="plus-submenu-head">可用技能 (Skills)</div>
+    <div class="proj-search-box" style="padding:4px 8px 6px;margin-bottom:2px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-faint);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="projPlusSubmenuSearch" type="text" placeholder="搜索技能 (Skill)…" oninput="renderProjPlusSubmenuList(this.value)" />
+    </div>
+    <div class="plus-submenu-list" id="projPlusSubmenuList"></div>
+  `;
+  renderProjPlusSubmenuList('');
+  setTimeout(() => document.getElementById('projPlusSubmenuSearch')?.focus(), 20);
+}
+
+function renderProjPlusSubmenuList(query) {
+  const listEl = document.getElementById('projPlusSubmenuList');
+  if (!listEl) return;
+  const q = (query || '').trim().toLowerCase();
+  const skills = (state.skillsCatalog || []).filter(sk =>
+    !q || sk.name.toLowerCase().includes(q) || (sk.desc || '').toLowerCase().includes(q)
+  );
+  if (!skills.length) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--ink-muted);padding:10px 8px;">未找到匹配技能</div>`;
+    return;
+  }
+  const mountedSkills = Array.isArray(state.mountedSkills) ? state.mountedSkills : [];
+  listEl.innerHTML = skills.map(sk => {
+    const selected = mountedSkills.includes(sk.id);
+    const catTxt = sk.category === 'platform' ? '平台' : (sk.category === 'org' ? '组织' : '个人');
+    return `
+      <button type="button" class="proj-pick-item" onclick="toggleComposerSkill('${sk.id}');closePlusPopover()">
+        <span class="proj-pick-left">
+          <span style="width:8px;height:8px;border-radius:50%;background:${sk.color || 'var(--tech-blue)'};flex-shrink:0;"></span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(sk.name)}</span>
+        </span>
+        <span style="font-size:11px;color:${selected ? 'var(--brand-purple)' : 'var(--ink-faint)'};flex-shrink:0;">${selected ? '✓ 已选' : catTxt}</span>
+      </button>
+    `;
+  }).join('');
 }
 
 function togglePlusPopover(e) {
@@ -11062,12 +11161,17 @@ function resolveClarifyDemo(cardId, choice) {
 }
 
 function updateChatSendBtnState() {
+  const hasFiles = Array.isArray(state.attachedFiles) && state.attachedFiles.length > 0;
   const btn = document.getElementById('chatSendBtn');
   const inp = document.getElementById('chatInput');
-  if (!btn || !inp) return;
-  const hasText = inp.value.trim().length > 0;
-  const hasFiles = Array.isArray(state.attachedFiles) && state.attachedFiles.length > 0;
-  btn.classList.toggle('ready', hasText || hasFiles);
+  if (btn && inp) {
+    btn.classList.toggle('ready', inp.value.trim().length > 0 || hasFiles);
+  }
+  const pBtn = document.getElementById('projSendBtn');
+  const pInp = document.getElementById('projectTaskInput');
+  if (pBtn && pInp) {
+    pBtn.classList.toggle('ready', pInp.value.trim().length > 0 || hasFiles);
+  }
 }
 
 const chatInputEl = document.getElementById('chatInput');
